@@ -7,6 +7,16 @@ const sql = require("mssql");
 const dotenv = require("dotenv");
 const path = require("path");
 
+const stallController = require("./controllers/stallController");
+const menuController = require("./controllers/menuController");
+const orderController = require("./controllers/orderController");
+const {
+    validateCheckout,
+    validateIdParam,
+    validateOrderHistoryQuery,
+    validateUpdateOrder
+} = require("./middleware/orderValidation");
+
 dotenv.config();
 
 const app = express();
@@ -15,6 +25,19 @@ const port = process.env.port || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
+
+//Savion
+//Stalls
+app.get("/stalls", stallController.getAllStalls);
+app.get("/stalls/:id", validateIdParam("id"), stallController.getStallById);
+//Menu
+app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getMenuByStall);
+//orders
+app.post("/orders/checkout", validateCheckout, orderController.checkout);
+app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
+app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
+app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
+app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
 
 // Routes Start Here vv
 //format is here too if you need it :D
