@@ -2,14 +2,13 @@ For our Database Schema
 we can format this later
 
 Savion
-USE hawkerDB;
+USE hawker_db;
 GO
 
-/* Create tables */
 CREATE TABLE dbo.Stall (
     StallID INT IDENTITY(1,1) PRIMARY KEY,
     StallName NVARCHAR(100) NOT NULL,
-    Description NVARCHAR(255) NULL,
+    Location NVARCHAR(255) NULL,
     IsActive BIT NOT NULL DEFAULT 1
 );
 
@@ -19,7 +18,6 @@ CREATE TABLE dbo.MenuItem (
     ItemName NVARCHAR(100) NOT NULL,
     Description NVARCHAR(255) NULL,
     Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
-    ImageURL NVARCHAR(255) NULL,
     IsAvailable BIT NOT NULL DEFAULT 1
 );
 
@@ -44,49 +42,45 @@ CREATE TABLE dbo.OrderItems (
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 
-/* Input data into the tables */
-
-INSERT INTO dbo.Stall (StallName, Description, ImageURL, IsActive) VALUES
-('Tian Tian Chicken Rice', 'Maxwell Food Centre', NULL, 1),
-('China Street Fritters', 'Telok Blangah Drive Food Centre', NULL, 1),
-('Zhen Zhen Porridge', 'Telok Blangah Drive Food Centre', NULL, 1);
+INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
+('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
+('China Street Fritters', 'Telok Blangah Drive Food Centre', 1),
+('Zhen Zhen Porridge', 'Telok Blangah Drive Food Centre', 1);
 GO
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, ImageURL, IsAvailable) VALUES
-(1, 'Steamed Chicken Rice (S)', NULL, 3.50, NULL, 1),
-(1, 'Steamed Chicken Rice (M)', NULL, 4.00, NULL, 1),
-(1, 'Steamed Chicken Rice (L)', NULL, 5.00, NULL, 1),
-(1, 'Roasted Chicken Rice (S)', NULL, 3.50, NULL, 1),
-(1, 'Roasted Chicken Rice (M)', NULL, 4.00, NULL, 1),
-(1, 'Roasted Chicken Rice (L)', NULL, 5.00, NULL, 1),
-(1, 'Lemon Chicken Rice (S)', NULL, 4.50, NULL, 1),
-(1, 'Lemon Chicken Rice (M)', NULL, 5.00, NULL, 1),
-(1, 'Lemon Chicken Rice (L)', NULL, 6.00, NULL, 1),
-(1, 'Egg (Add-on)', NULL, 1.00, NULL, 1),
-(1, 'Rice (Add-on)', NULL, 1.50, NULL, 1),
-(1, 'Soup (Add-on)', NULL, 1.00, NULL, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
+(1, 'Steamed Chicken Rice (S)', NULL, 3.50, 1),
+(1, 'Steamed Chicken Rice (M)', NULL, 4.00, 1),
+(1, 'Steamed Chicken Rice (L)', NULL, 5.00, 1),
+(1, 'Roasted Chicken Rice (S)', NULL, 3.50, 1),
+(1, 'Roasted Chicken Rice (M)', NULL, 4.00, 1),
+(1, 'Roasted Chicken Rice (L)', NULL, 5.00, 1),
+(1, 'Lemon Chicken Rice (S)', NULL, 4.50, 1),
+(1, 'Lemon Chicken Rice (M)', NULL, 5.00, 1),
+(1, 'Lemon Chicken Rice (L)', NULL, 6.00, 1),
+(1, 'Egg (Add-on)', NULL, 1.00, 1),
+(1, 'Rice (Add-on)', NULL, 1.50, 1),
+(1, 'Soup (Add-on)', NULL, 1.00, 1);
 
--- China Street Fritters (StallID 2)
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, ImageURL, IsAvailable) VALUES
-(2, 'Bee Hoon (S)', NULL, 1.20, NULL, 1),
-(2, 'Bee Hoon (L)', NULL, 1.50, NULL, 1),
-(2, 'Fried Egg', NULL, 1.20, NULL, 1),
-(2, 'Bean Curd', NULL, 1.00, NULL, 1),
-(2, 'Fishball', NULL, 0.50, NULL, 1),
-(2, 'Sausage', NULL, 3.00, NULL, 1),
-(2, 'Meat Roll (Ngoh Hiang)', NULL, 1.20, NULL, 1),
-(2, 'Liver Roll', NULL, 1.20, NULL, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
+(2, 'Bee Hoon (S)', NULL, 1.20, 1),
+(2, 'Bee Hoon (L)', NULL, 1.50, 1),
+(2, 'Fried Egg', NULL, 1.20, 1),
+(2, 'Bean Curd', NULL, 1.00, 1),
+(2, 'Fishball', NULL, 0.50, 1),
+(2, 'Sausage', NULL, 3.00, 1),
+(2, 'Meat Roll (Ngoh Hiang)', NULL, 1.20, 1),
+(2, 'Liver Roll', NULL, 1.20, 1);
 
--- Zhen Zhen Porridge (StallID 3)
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, ImageURL, IsAvailable) VALUES
-(3, 'Plain Porridge', NULL, 3.50, NULL, 1),
-(3, 'Century Egg and Pork Porridge', NULL, 5.00, NULL, 1),
-(3, 'Chicken Porridge', NULL, 4.50, NULL, 1),
-(3, 'Fish Porridge', NULL, 6.00, NULL, 1),
-(3, 'Mixed Pork Porridge', NULL, 5.50, NULL, 1),
-(3, 'Abalone Porridge', NULL, 10.00, NULL, 1),
-(3, 'Seafood Porridge', NULL, 8.50, NULL, 1),
-(3, 'Vegetable Porridge', NULL, 4.00, NULL, 1),
-(3, 'Salted Egg Porridge', NULL, 5.50, NULL, 1),
-(3, 'Pork Porridge', NULL, 4.00, NULL, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
+(3, 'Plain Porridge', NULL, 3.50, 1),
+(3, 'Century Egg and Pork Porridge', NULL, 5.00, 1),
+(3, 'Chicken Porridge', NULL, 4.50, 1),
+(3, 'Fish Porridge', NULL, 6.00, 1),
+(3, 'Mixed Pork Porridge', NULL, 5.50, 1),
+(3, 'Abalone Porridge', NULL, 10.00, 1),
+(3, 'Seafood Porridge', NULL, 8.50, 1),
+(3, 'Vegetable Porridge', NULL, 4.00, 1),
+(3, 'Salted Egg Porridge', NULL, 5.50, 1),
+(3, 'Pork Porridge', NULL, 4.00, 1);
 GO
