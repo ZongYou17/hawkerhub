@@ -1,10 +1,11 @@
 const menuModel = require("../models/menuModel");
 const orderModel = require("../models/orderModel");
+const emailService = require("../services/emailService");
 
 // POST /orders/checkout
 async function checkout(req, res) {
     try {
-        const { customerName, contactNumber, items } = req.body;
+        const { customerName, customerEmail, items } = req.body;
 
         const stallGroups = {};
 
@@ -21,7 +22,7 @@ async function checkout(req, res) {
                 stallGroups[menuItem.StallID] = {
                     stallId: menuItem.StallID,
                     customerName,
-                    contactNumber,
+                    customerEmail,
                     items: [],
                     totalAmount: 0
                 };
@@ -42,6 +43,14 @@ async function checkout(req, res) {
 
         const ordersData = Object.values(stallGroups);
         const createdOrders = await orderModel.createOrders(ordersData);
+
+        try {
+            await emailService.sendOrderReceipt(
+                customerEmail, customerName, ordersData
+            );
+        } catch (emailErr) {
+            console.error("Error sending order receipt email:", emailErr);
+        }
 
         res.status(201).json({
             message: "Order placed successfully",
