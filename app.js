@@ -47,7 +47,7 @@ app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });
 
-process.on("SIGNIT", async () => {
+process.on("SIGINT", async () => {
     console.log("Server is shutting down");
     await sql.close();
     console.log("Database connection closed");
