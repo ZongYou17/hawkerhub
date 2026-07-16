@@ -2,7 +2,7 @@ const stallModel = require("../models/stallModel");
 
 async function getAllStalls(req, res) {
     try {
-        const stalls = await stallModel.getAllStalls();
+        const stalls = await stallModel.getAllStalls(req.query.location);
         res.status(200).json(stalls);
     } catch (err) {
         console.error("Error fetching stalls:", err);

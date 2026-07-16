@@ -1,7 +1,7 @@
 const sql = require("mssql");
 const dbConfig = require("../dbConfig");
 
-// ordersData: array of { stallId, customerName, contactNumber, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
+// ordersData: array of { stallId, customerName, Email, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
 // Creates one order per stall, all within a single atomic transaction.
 async function createOrders(ordersData) {
     let connection;
@@ -18,11 +18,11 @@ async function createOrders(ordersData) {
             const orderResult = await orderRequest
                 .input("stallId", sql.Int, order.stallId)
                 .input("customerName", sql.NVarChar, order.customerName)
-                .input("contactNumber", sql.NVarChar, order.contactNumber)
+                .input("customerEmail", sql.NVarChar, order.customerEmail)
                 .input("totalAmount", sql.Decimal(10, 2), order.totalAmount)
-                .query(`INSERT INTO Orders (StallID, CustomerName, ContactNumber, TotalAmount)
+                .query(`INSERT INTO Orders (StallID, CustomerName, Email, TotalAmount)
                         OUTPUT INSERTED.OrderID, INSERTED.OrderDateTime, INSERTED.OrderStatus
-                        VALUES (@stallId, @customerName, @contactNumber, @totalAmount)`);
+                        VALUES (@stallId, @customerName, @customerEmail, @totalAmount)`);
 
             const newOrderId = orderResult.recordset[0].OrderID;
 
@@ -73,7 +73,7 @@ async function getOrderById(orderId) {
         connection = await sql.connect(dbConfig);
         const orderResult = await connection.request()
             .input("orderId", sql.Int, orderId)
-            .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.ContactNumber,
+            .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
                            o.OrderStatus, o.TotalAmount, o.OrderDateTime
                     FROM Orders o
                     JOIN Stall s ON o.StallID = s.StallID
@@ -116,7 +116,7 @@ async function getOrdersByIds(orderIds) {
         });
 
         const result = await request.query(`
-            SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.ContactNumber,
+            SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
                    o.OrderStatus, o.TotalAmount, o.OrderDateTime
             FROM Orders o
             JOIN Stall s ON o.StallID = s.StallID

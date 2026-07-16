@@ -6,9 +6,9 @@ const checkoutSchema = Joi.object({
         "string.empty": "Customer name is required",
         "any.required": "Customer name is required"
     }),
-    contactNumber: Joi.string().trim().pattern(/^[0-9+\s-]{6,20}$/).required().messages({
-        "string.pattern.base": "Contact number must be a valid phone number",
-        "any.required": "Contact number is required"
+    customerEmail: Joi.string().trim().email().required().messages({
+        "string.email": "A valid email is required for the order receipt",
+        "any.required": "Email is required for the order receipt"
     }),
     items: Joi.array().items(
         Joi.object({
