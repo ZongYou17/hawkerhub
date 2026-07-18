@@ -44,7 +44,7 @@ function validateIdParam(paramName) {
 // Validates the ?orderIds=1,2,3 query string used by GET /orders/history
 function validateOrderHistoryQuery(req, res, next) {
     const raw = req.query.orderIds;
-
+    
     if (!raw) {
         return res.status(400).json({ error: "orderIds query parameter is required" });
     }
