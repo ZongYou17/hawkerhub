@@ -242,6 +242,25 @@ async function updateOrderItems(orderId, newItems) {
     }
 }
 
+/*async function deleteOrder(orderId) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const result = await connection.request()
+            .input("orderId", sql.Int, orderId)
+            .query(`DELETE FROM Orders WHERE OrderID = @orderId`);
+    } catch (err) {
+        console.error("Error in deleteOrder:", err);
+        throw err;
+    } finally {
+        if (connection) {
+            connection.close();
+        }
+    }
+}
+    */
+
+
 module.exports = {
     createOrders,
     getOrderById,
