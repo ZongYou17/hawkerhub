@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawker App Main Page</title>
+    <link rel="stylesheet" href="/Main-Page/MainPage.css">
+    <link rel="stylesheet" href="/User-LogIn/User-LogIn.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button"> Hawker Hub </button>   
+            <button class="Normal-login"> Login </button>
+            <button class="vendor-login"> Vendor Login </button> 
+
+            
+            <button class="Order-history"> Order History </button>
+
+            <button class="Cart"> Cart (<span id="cart-count">0</span>) </button>
+            <button class="Feedback"> Feedback </button>
+        </div>
+    </header>
+    <div class="content">
+        <h2>Account Details</h2>
+
+        <img id="avatar" src="" alt="User Icon" width="96" height="96" style="border-radius:50%; border:1px solid #ccc;">
+        <p id="userIDText"></p>
+        <p id="emailText"></p>
+
+        <form id="profileForm">
+            <label>Phone</label><br>
+            <input id="phone" type="tel" placeholder="+65..." />
+            <br><br>
+
+            <label>Avatar URL (optional)</label><br>
+            <input id="avatarUrl" type="url" placeholder="https://..." />
+            <br><br>
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <br>
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <!-- About Section -->
+    <section class="about">
+        <h2>About the web application</h2>
+        <p>
+            This web application is a Singapore Hawker Centre Management System designed to support customers, 
+            stall owners, operators, and NEA officers through a single digital platform...
+        </p>
+    </section>
+
+    <footer class="footer">
+        <p>HawkerHub 2026</p>
+        <p>Terms and services</p>
+    </footer>
+
+<script src="Account-Details.js" type="module"></script>
+</body>
+</html>
