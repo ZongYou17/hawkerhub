@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>User Recovery</title>
+        <link href="../../Main-Page/MainPage.css" rel="stylesheet" type="text/css"/>
+        <link href="../User-LogIn.css" rel="stylesheet" type="text/css">
+    </head>
+    <body>
+        <!-- Overlay + popup -->
+        <div class="LogIn-background">
+            <header class="navbar">
+                <div class="Logo">
+                    <button class="home-button"> Hawker Hub </button>   
+                    <button class="Normal-login"> Login </button>
+                    <button class="vendor-login"> Vendor login </button> 
+                    <button class="Order-history"> Order History </button>
+                    <button class="Cart"> Cart (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback"> Feedback </button>
+                </div>
+            </header>
+            <div id="content" class="content">
+                <form id="Form" class="UserID-Forgot-panel">
+                    <div class="Panel-header">
+                        <button type="button" formnovalidate class="Go-Back-button"> X </button>
+                    </div>
+                    <div class="Forgot-area">
+                        <div class="Forgot-Text-area">
+                            <span class="Forgot-User-title"> Find Your Account </span>
+                            <span class="Forgot-User-Flavor-text"> Enter your Email or Phone associated with your account instead of your UserID to confirm your identity  </span>
+                        </div>
+                        <div class="Input-Cred-area">
+                            <input class="Cred-input" id="Email" type="text" placeholder="Email" required>
+                            <input class="Pass-input" id="Password" type="password" placeholder="Password" required>
+                        </div>
+                        <div class="Next-Btn-space">
+                            <button class="Next-btn"> 
+                                <span class="Next-btn-text" type="submit"> Next </span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer class="footer">
+            <p>HawkerHub 2026</p>
+            <p>Terms and services</p>
+        </footer>
+        <script src="./Forgot-User.js" type="module" method="post"></script>
+    </body>
+</html>
