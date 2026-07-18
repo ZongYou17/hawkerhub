@@ -30,7 +30,7 @@ const feedbackController = require("./controllers/feedbackController");
 
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
-const { validateVendor, validateVendorSearch } = require("./middlewares/VendorValidation");
+const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
