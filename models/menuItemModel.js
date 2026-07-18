@@ -24,6 +24,9 @@ async function getMenuItemsByStall(stallId) {
                 ORDER BY mi.MenuItemID DESC
             `);
         return result.recordset;
+    } catch (err) {
+        console.error("Database Error:", err);
+        throw err;
     } finally {
         await connection.close();
     }
@@ -46,6 +49,9 @@ async function getMenuItemById(menuItemId) {
                          mi.Category, mi.ImagePath, mi.Likes, mi.IsActive, mi.CreatedAt, mi.UpdatedAt
             `);
         return result.recordset[0];
+    } catch (err) {
+        console.error("Database Error:", err);
+        throw err;
     } finally {
         await connection.close();
     }
@@ -151,6 +157,9 @@ async function deleteMenuItem(menuItemId) {
             .query(`DELETE FROM MenuItem WHERE MenuItemID = @MenuItemID`);
 
         return result.rowsAffected[0] > 0;
+    } catch (err) {
+        console.error("Database Error:", err);
+        throw err;
     } finally {
         await connection.close();
     }
@@ -161,6 +170,9 @@ async function getAllCuisines() {
     try {
         const result = await connection.request().query(`SELECT * FROM Cuisine ORDER BY CuisineName`);
         return result.recordset;
+    } catch (err) {
+        console.error("Database Error:", err);
+        throw err;
     } finally {
         await connection.close();
     }

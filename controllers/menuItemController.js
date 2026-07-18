@@ -2,16 +2,17 @@ const menuItemModel = require("../models/menuItemModel");
 const fs = require("fs");
 const path = require("path");
 
-async function getMenuItems(req, res, next) {
+async function getMenuItems(req, res) {
     try {
         const items = await menuItemModel.getMenuItemsByStall(req.params.stallId);
         res.json({ success: true, data: items });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
-}
+};
 
-async function getMenuItemById(req, res, next) {
+async function getMenuItemById(req, res) {
     try {
         const item = await menuItemModel.getMenuItemById(req.params.id);
         if (!item) {
@@ -19,13 +20,14 @@ async function getMenuItemById(req, res, next) {
         }
         res.json({ success: true, data: item });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
 }
 
 // POST /menu-items (multipart/form-data): stallId, itemName, description, price,
 // category, cuisineIds (JSON array string), image (file)
-async function createMenuItem(req, res, next) {
+async function createMenuItem(req, res) {
     try {
         const { stallId, itemName, description, price, category } = req.body;
 
@@ -49,11 +51,12 @@ async function createMenuItem(req, res, next) {
         const newItem = await menuItemModel.getMenuItemById(newId);
         res.status(201).json({ success: true, message: "Menu item created", data: newItem });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
 }
 
-async function updateMenuItem(req, res, next) {
+async function updateMenuItem(req, res) {
     try {
         const existing = await menuItemModel.getMenuItemById(req.params.id);
         if (!existing) {
@@ -85,11 +88,12 @@ async function updateMenuItem(req, res, next) {
         const updated = await menuItemModel.getMenuItemById(req.params.id);
         res.json({ success: true, message: "Menu item updated", data: updated });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
 }
 
-async function deleteMenuItem(req, res, next) {
+async function deleteMenuItem(req, res) {
     try {
         const existing = await menuItemModel.getMenuItemById(req.params.id);
         if (!existing) {
@@ -105,16 +109,18 @@ async function deleteMenuItem(req, res, next) {
 
         res.json({ success: true, message: "Menu item deleted" });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
 }
 
-async function getCuisines(req, res, next) {
+async function getCuisines(req, res) {
     try {
         const cuisines = await menuItemModel.getAllCuisines();
         res.json({ success: true, data: cuisines });
     } catch (err) {
-        next(err);
+        console.log("Controller Error:", err);
+        res.status(500).json({ success: false, message: "Internal server error" });
     }
 }
 
