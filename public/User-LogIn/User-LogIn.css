@@ -1,0 +1,643 @@
+body {
+    height:100%;
+    margin:0;
+    color:white;
+}
+input {
+    text-align: center;
+    font-size: 24px;
+}
+input::placeholder {   
+    color: #000000;
+    font-size: 24px;
+    font-style: italic;
+    font-weight: 300px;
+}
+input:focus::placeholder {
+    color: transparent;
+}
+.LogIn-background {
+    display:flex;
+    flex-direction: column;
+    background-image: url("./Images/background-logIn.jpg");
+    background-size: cover;
+    background-position:center;
+    background-repeat: no-repeat;
+    height:100vh;
+    width:100vw;
+    text-shadow: 3px 3px 3px black;
+}
+.content {
+    display:flex;
+    flex-direction: row;
+    height: calc(100vh - 70px);
+    width: 100%;
+    justify-content: center;
+    align-content: center;
+}
+#Form {
+    display: flex;
+    justify-content: center;
+    align-content: center;
+}
+.brand-area {
+    display:flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-left: 200px;
+}
+.brand {
+    font-weight: lighter;
+    text-align: right;
+    font-size: 10rem !important;
+}
+.logIn-area {
+    display: flex;
+    flex: 1;                  
+    align-items: center;
+    justify-content: center;
+    margin-right:auto;
+}
+.LogIn {
+    display: flex;
+    padding:10px;
+    justify-content: space-between;
+    flex-direction: column;
+    flex-wrap: wrap;
+    border-radius: 20px;
+    background-color: #B9B7B7;
+    width: 380px;
+    height: 630px;
+    text-shadow: 0 0 0;
+}
+.text-login-space {
+    display:flex;
+    align-items:left;
+}
+.text-login {
+    width:183px;
+    height:98px;
+    font-size:40px;
+    text-align:left;
+    color: #000000;
+    font-weight:bold;
+    margin-left:10px;
+}
+.Input-area {
+    display:flex;
+    flex-direction: column;
+    gap:20px;
+    width:360px;
+    height:150px;
+}
+.button-area {
+    display:flex;
+    width:360px;
+    height:65px;
+}
+.UserId-Input {
+    width:360px;
+    height:65px;
+    border-radius: 50px;
+    background-color: #D9D9D9;
+    border: transparent;
+}
+.Password-Input {
+    width:360px;
+    height:65px;
+    border-radius: 50px;
+    background-color: #D9D9D9;
+    border: transparent;
+}
+.Next-Forgot-space {
+    display: flex;
+    width:360px;
+    height:50px;
+}
+.Space-between-nextandforgot {
+    display:flex;
+    height: 50px;
+    width: 85px;
+}
+.Next-Button-Space {
+    height:50px;
+    width:130px;
+}
+.Next-button {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height:40px;
+    width:130px;
+    border-radius: 50px;
+    background-color: black;
+    border:transparent;
+}
+.Next-button:hover {
+    border: solid 2px;
+    border-color: #737373;
+}
+.Next-button:active {
+    filter: brightness(0.8);
+}
+.Next-button-text {
+    width:55px;
+    height:29px;
+    color:white;
+    font-weight:bold;
+    font-size: 24px;
+}
+.Forgot-Space {
+    display:flex;
+    gap:10px;
+    height:50px;
+    width:145px;
+    flex-direction: column;
+}
+.Forgot-User-space {
+    height:20px;
+    width:145px;
+}
+.Forgot-User-button {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+    width:145px;
+    border-radius: 50px;
+    border:transparent;
+}
+.Forgot-User-text-space {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width:88px;
+    height:15px;
+}
+.Forgot-User-text {
+    font-size:12px;
+    font-weight:bold;
+    color:#000000;
+}
+.Forgot-Pass-space {
+    height:20px;
+    width:145px;
+}
+.Forgot-Pass-button {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height: 20px;
+    width:145px;
+    border-radius: 50px;
+    border:transparent;
+}
+.Forgot-Pass-text {
+    font-size:12px;
+    font-weight:bold;
+    color:#000000;
+}
+.Notregistered-area {
+    align-self:center;
+    display:flex;
+    flex-direction: column;
+    width:310px;
+    height:192px;
+    gap:17px;
+}
+.Notregistered-Text-space {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    width:309px;
+    height:49px;
+}
+.Notregistered-text {
+    font-weight: bold;
+    font-size:40px;
+    color:#000000;
+}
+.Notregistered-Button-area{
+    display:flex;
+    flex-direction: column;
+    width:308px;
+    height:130px;
+    gap:6px;
+}
+.Guest-Continue-area {
+    height:40px;
+    width:308px;
+}
+.Guest-Continue-button {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    padding:5px;
+    height:40px;
+    width:308px;
+    border-radius: 50px;
+    border: transparent;
+}
+.Guest-Continue-text {
+    height:30px;
+    width:213px;
+    font-weight: bold;
+    font-size: 24px;
+    color:#000000;
+}
+.Or-Text-space {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    width:308px;
+    height:39px;
+}
+.Or-text {
+    width:39px;
+    height:39px;
+    font-size:32px;
+    font-weight: bold;
+    color: #000000;
+}
+.Account-Create-space {
+    height:40px;
+    width:308px;
+}
+.Account-Create-button {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    padding:5px;
+    height:40px;
+    width:308px;
+    border-radius: 50px;
+    border: transparent;
+}
+.Account-Create-text {
+    height:30px;
+    width:213px;
+    font-weight: bold;
+    font-size: 24px;
+    color:#000000;
+}
+.create-account-panel{
+    display: flex;
+    flex-direction: column;
+    width: 500px;
+    height: 500px;
+    background: #B9B7B7;
+    border-radius: 20px;
+    margin: auto;
+    padding-left: 50px;
+    padding-right: 50px;
+    padding-top: 50px;
+    gap:12px;
+}
+
+.Create-Account-title {
+    width: 350;
+    height: 40px;
+    font-weight: bold;
+    font-size: 32px;
+    color:#000000;
+}
+.User-input{
+    width: 400px;
+    height: 50px;
+    background: #d9d9d9;
+    border: none;
+    border-radius: 5px;
+}
+.Phone-input{
+    width: 400px;
+    height: 50px;
+    background: #d9d9d9;
+    border: none;
+    border-radius: 5px;
+}
+.Email-input{
+    width: 400px;
+    height: 50px;
+    background: #d9d9d9;
+    border: none;
+    border-radius: 5px;
+}
+.row{
+    display: flex;
+    justify-content: flex-end;
+    margin: 6px 0 14px;
+}
+.Change-use {
+    width: 106;
+    height: 16;
+    color:#0E3FDE;
+    font-size:13px;
+    background:transparent;
+    border:transparent;
+    text-decoration: underline;
+    cursor:pointer;
+}
+.dob-space {
+    width: 400px;
+    height:47px;
+    display:flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+.label{
+    width: 142.86px;
+    height: 24px;
+    color:#000000;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: left;
+}
+
+.dob{
+    width: 400px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 11px;
+}
+
+.select-day{
+    width: 90px;
+    height: 45px;
+    border: none;
+    border-radius: 5px;
+    background-color: #D9D9D9;
+}
+.select-month {
+    width: 188px;
+    height: 45px;
+    border: none;
+    border-radius: 5px;
+    background-color: #D9D9D9;
+}
+.select-year {
+    width: 100px;
+    height: 45px;
+    border: none;
+    border-radius: 5px;
+    background-color: #D9D9D9;
+}
+select{
+    width: 100%;
+    height: 45px;
+    border: none;
+    border-radius: 5px;
+    background:transparent;
+    padding: 0 32px 0 12px;
+    font-style: italic;
+    appearance: none;
+}
+.Space-between-dobandnext {
+    width:400px;
+    height:46px;
+}
+.Next-btn {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height:40px;
+    width:250px;
+    border-radius: 50px;
+    background-color: black;
+    border:transparent;
+    align-self:center;
+    justify-self: center;
+}
+.Next-btn:hover {
+    border: solid 2px;
+    border-color: #737373;
+}
+.Next-btn:active {
+    filter: brightness(0.8);
+}
+.Next-btn-text {
+    width:55px;
+    height:29px;
+    color:white;
+    font-weight:bold;
+    font-size: 24px;
+}
+
+.changeflex {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.change-background {
+    display:flex;
+    flex-direction: column;
+    background-image: url("./Images/background-logIn.jpg");
+    background-size: cover;
+    background-position:center;
+    background-repeat: no-repeat;
+    height:100vh;
+    width:100vw;
+}
+
+.create-pass-panel{
+    display: flex;
+    flex-direction: column;
+    width: 500px;
+    height: 500px;
+    background: #B9B7B7;
+    border-radius: 20px;
+    margin:auto;
+    padding-left: 50px;
+    padding-right: 50px;
+    padding-top: 50px;
+    justify-content: flex-start;
+}
+
+.create-pass-title {
+    width: 400px;
+    height:40px;
+    font-size: 32px;
+    font-weight: bold;
+    text-align: left;
+    color: #000000;
+}
+.space-between-titleandtext {
+    width:400px;
+    height:6px;
+}
+.Pass-flavour-text {
+    width: 220px;
+    height: 17px;
+    font-size: 14px;
+    color:black;
+}
+.space-between-textandinput {
+    width:400px;
+    height:25px;
+}
+.Pass-input {
+    width:400px;
+    height:50px;
+    background-color: #D9D9D9;
+    border: none;
+    border-radius: 5px;
+    text-align: left;
+    padding-left: 10px;
+}
+.Sign-Up-space {
+    width:400px;
+    height:275px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+.msgspace {
+    padding-bottom:20px;
+}
+.Sign-Up-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width:250px;
+    height:40px;
+    border-radius: 50px;
+    border: none;
+    color: #FFFFFF;
+}
+.Sign-Up-text {
+    width:100px;
+    height:30px;
+    font-size: 24px;
+    font-weight: bold;
+    color:#000000;
+}
+.hidden {
+    display: none;
+}
+.opaque {
+    opacity: 50%;
+}
+.Password-Forgot-panel {
+    width: 500px;
+    height:500px;
+    background-color: #B9B7B7;
+    display:flex;
+    border-radius: 20px;
+    flex-direction: column;
+    align-items: center;
+    text-shadow:none;
+    align-self: center;
+}
+.Panel-header {
+    width: 460px;
+    height: 67px;
+    display:flex;
+}
+.Go-Back-button {
+    width:30px;
+    height:30px;
+    background: transparent;
+    border: transparent;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+}
+.Go-Back-button:hover {
+    background-color: #cfcfcf;
+}
+.Forgot-area {
+    width:400px;
+    height:400px;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+}
+.Forgot-Text-area {
+    width:400px;
+    height:96px;
+    display:flex;
+    flex-direction: column;
+}
+.Forgot-Pass-title {
+    width:303px;
+    height:39px;
+    font-size:32px;
+    text-align: left;
+    font-weight: bold;
+    color:#000000;
+}
+.Forgot-Pass-Flavor-text {
+    width:346px;
+    height:38px;
+    font-size:16px;
+    text-align: left;
+    color:#000000;
+}
+.Input-Cred-area {
+    width:400px;
+    height:263px;
+    display:flex;
+    flex-direction: column;
+    gap:20px;
+}
+.Cred-input {
+    width:400px;
+    height:50px;
+    border-radius: 5px;
+    background-color: #d9d9d9;
+    border:transparent;
+    text-align: left;
+    padding-left:20px;
+}
+.Next-Btn-space {
+    height:40px;
+    width:400px;
+    display:flex;
+    justify-content: center;
+}
+.UserID-Forgot-panel {
+    width: 500px;
+    height:500px;
+    background-color: #B9B7B7;
+    display:flex;
+    border-radius: 20px;
+    flex-direction: column;
+    align-items: center;
+    text-shadow:none;
+    align-self: center;
+}
+.Panel-header {
+    width: 460px;
+    height: 67px;
+    display:flex;
+}
+.Forgot-User-title {
+    width:303px;
+    height:39px;
+    font-size:32px;
+    text-align: left;
+    font-weight: bold;
+    color:#000000;
+}
+.Forgot-User-Flavor-text {
+    display:flex;
+    width:400px;
+    height:38px;
+    font-size:16px;
+    text-align: left;
+    color:#000000;
+    flex-wrap:wrap;
+}
+.changedcontent {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 70px);
+    width: 100%;
+    align-items: flex-start;
+    padding:50px;
+}

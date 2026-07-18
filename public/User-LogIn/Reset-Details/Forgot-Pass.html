@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Password Reset</title>
+        <link href="../../Main-Page/MainPage.css" rel="stylesheet" type="text/css"/>
+        <link href="../User-LogIn.css" rel="stylesheet" type="text/css">
+    </head>
+    <body>
+        <!-- Overlay + popup -->
+        <div class="LogIn-background">
+            <header class="navbar">
+                <div class="Logo">
+                    <button class="home-button"> Hawker Hub </button>   
+                    <button class="Normal-login"> Login </button>
+                    <button class="vendor-login"> Vendor login </button> 
+                    <button class="Order-history"> Order History </button>
+                    <button class="Cart"> Cart (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback"> Feedback </button>
+                </div>
+            </header>
+            <div id="content" class="content">
+                <form id="Form" class="Password-Forgot-panel">
+                    <div class="Panel-header">
+                        <button type="button" formnovalidate class="Go-Back-button"> X </button>
+                    </div>
+                    <div class="Forgot-area">
+                        <div class="Forgot-Text-area">
+                            <span class="Forgot-Pass-title"> Find Your Account </span>
+                            <span class="Forgot-Pass-Flavor-text"> Enter your Email or UserID associated with your account to change your password </span>
+                        </div>
+                        <div class="Input-Cred-area">
+                            <input class="Cred-input" id="Cred" type="text" placeholder="Email or UserID" required>
+                        </div>
+                        <div class="Next-Btn-space">
+                            <button class="Next-btn"> 
+                                <span class="Next-btn-text" type="submit"> Next </span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer class="footer">
+            <p>HawkerHub 2026</p>
+            <p>Terms and services</p>
+        </footer>
+        <script src="./Forgot-Pass.js" type="module" method="post"></script>
+    </body>
+</html>
