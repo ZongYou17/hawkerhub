@@ -71,11 +71,12 @@ CREATE TABLE dbo.MenuItem (
 
 CREATE TABLE dbo.Orders (
     OrderID INT IDENTITY(1,1) PRIMARY KEY,
+    PatronID INT NULL FOREIGN KEY REFERENCES dbo.Patron(PatronID),
     StallID INT NOT NULL FOREIGN KEY REFERENCES dbo.Stall(StallID),
     CustomerName NVARCHAR(100) NOT NULL,
-    ContactNumber NVARCHAR(20) NOT NULL,
+    Email NVARCHAR(255) NOT NULL,
     OrderStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending'
-        CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled')),
+    CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled')),
     TotalAmount DECIMAL(10,2) NOT NULL CHECK (TotalAmount >= 0),
     OrderDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
@@ -90,10 +91,29 @@ CREATE TABLE dbo.OrderItems (
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 
+CREATE TABLE Patrons ( 
+    PatronID  int identity(1,1),
+    PatronName    varchar(100)  not NULL,
+    PatronContactNo  char(8)    NULL,
+    PatronEmail    varchar(50)    not NULL,
+    PatronPassword  varchar(100) Not Null,
+    CONSTRAINT PK_Patrons PRIMARY KEY (patronID),
+    CONSTRAINT CHK_Patrons_patronsEmail Check (PatronEmail Like '%@%'),
+    CONSTRAINT CHK_Patrons_patronPassword Check (LEN(patronPassword) >= 8)
+);
+GO
+
+CREATE UNIQUE INDEX UQ_Patrons_patronEmail
+ON dbo.Patrons(patronEmail)
+WHERE patronEmail IS NOT NULL;
+GO
+
+
+// Populating the tables with data
 INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
 ('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
-('China Street Fritters', 'Telok Blangah Drive Food Centre', 1),
-('Zhen Zhen Porridge', 'Telok Blangah Drive Food Centre', 1);
+('China Street Fritters', 'Maxwell Food Centre', 1),
+('Zhen Zhen Porridge', 'Maxwell Food Centre', 1);
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES

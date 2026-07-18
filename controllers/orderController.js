@@ -189,6 +189,21 @@ async function cancelOrder(req, res) {
     }
 }
 
+/*
+async function deleteOrder(req, res) {
+    try {
+        const orderId = parseInt(req.params.id);
+        const result = await orderModel.deleteOrder(orderId);
+        res.status(204).json({
+            message: "Order deleted successfully"
+        });
+    } catch (err) {
+        console.error("Error deleting order:", err);
+        res.status(500).json({ error: "Failed to delete order" });
+    }
+};
+*/
+
 module.exports = {
     checkout,
     getOrder,
