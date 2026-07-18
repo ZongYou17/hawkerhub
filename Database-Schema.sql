@@ -1,10 +1,58 @@
-For our Database Schema 
-we can format this later
+/* For our Database Schema 
+we can format this later */
 
-Savion
 USE hawker_db;
 GO
 
+-- Taylon
+CREATE TABLE Patrons
+( 
+    PatronID  int identity(1,1),
+    PatronName    varchar(100)  not NULL,
+    PatronContactNo  char(8)    NULL,
+    PatronEmail    varchar(50)    not NULL,
+    PatronPassword  varchar(100) Not Null,
+    CONSTRAINT PK_Patrons PRIMARY KEY (PatronID),
+    CONSTRAINT CHK_Patrons_PatronsEmail Check (PatronEmail Like '%@%'),
+    CONSTRAINT CHK_Patrons_PatronPassword Check (LEN(PatronPassword) >= 8)
+);
+GO
+
+CREATE UNIQUE INDEX UQ_Patrons_PatronEmail
+ON dbo.Patrons(PatronEmail)
+GO
+
+CREATE TABLE Vendors
+( 
+    VendorID  int identity(1,1),
+    VendorName    varchar(100)  not NULL,
+    VendorContactNo  char(8)    not NULL,
+    VendorEmail    varchar(50)    not NULL,
+    VendorPassword  varchar(100) Not Null,
+    CONSTRAINT PK_Vendors PRIMARY KEY (VendorID),
+    CONSTRAINT CHK_Vendors_VendorEmail Check (VendorEmail Like '%@%'),
+    CONSTRAINT CHK_Vendors_VendorPassword Check (LEN(VendorPassword) >= 8)
+);
+GO
+
+CREATE UNIQUE INDEX UQ_Vendors_VendorEmail
+ON dbo.Vendors(VendorEmail)
+GO
+
+Create Table PatronSettings (
+    PatronId int Foreign Key Reference Patrons(PatronID),
+)
+
+Create Table VendorSettings (
+    VendorId int Foreign Key Reference Vendors(VendorID),
+)
+
+Create Table Tokens (
+    RefreshToken varchar(255) Not Null,
+)
+GO
+
+-- Savion
 CREATE TABLE dbo.Stall (
     StallID INT IDENTITY(1,1) PRIMARY KEY,
     StallName NVARCHAR(100) NOT NULL,

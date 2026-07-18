@@ -1,0 +1,105 @@
+function goHome() {
+    window.location.href = '../Main-Page/MainPage.html';
+}
+
+// Login button functionality
+function showLogin() {
+    window.location.href ='../Patron/Patron-LogIn.html'
+}
+
+// Vendor login button functionality
+function showVendorLogin() {
+    window.location.href = '../Vendor/Vendor-LogIn.html';
+}
+
+// Order history button functionality
+function showOrderHistory() {
+    alert('Please Log In or Continue as a Guest first!');
+}
+// Feedback button functionality
+function feedback() {
+    alert('Please Log In or Continue as a Guest first!');
+}
+// Cart button functionality
+function viewCart() {
+    alert('Please Log In or Continue as a Guest first!');
+}
+function goBack() {
+    console.log("Going back")
+    window.location.href = '../Patron/Patron-LogIn.html'
+}
+
+const homebutton = document.querySelector(".home-button")
+const loginbutton = document.querySelector(".Normal-login")
+const vendorbutton = document.querySelector(".vendor-login")
+const historybutton = document.querySelector(".Order-history")
+const cartbutton = document.querySelector(".Cart")
+const feedbackbutton = document.querySelector(".Feedback")
+const gobackbutton = document.querySelector(".Go-Back-button")
+
+window.addEventListener("DOMContentLoaded", () => {
+    loginbutton.addEventListener("click", showLogin);
+    vendorbutton.addEventListener("click", showVendorLogin);
+    historybutton.addEventListener("click", showOrderHistory);
+    cartbutton.addEventListener("click", viewCart);
+    feedbackbutton.addEventListener("click", feedback);
+    homebutton.addEventListener("click", goHome);
+    gobackbutton.addEventListener("click", goBack)
+});
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    query,
+    where,
+    getDocs 
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBuMxvG1LW4dbez0-wB9H_zo0Ma298c2KM",
+    authDomain: "hawker-hub-app.firebaseapp.com",
+    databaseURL: "https://hawker-hub-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "hawker-hub-app",
+    storageBucket: "hawker-hub-app.firebasestorage.app",
+    messagingSenderId: "715705886479",
+    appId: "1:715705886479:web:b3397022424f31832d407a",
+    measurementId: "G-4YZN2KM4YE"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+document.getElementById("Form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("Email").value.trim().toLowerCase();
+    const password = document.getElementById("Password").value;
+
+    try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+
+        // Find username doc(s) by uid
+        const q = query(collection(db, "usernames"), where("uid", "==", uid));
+        const snap = await getDocs(q);
+
+        if (snap.empty) throw new Error("No UserID found for this account.");
+
+        // doc id is the userID
+        const userIDs = snap.docs.map(d => {
+            const id = d.id;
+            return id.charAt(0).toUpperCase() + id.slice(1);
+        });
+        alert("Welcome Back! Your UserID is: " + userIDs.join(", "));
+        await signOut(auth);
+        window.location.href = '../Patron/Patron-LogIn.html'
+    } catch (err) {
+        alert("❌ " + (err.message || "Failed to verify. Please try again."));
+    }
+});
+
