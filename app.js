@@ -58,7 +58,7 @@ app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
-app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
 
 // ============================================================
 // Vendor Management routes
