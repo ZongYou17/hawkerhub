@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Method</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="payment-card">
+            <h1 class="title">Payment Method</h1>
+
+            <div class="form-group">
+                <label for="customerName">Full Name</label>
+                <input type="text" id="customerName" name="customerName" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="customerEmail">Email Address</label>
+                <input type="email" id="customerEmail" name="customerEmail" placeholder="your.email@example.com" required>
+            </div>
+
+            
+            <div class="payment-methods" id="paymentMethods">
+                <!-- Payment options will be dynamically generated -->
+            </div>
+
+            <button class="confirm-btn" id="confirmBtn">Confirm</button>
+        </div>
+    </div>
+
+    <script scr="../app.js"></script>
+    <script src="PaymentMethod.js"></script>
+</body>
+</html>
