@@ -91,29 +91,42 @@ CREATE TABLE dbo.OrderItems (
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 
-CREATE TABLE Patrons ( 
-    PatronID  int identity(1,1),
-    PatronName    varchar(100)  not NULL,
-    PatronContactNo  char(8)    NULL,
-    PatronEmail    varchar(50)    not NULL,
-    PatronPassword  varchar(100) Not Null,
-    CONSTRAINT PK_Patrons PRIMARY KEY (patronID),
-    CONSTRAINT CHK_Patrons_patronsEmail Check (PatronEmail Like '%@%'),
-    CONSTRAINT CHK_Patrons_patronPassword Check (LEN(patronPassword) >= 8)
-);
-GO
-
-CREATE UNIQUE INDEX UQ_Patrons_patronEmail
-ON dbo.Patrons(patronEmail)
-WHERE patronEmail IS NOT NULL;
-GO
-
 
 // Populating the tables with data
-INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
-('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
-('China Street Fritters', 'Maxwell Food Centre', 1),
-('Zhen Zhen Porridge', 'Maxwell Food Centre', 1);
+INSERT INTO dbo.Stall (StallID, StallName, Location, IsActive) VALUES
+
+--Maxwell Food Centre--
+(1, 'Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
+(2, 'China Street Fritters', 'Maxwell Food Centre', 1),
+(3, 'Zhen Zhen Porridge', 'Maxwell Food Centre', 1);
+(4, 'Fried Kway Teow', 'Maxwell Food Centre', 1),
+(5, 'Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 1),
+(6, 'Maxwell Indian Muslim Food', 'Maxwell Food Centre', 1),
+(7, 'Fresh Sugar Cane Juice', 'Maxwell Food Centre', 1),
+(8, 'Hot and Cold Desserts', 'Maxwell Food Centre', 1),
+(9, 'Roasted Delights', 'Maxwell Food Centre', 1),
+
+--Lau Pa Sat--
+(10, 'Satay Street', 'Lau Pa Sat', 1),
+(11, 'Thunder Tea Rice', 'Lau Pa Sat', 1),
+(12, 'Butter & Cream', 'Lau Pa Sat', 1),
+(13, 'Golden Shoe Hokkien Mee', 'Lau Pa Sat', 1),
+(14, 'Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 1),
+(15, 'Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 1),
+(16, 'Teh Tarik', 'Lau Pa Sat', 1),
+(17, 'Partea Express', 'Lau Pa Sat', 1),
+(18, 'Briyani Point Indian Food', 'Lau Pa Sat', 1),
+
+-- Chinatown Complex
+(19, 'Liao Fan Hawker Chan', 'Chinatown Complex', 1),
+(20, 'Lian He Ben Ji Claypot', 'Chinatown Complex', 1),
+(21, 'Aziz Jaffar Muslim Food', 'Chinatown Complex', 1),
+(22, 'Old Amoy Chendol', 'Chinatown Complex', 1),
+(23, 'The 1950s Coffee', 'Chinatown Complex', 1),
+(24, 'You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 1),
+(25, 'Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 1),
+(26, 'Ann Chin Popiah', 'Chinatown Complex', 1),
+(27, 'Jiakali', 'Chinatown Complex', 1); 
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
@@ -152,3 +165,27 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VA
 (3, 'Salted Egg Porridge', NULL, 5.50, 1),
 (3, 'Pork Porridge', NULL, 4.00, 1);
 GO
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
+
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(1, 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
+(1, 10, 'Egg (Add-on)', 1.00, 1, 1.00),
+(1, 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Completed', 5.70, DATEADD(HOUR, -3, GETDATE()));
+
+
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(2, 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
+(2, 17, 'Fishball', 0.50, 3, 1.50),
+(2, 18, 'Sausage', 3.00, 1, 3.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEADD(DAY, -1, GETDATE()));
+
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(3, 23, 'Chicken Porridge', 4.50, 1, 4.50),
+(3, 22, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
