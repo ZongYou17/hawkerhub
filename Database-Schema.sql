@@ -91,23 +91,6 @@ CREATE TABLE dbo.OrderItems (
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 
-CREATE TABLE Patrons ( 
-    PatronID  int identity(1,1),
-    PatronName    varchar(100)  not NULL,
-    PatronContactNo  char(8)    NULL,
-    PatronEmail    varchar(50)    not NULL,
-    PatronPassword  varchar(100) Not Null,
-    CONSTRAINT PK_Patrons PRIMARY KEY (patronID),
-    CONSTRAINT CHK_Patrons_patronsEmail Check (PatronEmail Like '%@%'),
-    CONSTRAINT CHK_Patrons_patronPassword Check (LEN(patronPassword) >= 8)
-);
-GO
-
-CREATE UNIQUE INDEX UQ_Patrons_patronEmail
-ON dbo.Patrons(patronEmail)
-WHERE patronEmail IS NOT NULL;
-GO
-
 
 // Populating the tables with data
 INSERT INTO dbo.Stall (StallID, StallName, Location, IsActive) VALUES
@@ -183,7 +166,6 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VA
 (3, 'Pork Porridge', NULL, 4.00, 1);
 GO
 
-<<<<<<< Updated upstream:Database-Schema.md
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
@@ -207,29 +189,3 @@ VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEAD
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (3, 23, 'Chicken Porridge', 4.50, 1, 4.50),
 (3, 22, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
-=======
-INSERT INTO Orders (StallID, CustomerName, ContactNumber, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Wei Ling Tan', '91234567', 'Pending', 12.50, DATEADD(MINUTE, -10, GETDATE()));
-
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(1, 2, 'Steamed Chicken Rice (M)', 4.00, 2, 8.00),
-(1, 5, 'Egg (Add-on)', 1.00, 2, 2.00),
-(1, 6, 'Soup (Add-on)', 1.00, 2, 2.00);
-
-
-INSERT INTO Orders (StallID, CustomerName, ContactNumber, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Marcus Lim', '98765432', 'Completed', 5.90, DATEADD(HOUR, -3, GETDATE()));
-
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(2, 7, 'Bee Hoon (S)', 1.20, 1, 1.20),
-(2, 9, 'Fishball', 0.50, 3, 1.50),
-(2, 10, 'Sausage', 3.00, 1, 3.00);
-
-
-INSERT INTO Orders (StallID, CustomerName, ContactNumber, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Aisyah Rahman', '87654321', 'Cancelled', 9.50, DATEADD(DAY, -1, GETDATE()));
-
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(3, 13, 'Chicken Porridge', 4.50, 1, 4.50),
-(3, 12, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
->>>>>>> Stashed changes:Database-Schema.sql
