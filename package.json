@@ -4,7 +4,8 @@
   "description": "Repository for Back-End and Software Project Management Assignment",
   "main": "app.js",
   "scripts": {
-    "appStart" : "nodemon app.js"
+    "appStart" : "nodemon app.js",
+    "authStart" : "nodemon authServer.js"
   },
   "repository": {
     "type": "git",
