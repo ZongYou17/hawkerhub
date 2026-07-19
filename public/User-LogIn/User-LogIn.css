@@ -97,7 +97,7 @@ input:focus::placeholder {
     width:360px;
     height:65px;
 }
-.UserId-Input {
+.UserEmail-Input {
     width:360px;
     height:65px;
     border-radius: 50px;

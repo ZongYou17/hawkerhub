@@ -4,7 +4,7 @@
 
 const express = require("express");
 const sql = require("mssql");
-const dotenv = require("dotenv").config();
+require("dotenv").config();
 const path = require("path");
 
 const app = express();
@@ -31,6 +31,7 @@ const feedbackController = require("./controllers/feedbackController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
+const { authenticateToken } = require("./middlewares/LogInValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
@@ -52,7 +53,7 @@ const {
 //Patron routes - Taylon
 app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons);
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
-app.get("/Patrons", PatronController.getAllPatrons);
+app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
 app.put("/Patrons/:id", validatePatronSearch, validatePatron, PatronController.updatePatron);
 app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);

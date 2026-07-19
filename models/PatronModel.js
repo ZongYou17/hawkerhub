@@ -114,10 +114,11 @@ async function updatePatron(id, updatedPatron) {
             Set patronName = @name, patronContactNo = @number, patronEmail = @email, patronPassword = @password 
             Where patronID = @id;`;
         const request = connection.request();
+        const hashedPassword = await bcrypt.hash(updatedPatron.patronPassword, 10);
         request.input("name", updatedPatron.patronName);
         request.input("number", updatedPatron.patronContactNo);
-        request.input("email", updatedPatron.patornEmail);
-        request.input("password", updatedPatron.PatronPassword);
+        request.input("email", updatedPatron.patronEmail);
+        request.input("password", hashedPassword);
         request.input("id", id);
         const result = await request.query(query);
 
