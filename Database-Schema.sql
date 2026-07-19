@@ -152,3 +152,20 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VA
 (3, 'Salted Egg Porridge', NULL, 5.50, 1),
 (3, 'Pork Porridge', NULL, 4.00, 1);
 GO
+
+-- Passwords may not work because they are not hashed here so u can try the route manually 
+INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
+Values
+('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
+('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
+('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
+('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
+
+INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
+Values
+('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
+('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
+('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
+('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
