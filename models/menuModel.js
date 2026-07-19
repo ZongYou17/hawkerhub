@@ -9,7 +9,7 @@ async function getMenuByStall(stallId) {
             .input("stallId", sql.Int, stallId)
             .query(`SELECT MenuItemID, StallID, ItemName, Description, Price
                     FROM MenuItem
-                    WHERE StallID = @stallId AND IsAvailable = 1`);
+                    WHERE StallID = @stallId AND IsActive = 1`);
         return result.recordset;
     } catch (err) {
         console.error("Error in getMenuByStall:", err);
@@ -29,7 +29,7 @@ async function getMenuItemById(menuItemId) {
             .input("menuItemId", sql.Int, menuItemId)
             .query(`SELECT MenuItemID, StallID, ItemName, Description, Price
                     FROM MenuItem
-                    WHERE MenuItemID = @menuItemId AND IsAvailable = 1`);
+                    WHERE MenuItemID = @menuItemId AND IsActive = 1`);
         return result.recordset[0];
     } catch (err) {
         console.error("Error in getMenuItemById:", err);
