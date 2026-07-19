@@ -20,7 +20,7 @@ async function getMenuItemsByStall(stallId) {
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.StallID = @StallID
                 GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
+                         mi.Category, mi.ImagePath, mi.Likes, mi.IsActive, mi.CreatedAt, mi.UpdatedAt
                 ORDER BY mi.MenuItemID DESC
             `);
         return result.recordset;
@@ -46,7 +46,7 @@ async function getMenuItemById(menuItemId) {
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.MenuItemID = @MenuItemID
                 GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
+                         mi.Category, mi.ImagePath, mi.Likes, mi.IsActive, mi.CreatedAt, mi.UpdatedAt
             `);
         return result.recordset[0];
     } catch (err) {
