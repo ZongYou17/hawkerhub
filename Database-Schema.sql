@@ -67,11 +67,16 @@ CREATE TABLE dbo.MenuItem (
     Description NVARCHAR(255) NULL,
     Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
     IsAvailable BIT NOT NULL DEFAULT 1
+    Category NVARCHAR(50) NULL,          -- ZY ADDED
+    ImagePath NVARCHAR(255) NULL,        -- ZY ADDED
+    Likes INT NOT NULL DEFAULT 0,        -- ZY ADDED
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),  -- ZY ADDED
+    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()  -- ZY ADDED
 );
 
 CREATE TABLE dbo.Orders (
     OrderID INT IDENTITY(1,1) PRIMARY KEY,
-    PatronID INT NULL FOREIGN KEY REFERENCES dbo.Patron(PatronID),
+    PatronID INT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
     StallID INT NOT NULL FOREIGN KEY REFERENCES dbo.Stall(StallID),
     CustomerName NVARCHAR(100) NOT NULL,
     Email NVARCHAR(255) NOT NULL,
@@ -189,3 +194,119 @@ VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEAD
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (3, 23, 'Chicken Porridge', 4.50, 1, 4.50),
 (3, 22, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+
+-- Zong You
+
+-- Cuisine (lookup table for multi-select cuisine tagging)
+CREATE TABLE dbo.Cuisine (
+    CuisineID       INT IDENTITY(1,1) PRIMARY KEY,
+    CuisineName     VARCHAR(50) NOT NULL UNIQUE
+);
+GO
+
+INSERT INTO dbo.Cuisine (CuisineName) VALUES
+('Singaporean'), ('Malaysian'), ('Indonesian'), ('Chinese'), ('Korean'), ('Japanese'), ('Indian'), ('Western');
+GO
+
+-- MenuItemCuisine (menu items may belong to many cuisines)
+CREATE TABLE dbo.MenuItemCuisine (
+    MenuItemID      INT NOT NULL,
+    CuisineID       INT NOT NULL,
+    PRIMARY KEY (MenuItemID, CuisineID),
+    CONSTRAINT FK_MIC_MenuItem FOREIGN KEY (MenuItemID) REFERENCES dbo.MenuItem(MenuItemID) ON DELETE CASCADE,
+    CONSTRAINT FK_MIC_Cuisine  FOREIGN KEY (CuisineID)  REFERENCES dbo.Cuisine(CuisineID)
+);
+GO
+
+-- RentalAgreement
+
+CREATE TABLE dbo.RentalAgreement (
+    RentalID        INT IDENTITY(1,1) PRIMARY KEY,
+    StallID         INT NOT NULL,
+    StartDate       DATE NOT NULL,
+    EndDate         DATE NOT NULL,
+    RentalAmount    DECIMAL(10,2) NOT NULL,
+    Status          VARCHAR(20) NOT NULL DEFAULT 'Active',  -- Active, Expired, Terminated
+    Terms           VARCHAR(500) NULL,
+    CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Rental_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
+);
+GO
+
+INSERT INTO dbo.RentalAgreement (StallID, StartDate, EndDate, RentalAmount, Status, Terms) VALUES
+(1, '2024-01-01', '2025-12-31', 1200.00, 'Expired', 'Standard 2-year lease, renewable'),
+(1, '2026-01-01', '2027-12-31', 1350.00, 'Active', 'Renewed lease with 12.5% rate increase'),
+(2, '2025-06-01', '2027-05-31', 950.00, 'Active', 'Standard 2-year lease, renewable'),
+(3, '2025-03-01', '2027-02-28', 1100.00, 'Active', 'Standard 2-year lease, renewable');
+GO
+
+-- Inspection
+
+CREATE TABLE dbo.Inspection (
+    InspectionID    INT IDENTITY(1,1) PRIMARY KEY,
+    StallID         INT NOT NULL,
+    InspectionDate  DATE NOT NULL,
+    OfficerName     VARCHAR(100) NULL,
+    Score           INT NOT NULL,          -- raw inspection score, e.g. out of 100
+    Remarks         VARCHAR(500) NULL,
+    CONSTRAINT FK_Inspection_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
+);
+GO
+
+INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Score, Remarks) VALUES
+(1, '2025-07-30', 'Officer Tan', 68, 'Some cleanliness issues found near prep area'),
+(1, '2025-08-22', 'Officer Lim', 78, 'Improved, minor issues with waste disposal'),
+(1, '2025-10-10', 'Officer Goh', 85, 'Good hygiene practices observed'),
+(1, '2025-12-27', 'Officer Goh', 92, 'Excellent standards maintained'),
+(2, '2025-09-15', 'Officer Lim', 80, 'Good hygiene standards'),
+(3, '2025-11-01', 'Officer Tan', 88, 'Very clean food preparation area');
+GO
+
+-- HygieneGrade
+
+CREATE TABLE dbo.HygieneGrade (
+    HygieneGradeID  INT IDENTITY(1,1) PRIMARY KEY,
+    StallID         INT NOT NULL,
+    InspectionID    INT NULL,
+    Grade           CHAR(1) NOT NULL,      -- A, B, C, D
+    StartDate       DATE NOT NULL,
+    EndDate         DATE NOT NULL,
+    CONSTRAINT FK_Hygiene_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
+    CONSTRAINT FK_Hygiene_Inspection FOREIGN KEY (InspectionID) REFERENCES dbo.Inspection(InspectionID)
+);
+GO
+
+INSERT INTO dbo.HygieneGrade (StallID, InspectionID, Grade, StartDate, EndDate) VALUES
+(1, 1, 'C', '2025-07-30', '2025-08-21'),
+(1, 2, 'B', '2025-08-22', '2025-10-09'),
+(1, 3, 'A', '2025-10-10', '2025-12-26'),
+(1, 4, 'A', '2025-12-27', '2026-06-27'),
+(2, 5, 'B', '2025-09-15', '2026-03-15'),
+(3, 6, 'A', '2025-11-01', '2026-05-01');
+GO
+
+-- Feedback (covers both "Feedback" and "Complaint" with optional rating)
+
+CREATE TABLE dbo.Feedback (
+    FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
+    StallID         INT NOT NULL,
+    Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
+    CustomerName    VARCHAR(100) NOT NULL,
+    Content         VARCHAR(1000) NOT NULL,
+    Rating          INT NULL,               -- 1-5, only applies to Type = 'Feedback'
+    VendorReply     VARCHAR(1000) NULL,
+    RepliedAt       DATETIME NULL,
+    CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
+    CONSTRAINT CHK_Feedback_Rating CHECK (Rating IS NULL OR (Rating BETWEEN 1 AND 5))
+);
+GO
+
+INSERT INTO dbo.Feedback (StallID, Type, CustomerName, Content, Rating) VALUES
+(1, 'Complaint', 'FoodieReviewer10', 'Ordered the Roasted Chicken Rice (M) and it tasted bland for the price. Hope you can review the seasoning.', 2),
+(1, 'Feedback', 'HelloItsAnnie123', 'The Lemon Chicken Rice was fantastic! Stall owner was really friendly too. Will come again!', 5),
+(1, 'Complaint', 'ChickenLover88', 'The Steamed Chicken Rice (L) portion felt smaller than usual for $5.', 3),
+(2, 'Feedback', 'BeeHoonFan', 'Great fried bee hoon, generous portion of fishball and sausage. Very satisfying!', 5),
+(2, 'Complaint', 'HungryCustomer99', 'Bean curd was cold when served. Please check food temperature before serving.', 2),
+(3, 'Feedback', 'PorridgeConnoisseur', 'The Century Egg and Pork Porridge was comforting and well-seasoned. Best in the area!', 5);
+GO
