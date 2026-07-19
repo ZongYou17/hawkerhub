@@ -20,7 +20,7 @@ async function getMenuItemsByStall(stallId) {
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.StallID = @StallID
                 GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsActive, mi.CreatedAt, mi.UpdatedAt
+                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
                 ORDER BY mi.MenuItemID DESC
             `);
         return result.recordset;
@@ -46,7 +46,7 @@ async function getMenuItemById(menuItemId) {
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.MenuItemID = @MenuItemID
                 GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsActive, mi.CreatedAt, mi.UpdatedAt
+                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
             `);
         return result.recordset[0];
     } catch (err) {
@@ -97,7 +97,7 @@ async function createMenuItem({ stallId, itemName, description, price, category,
     }
 }
 
-async function updateMenuItem(menuItemId, { itemName, description, price, category, imagePath, isActive, cuisineIds }) {
+async function updateMenuItem(menuItemId, { itemName, description, price, category, imagePath, isAvailable, cuisineIds }) {
     const connection = await sql.connect(connectionConfig);
     const transaction = new sql.Transaction(connection);
     await transaction.begin();
@@ -110,7 +110,7 @@ async function updateMenuItem(menuItemId, { itemName, description, price, catego
             .input("Price", sql.Decimal(10, 2), price)
             .input("Category", sql.VarChar, category || null)
             .input("ImagePath", sql.VarChar, imagePath)
-            .input("IsActive", sql.Bit, isActive)
+            .input("IsAvailable", sql.Bit, isAvailable)
             .query(`
                 UPDATE MenuItem
                 SET ItemName = @ItemName,
@@ -118,7 +118,7 @@ async function updateMenuItem(menuItemId, { itemName, description, price, catego
                     Price = @Price,
                     Category = @Category,
                     ImagePath = COALESCE(@ImagePath, ImagePath),
-                    IsActive = @IsActive,
+                    IsAvailable = @IsAvailable,
                     UpdatedAt = GETDATE()
                 WHERE MenuItemID = @MenuItemID
             `);
