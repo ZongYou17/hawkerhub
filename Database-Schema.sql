@@ -1,7 +1,22 @@
-/* For our Database Schema 
-we can format this later */
-
 USE hawker_db;
+GO
+
+-- Drop all tables in reverse dependency order (for re-runnability)
+DROP TABLE IF EXISTS dbo.Feedback;
+DROP TABLE IF EXISTS dbo.HygieneGrade;
+DROP TABLE IF EXISTS dbo.Inspection;
+DROP TABLE IF EXISTS dbo.RentalAgreement;
+DROP TABLE IF EXISTS dbo.MenuItemCuisine;
+DROP TABLE IF EXISTS dbo.Cuisine;
+DROP TABLE IF EXISTS dbo.OrderItems;
+DROP TABLE IF EXISTS dbo.Orders;
+DROP TABLE IF EXISTS dbo.MenuItem;
+DROP TABLE IF EXISTS dbo.Stall;
+DROP TABLE IF EXISTS dbo.Tokens;
+DROP TABLE IF EXISTS dbo.VendorSettings;
+DROP TABLE IF EXISTS dbo.PatronSettings;
+DROP TABLE IF EXISTS dbo.Vendors;
+DROP TABLE IF EXISTS dbo.Patrons;
 GO
 
 -- Taylon
@@ -40,16 +55,19 @@ ON dbo.Vendors(VendorEmail)
 GO
 
 Create Table PatronSettings (
-    PatronId int Foreign Key Reference Patrons(PatronID),
-)
+    PatronId int PRIMARY KEY FOREIGN KEY REFERENCES Patrons(PatronID),
+    -- Add other settings columns as needed
+);
 
 Create Table VendorSettings (
-    VendorId int Foreign Key Reference Vendors(VendorID),
-)
+    VendorId int PRIMARY KEY FOREIGN KEY REFERENCES Vendors(VendorID),
+    -- Add other settings columns as needed
+);
 
 Create Table Tokens (
+    TokenId int identity(1,1) PRIMARY KEY,
     RefreshToken varchar(255) Not Null,
-)
+);
 GO
 
 -- Savion
@@ -59,6 +77,7 @@ CREATE TABLE dbo.Stall (
     Location NVARCHAR(255) NULL,
     IsActive BIT NOT NULL DEFAULT 1
 );
+GO
 
 CREATE TABLE dbo.MenuItem (
     MenuItemID INT IDENTITY(1,1) PRIMARY KEY,
@@ -66,13 +85,14 @@ CREATE TABLE dbo.MenuItem (
     ItemName NVARCHAR(100) NOT NULL,
     Description NVARCHAR(255) NULL,
     Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
-    IsAvailable BIT NOT NULL DEFAULT 1
+    IsAvailable BIT NOT NULL DEFAULT 1,
     Category NVARCHAR(50) NULL,          -- ZY ADDED
     ImagePath NVARCHAR(255) NULL,        -- ZY ADDED
     Likes INT NOT NULL DEFAULT 0,        -- ZY ADDED
     CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),  -- ZY ADDED
-    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()  -- ZY ADDED
+    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()   -- ZY ADDED
 );
+GO
 
 CREATE TABLE dbo.Orders (
     OrderID INT IDENTITY(1,1) PRIMARY KEY,
@@ -85,6 +105,7 @@ CREATE TABLE dbo.Orders (
     TotalAmount DECIMAL(10,2) NOT NULL CHECK (TotalAmount >= 0),
     OrderDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
+GO
 
 CREATE TABLE dbo.OrderItems (
     OrderItemID INT IDENTITY(1,1) PRIMARY KEY,
@@ -95,43 +116,42 @@ CREATE TABLE dbo.OrderItems (
     Quantity INT NOT NULL CHECK (Quantity > 0),
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
+GO
 
-
-// Populating the tables with data
-INSERT INTO dbo.Stall (StallID, StallName, Location, IsActive) VALUES
-
+-- Populating the tables with data
+INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
 --Maxwell Food Centre--
-(1, 'Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
-(2, 'China Street Fritters', 'Maxwell Food Centre', 1),
-(3, 'Zhen Zhen Porridge', 'Maxwell Food Centre', 1);
-(4, 'Fried Kway Teow', 'Maxwell Food Centre', 1),
-(5, 'Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 1),
-(6, 'Maxwell Indian Muslim Food', 'Maxwell Food Centre', 1),
-(7, 'Fresh Sugar Cane Juice', 'Maxwell Food Centre', 1),
-(8, 'Hot and Cold Desserts', 'Maxwell Food Centre', 1),
-(9, 'Roasted Delights', 'Maxwell Food Centre', 1),
+('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
+('China Street Fritters', 'Maxwell Food Centre', 1),
+('Zhen Zhen Porridge', 'Maxwell Food Centre', 1),
+('Fried Kway Teow', 'Maxwell Food Centre', 1),
+('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 1),
+('Maxwell Indian Muslim Food', 'Maxwell Food Centre', 1),
+('Fresh Sugar Cane Juice', 'Maxwell Food Centre', 1),
+('Hot and Cold Desserts', 'Maxwell Food Centre', 1),
+('Roasted Delights', 'Maxwell Food Centre', 1),
 
 --Lau Pa Sat--
-(10, 'Satay Street', 'Lau Pa Sat', 1),
-(11, 'Thunder Tea Rice', 'Lau Pa Sat', 1),
-(12, 'Butter & Cream', 'Lau Pa Sat', 1),
-(13, 'Golden Shoe Hokkien Mee', 'Lau Pa Sat', 1),
-(14, 'Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 1),
-(15, 'Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 1),
-(16, 'Teh Tarik', 'Lau Pa Sat', 1),
-(17, 'Partea Express', 'Lau Pa Sat', 1),
-(18, 'Briyani Point Indian Food', 'Lau Pa Sat', 1),
+('Satay Street', 'Lau Pa Sat', 1),
+('Thunder Tea Rice', 'Lau Pa Sat', 1),
+('Butter & Cream', 'Lau Pa Sat', 1),
+('Golden Shoe Hokkien Mee', 'Lau Pa Sat', 1),
+('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 1),
+('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 1),
+('Teh Tarik', 'Lau Pa Sat', 1),
+('Partea Express', 'Lau Pa Sat', 1),
+('Briyani Point Indian Food', 'Lau Pa Sat', 1),
 
 -- Chinatown Complex
-(19, 'Liao Fan Hawker Chan', 'Chinatown Complex', 1),
-(20, 'Lian He Ben Ji Claypot', 'Chinatown Complex', 1),
-(21, 'Aziz Jaffar Muslim Food', 'Chinatown Complex', 1),
-(22, 'Old Amoy Chendol', 'Chinatown Complex', 1),
-(23, 'The 1950s Coffee', 'Chinatown Complex', 1),
-(24, 'You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 1),
-(25, 'Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 1),
-(26, 'Ann Chin Popiah', 'Chinatown Complex', 1),
-(27, 'Jiakali', 'Chinatown Complex', 1); 
+('Liao Fan Hawker Chan', 'Chinatown Complex', 1),
+('Lian He Ben Ji Claypot', 'Chinatown Complex', 1),
+('Aziz Jaffar Muslim Food', 'Chinatown Complex', 1),
+('Old Amoy Chendol', 'Chinatown Complex', 1),
+('The 1950s Coffee', 'Chinatown Complex', 1),
+('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 1),
+('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 1),
+('Ann Chin Popiah', 'Chinatown Complex', 1),
+('Jiakali', 'Chinatown Complex', 1);
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
@@ -182,7 +202,6 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Completed', 5.70, DATEADD(HOUR, -3, GETDATE()));
 
-
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (2, 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
 (2, 17, 'Fishball', 0.50, 3, 1.50),
@@ -194,6 +213,7 @@ VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEAD
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (3, 23, 'Chicken Porridge', 4.50, 1, 4.50),
 (3, 22, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+GO
 
 -- Zong You
 
