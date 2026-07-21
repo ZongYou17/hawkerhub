@@ -1,0 +1,473 @@
+document.addEventListener('DOMContentLoaded', function () {
+    // ============================================================
+    // CONFIG
+    // ZY CHANGED: no more hardcoded STALL_ID. It now comes from ?stallId=
+    // in the URL, or falls back to the first stall returned by GET /stalls
+    // (a route your teammate already built). API_BASE is '' because this
+    // app.js doesn't use an /api prefix on its routes.
+    // ============================================================
+    const API_BASE = '';
+    let STALL_ID = null;
+
+    async function resolveStallId() {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('stallId');
+        if (fromUrl) return Number(fromUrl);
+
+        const res = await fetch(`${API_BASE}/stalls`);
+        const json = await res.json();
+        const stalls = json.data || json || [];
+        if (stalls.length === 0) throw new Error('No stalls found in the database');
+        return stalls[0].StallID || stalls[0].stallId || stalls[0].id;
+    }
+
+    // ZY ADDED: fills the shared header (name/location/unit) from the DB
+    // instead of the hardcoded text that used to sit in the HTML.
+    async function populateStallHeader(stallId) {
+        try {
+            const res = await fetch(`${API_BASE}/stalls/${stallId}`);
+            const json = await res.json();
+            const stall = json.data || json;
+            const nameEl = document.getElementById('stallNameHeader');
+            const locationEl = document.getElementById('stallLocationHeader');
+            const unitEl = document.getElementById('stallUnitHeader');
+            if (nameEl) nameEl.textContent = stall.StallName || stall.stallName || 'Stall';
+            if (locationEl) locationEl.textContent = stall.HawkerCentreName || stall.Location || '';
+            if (unitEl) unitEl.textContent = stall.UnitNumber || stall.unitNumber || '';
+        } catch (err) {
+            console.error('Failed to load stall header info', err);
+        }
+    }
+
+    // ============================================================
+    // Navigation highlighting (unchanged from original)
+    // ============================================================
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === 'vendor-menu.html') {
+            link.style.background = '#0066cc';
+            link.style.color = 'white';
+            link.style.borderColor = '#0066cc';
+        }
+        link.addEventListener('click', function () {
+            navLinks.forEach(l => {
+                l.style.background = '#f0f0f0';
+                l.style.color = '#333';
+                l.style.borderColor = '#ccc';
+            });
+            this.style.background = '#0066cc';
+            this.style.color = 'white';
+            this.style.borderColor = '#0066cc';
+        });
+    });
+
+    // ============================================================
+    // DOM elements
+    // ============================================================
+    const menuGrid = document.getElementById('menuGrid');
+    const removeModal = document.getElementById('removeModal');
+    const removeSuccess = document.getElementById('removeSuccess');
+    const closeRemoveModalBtn = document.querySelector('.close-remove-modal');
+    const cancelRemoveBtn = document.getElementById('cancelRemove');
+    const confirmRemoveBtn = document.getElementById('confirmRemove');
+    const closeRemoveSuccessBtn = document.getElementById('closeRemoveSuccess');
+    const itemNameDisplay = document.getElementById('itemNameDisplay');
+    const itemPriceDisplay = document.getElementById('itemPriceDisplay');
+    const removedItemNameDisplay = document.getElementById('removedItemName');
+
+    let currentItemIdToRemove = null;
+    let allCuisines = []; // loaded once from /api/menu-items/cuisines
+
+    // ============================================================
+    // Data loading
+    // ============================================================
+    async function loadCuisines() {
+        const res = await fetch(`${API_BASE}/menu-items/cuisines`);
+        const json = await res.json();
+        allCuisines = json.data || [];
+    }
+
+    async function loadMenuItems() {
+        // ZY CHANGED: was ?stallId=, now matches app.js's nested route
+        const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/menu-items`);
+        const json = await res.json();
+        renderMenuItems(json.data || []);
+    }
+
+    // ============================================================
+    // Rendering
+    // ============================================================
+    function renderMenuItems(items) {
+        // Clear everything except the "Add New Menu Item" trigger card
+        menuGrid.innerHTML = '';
+
+        items.forEach(item => {
+            menuGrid.appendChild(buildItemCard(item));
+        });
+
+        menuGrid.appendChild(buildAddItemCard());
+    }
+
+    function buildItemCard(item) {
+        const card = document.createElement('div');
+        card.className = 'menu-item-card';
+        card.setAttribute('data-item-id', item.MenuItemID);
+
+        const selectedCuisineIds = (item.CuisineIDs || '')
+            .split(',')
+            .filter(Boolean)
+            .map(Number);
+
+        const imageSrc = item.ImagePath || 'images/nasi-lemak.png';
+
+        card.innerHTML = `
+            <div class="menu-item-header">
+                <h3 class="menu-item-title">${escapeHtml(item.ItemName)}</h3>
+                <div class="menu-item-price">$${Number(item.Price).toFixed(2)}</div>
+            </div>
+
+            <div class="menu-item-image">
+                <img src="${imageSrc}" alt="${escapeHtml(item.ItemName)}">
+            </div>
+
+            <button class="change-image-btn">Change Image</button>
+            <input type="file" class="hidden-image-input" accept="image/*" style="display:none;">
+
+            <div class="menu-item-details">
+                <div class="cuisine-types">
+                    <h4>Cuisine type:</h4>
+                    <div class="cuisine-checkboxes">
+                        ${allCuisines.map(c => `
+                            <div class="cuisine-option">
+                                <input type="checkbox" class="cuisine-cb" value="${c.CuisineID}"
+                                    id="item${item.MenuItemID}-cuisine${c.CuisineID}"
+                                    ${selectedCuisineIds.includes(c.CuisineID) ? 'checked' : ''}>
+                                <label for="item${item.MenuItemID}-cuisine${c.CuisineID}">${escapeHtml(c.CuisineName)}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="likes-count">
+                    <span class="star-icon">★</span>
+                    Number of likes: <span class="likes-number">${item.Likes || 0}</span>
+                </div>
+            </div>
+
+            <button class="remove-item-btn"
+                    data-item-id="${item.MenuItemID}"
+                    data-item-name="${escapeHtml(item.ItemName)}"
+                    data-item-price="$${Number(item.Price).toFixed(2)}">
+                Remove Item
+            </button>
+        `;
+
+        setupCardEvents(card, item);
+        return card;
+    }
+
+    function buildAddItemCard() {
+        const addCard = document.createElement('div');
+        addCard.className = 'menu-item-card add-item-card';
+        addCard.innerHTML = `
+            <div class="add-item-content">
+                <div class="add-item-icon">+</div>
+                <div class="add-item-text">Add New Menu Item</div>
+            </div>
+        `;
+        addCard.addEventListener('click', openAddModal);
+        return addCard;
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // ============================================================
+    // Per-card event wiring
+    // ============================================================
+    function setupCardEvents(card, item) {
+        // Remove button -> open confirm modal
+        card.querySelector('.remove-item-btn').addEventListener('click', function () {
+            currentItemIdToRemove = this.getAttribute('data-item-id');
+            itemNameDisplay.textContent = this.getAttribute('data-item-name');
+            itemPriceDisplay.textContent = this.getAttribute('data-item-price');
+            removeModal.classList.add('show');
+        });
+
+        // Cuisine checkboxes -> PUT updated cuisine tags immediately
+        card.querySelectorAll('.cuisine-cb').forEach(cb => {
+            cb.addEventListener('change', async function () {
+                const selected = Array.from(card.querySelectorAll('.cuisine-cb:checked')).map(el => el.value);
+                try {
+                    const formData = new FormData();
+                    formData.append('itemName', item.ItemName);
+                    formData.append('price', item.Price);
+                    formData.append('category', item.Category || '');
+                    formData.append('cuisineIds', JSON.stringify(selected));
+
+                    await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
+                        method: 'PUT',
+                        body: formData,
+                    });
+                } catch (err) {
+                    alert('Failed to update cuisine tags. Please try again.');
+                    console.error(err);
+                }
+            });
+        });
+
+        // Change image button -> trigger hidden file input -> PUT with new image
+        const changeImageBtn = card.querySelector('.change-image-btn');
+        const hiddenInput = card.querySelector('.hidden-image-input');
+        changeImageBtn.addEventListener('click', () => hiddenInput.click());
+
+        hiddenInput.addEventListener('change', async function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file (JPEG, PNG, GIF, WEBP)');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size should be less than 5MB');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('itemName', item.ItemName);
+            formData.append('price', item.Price);
+            formData.append('category', item.Category || '');
+            formData.append('image', file);
+
+            try {
+                await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
+                    method: 'PUT',
+                    body: formData,
+                });
+                loadMenuItems();
+            } catch (err) {
+                alert('Failed to update image. Please try again.');
+                console.error(err);
+            }
+        });
+    }
+
+    // ============================================================
+    // Remove modal
+    // ============================================================
+    function closeRemoveModal() {
+        removeModal.classList.remove('show');
+        currentItemIdToRemove = null;
+    }
+
+    function closeRemoveSuccess() {
+        removeSuccess.classList.remove('show');
+    }
+
+    closeRemoveModalBtn.addEventListener('click', closeRemoveModal);
+    cancelRemoveBtn.addEventListener('click', closeRemoveModal);
+    closeRemoveSuccessBtn.addEventListener('click', closeRemoveSuccess);
+
+    confirmRemoveBtn.addEventListener('click', async function () {
+        if (!currentItemIdToRemove) return;
+
+        try {
+            await fetch(`${API_BASE}/menu-items/${currentItemIdToRemove}`, { method: 'DELETE' });
+            removedItemNameDisplay.textContent = itemNameDisplay.textContent;
+            removeModal.classList.remove('show');
+            removeSuccess.classList.add('show');
+            loadMenuItems();
+        } catch (err) {
+            alert('Failed to remove item. Please try again.');
+            console.error(err);
+        } finally {
+            currentItemIdToRemove = null;
+        }
+    });
+
+    removeModal.addEventListener('click', e => { if (e.target === removeModal) closeRemoveModal(); });
+    removeSuccess.addEventListener('click', e => { if (e.target === removeSuccess) closeRemoveSuccess(); });
+
+    // ============================================================
+    // Add new item modal (built once, dynamically, with live cuisine list)
+    // ============================================================
+    let selectedImageFile = null;
+
+    function openAddModal() {
+        const cuisineCheckboxesHtml = allCuisines.map(c => `
+            <div class="cuisine-option" style="margin-bottom: 6px;">
+                <input type="checkbox" class="add-cuisine-cb" value="${c.CuisineID}" id="add-cuisine-${c.CuisineID}" style="transform: scale(0.9);">
+                <label for="add-cuisine-${c.CuisineID}" style="font-size: 13px;">${escapeHtml(c.CuisineName)}</label>
+            </div>
+        `).join('');
+
+        const addModalHTML = `
+            <div id="addModal" class="remove-modal show">
+                <div class="remove-modal-content" style="max-width: 500px; max-height: 80vh; display: flex; flex-direction: column;">
+                    <div class="remove-modal-header" style="flex-shrink: 0;">
+                        <h3>Add New Menu Item</h3>
+                        <button class="close-remove-modal" id="closeAddModal">&times;</button>
+                    </div>
+                    <div class="remove-modal-body" style="flex: 1; overflow-y: auto; padding: 20px 25px;">
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Item Name:</label>
+                            <input type="text" id="newItemName" style="width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 4px; font-size: 14px;" placeholder="e.g., Nasi Lemak - XL">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Price ($):</label>
+                            <input type="number" id="newItemPrice" step="0.01" min="0" style="width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 4px; font-size: 14px;" placeholder="e.g., 7.50">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Category:</label>
+                            <input type="text" id="newItemCategory" style="width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 4px; font-size: 14px;" placeholder="Main / Drink / Dessert">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Item Image:</label>
+                            <div style="border: 2px dashed #ddd; border-radius: 6px; padding: 15px; text-align: center; background: #f9f9f9;">
+                                <div id="imagePreview" style="margin-bottom: 10px; min-height: 80px; display: flex; align-items: center; justify-content: center;">
+                                    <div style="color: #666; font-size: 13px;">No image selected</div>
+                                </div>
+                                <div style="display: flex; gap: 8px; justify-content: center;">
+                                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                                    <button type="button" id="chooseImageBtn" style="background: #0066cc; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 13px;">
+                                        Choose Image
+                                    </button>
+                                    <button type="button" id="removeImageBtn" style="background: #e74c3c; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; display: none;">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Cuisine type:</label>
+                            <div class="cuisine-checkboxes">
+                                ${cuisineCheckboxesHtml}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="remove-modal-footer" style="flex-shrink: 0;">
+                        <button id="cancelAdd" class="remove-modal-btn cancel-remove-btn" style="padding: 10px 20px; font-size: 14px;">Cancel</button>
+                        <button id="saveNewItem" class="remove-modal-btn confirm-remove-btn" style="background: #27ae60; padding: 10px 20px; font-size: 14px;">Add Item</button>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', addModalHTML);
+
+        const addModal = document.getElementById('addModal');
+        const closeAddModalBtn = document.getElementById('closeAddModal');
+        const cancelAddBtn = document.getElementById('cancelAdd');
+        const saveNewItemBtn = document.getElementById('saveNewItem');
+        const chooseImageBtn = document.getElementById('chooseImageBtn');
+        const removeImageBtn = document.getElementById('removeImageBtn');
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+
+        selectedImageFile = null;
+
+        function closeAddModal() {
+            const img = imagePreview.querySelector('img');
+            if (img && img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+            selectedImageFile = null;
+            addModal.remove();
+        }
+
+        chooseImageBtn.addEventListener('click', () => imageUpload.click());
+
+        imageUpload.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file (JPEG, PNG, GIF, WEBP)');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size should be less than 5MB');
+                return;
+            }
+
+            selectedImageFile = file;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview" style="max-width: 100%; max-height: 150px; border-radius: 4px;">`;
+                removeImageBtn.style.display = 'inline-block';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeImageBtn.addEventListener('click', function () {
+            selectedImageFile = null;
+            imageUpload.value = '';
+            imagePreview.innerHTML = '<div style="color: #666; font-size: 13px;">No image selected</div>';
+            removeImageBtn.style.display = 'none';
+        });
+
+        closeAddModalBtn.addEventListener('click', closeAddModal);
+        cancelAddBtn.addEventListener('click', closeAddModal);
+
+        saveNewItemBtn.addEventListener('click', async function () {
+            const name = document.getElementById('newItemName').value.trim();
+            const price = parseFloat(document.getElementById('newItemPrice').value);
+            const category = document.getElementById('newItemCategory').value.trim();
+
+            if (!name || isNaN(price) || price <= 0) {
+                alert('Please enter a valid name and price.');
+                return;
+            }
+
+            const selectedCuisineIds = Array.from(addModal.querySelectorAll('.add-cuisine-cb:checked')).map(cb => cb.value);
+            if (selectedCuisineIds.length === 0) {
+                alert('Please select at least one cuisine type.');
+                return;
+            }
+
+            saveNewItemBtn.textContent = 'Adding...';
+            saveNewItemBtn.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('stallId', STALL_ID);
+                formData.append('itemName', name);
+                formData.append('price', price);
+                formData.append('category', category);
+                formData.append('cuisineIds', JSON.stringify(selectedCuisineIds));
+                if (selectedImageFile) formData.append('image', selectedImageFile);
+
+                const res = await fetch(`${API_BASE}/menu-items`, { method: 'POST', body: formData });
+                if (!res.ok) throw new Error('Request failed');
+
+                closeAddModal();
+                loadMenuItems();
+            } catch (error) {
+                alert('Failed to add item. Please try again.');
+                console.error(error);
+            } finally {
+                saveNewItemBtn.textContent = 'Add Item';
+                saveNewItemBtn.disabled = false;
+            }
+        });
+
+        addModal.addEventListener('click', function (e) {
+            if (e.target === addModal) closeAddModal();
+        });
+    }
+
+    // ============================================================
+    // Init
+    // ============================================================
+    async function init() {
+        // ZY CHANGED: resolve the stall dynamically instead of hardcoding it
+        STALL_ID = await resolveStallId();
+        await populateStallHeader(STALL_ID);
+        await loadCuisines();
+        await loadMenuItems();
+    }
+
+    init();
+});
