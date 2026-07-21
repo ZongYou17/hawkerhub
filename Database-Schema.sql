@@ -154,41 +154,42 @@ INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
 ('Jiakali', 'Chinatown Complex', 1);
 GO
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(1, 'Steamed Chicken Rice (S)', NULL, 3.50, 1),
-(1, 'Steamed Chicken Rice (M)', NULL, 4.00, 1),
-(1, 'Steamed Chicken Rice (L)', NULL, 5.00, 1),
-(1, 'Roasted Chicken Rice (S)', NULL, 3.50, 1),
-(1, 'Roasted Chicken Rice (M)', NULL, 4.00, 1),
-(1, 'Roasted Chicken Rice (L)', NULL, 5.00, 1),
-(1, 'Lemon Chicken Rice (S)', NULL, 4.50, 1),
-(1, 'Lemon Chicken Rice (M)', NULL, 5.00, 1),
-(1, 'Lemon Chicken Rice (L)', NULL, 6.00, 1),
-(1, 'Egg (Add-on)', NULL, 1.00, 1),
-(1, 'Rice (Add-on)', NULL, 1.50, 1),
-(1, 'Soup (Add-on)', NULL, 1.00, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable, Category, ImagePath) VALUES
+(1, 'Steamed Chicken Rice (S)', NULL, 3.50, 1, 'Main', '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (M)', NULL, 4.00, 1, 'Main', '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (L)', NULL, 5.00, 1, 'Main', '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (S)', NULL, 3.50, 1, 'Main', '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (M)', NULL, 4.00, 1, 'Main', '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (L)', NULL, 5.00, 1, 'Main', '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (S)', NULL, 4.50, 1, 'Main', '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (M)', NULL, 5.00, 1, 'Main', '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (L)', NULL, 6.00, 1, 'Main', '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Egg (Add-on)', NULL, 1.00, 1, 'Add-on', '/images/TianTian/Egg(Add-On).jpg'),
+(1, 'Rice (Add-on)', NULL, 1.50, 1, 'Add-on', '/images/TianTian/Rice(Add-On).jpg'),
+(1, 'Soup (Add-on)', NULL, 1.00, 1, 'Add-on', '/images/TianTian/Soup(Add-On).jpg');
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(2, 'Bee Hoon (S)', NULL, 1.20, 1),
-(2, 'Bee Hoon (L)', NULL, 1.50, 1),
-(2, 'Fried Egg', NULL, 1.20, 1),
-(2, 'Bean Curd', NULL, 1.00, 1),
-(2, 'Fishball', NULL, 0.50, 1),
-(2, 'Sausage', NULL, 3.00, 1),
-(2, 'Meat Roll (Ngoh Hiang)', NULL, 1.20, 1),
-(2, 'Liver Roll', NULL, 1.20, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable, Category, ImagePath) VALUES
+(2, 'Bee Hoon (S)', NULL, 1.20, 1, 'Main', '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (M)', NULL, 1.50, 1, 'Main', '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (L)', NULL, 1.50, 1, 'Main', '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Fried Egg', NULL, 1.20, 1, 'Add-on', '/images/ChinaStreetFritters/egg.jpg'),
+(2, 'Bean Curd', NULL, 1.00, 1, 'Add-on', '/images/ChinaStreetFritters/beanCurd.jpg'),
+(2, 'Fishball', NULL, 0.50, 1, 'Add-on', '/images/ChinaStreetFritters/fishball.jpg'),
+(2, 'Sausage', NULL, 3.00, 1, 'Add-on', '/images/ChinaStreetFritters/sausage.jpg'),
+(2, 'Meat Roll (Ngoh Hiang)', NULL, 1.20, 1, 'Add-on', '/images/ChinaStreetFritters/ngohHiang.jpg'),
+(2, 'Liver Roll', NULL, 1.20, 1, 'Add-on', '/images/ChinaStreetFritters/liverRoll.jpg');
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(3, 'Plain Porridge', NULL, 3.50, 1),
-(3, 'Century Egg and Pork Porridge', NULL, 5.00, 1),
-(3, 'Chicken Porridge', NULL, 4.50, 1),
-(3, 'Fish Porridge', NULL, 6.00, 1),
-(3, 'Mixed Pork Porridge', NULL, 5.50, 1),
-(3, 'Abalone Porridge', NULL, 10.00, 1),
-(3, 'Seafood Porridge', NULL, 8.50, 1),
-(3, 'Vegetable Porridge', NULL, 4.00, 1),
-(3, 'Salted Egg Porridge', NULL, 5.50, 1),
-(3, 'Pork Porridge', NULL, 4.00, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable, Category, ImagePath) VALUES
+(3, 'Plain Porridge', NULL, 3.50, 1, 'Main', '/images/porridge/plain.jpg'),
+(3, 'Century Egg and Pork Porridge', NULL, 5.00, 1, 'Main', '/images/porridge/CenturyEggandPorkPorridge.jpg'),
+(3, 'Chicken Porridge', NULL, 4.50, 1, 'Main', '/images/porridge/chicken.jpg'),
+(3, 'Fish Porridge', NULL, 6.00, 1, 'Main', '/images/porridge/fish.jpg'),
+(3, 'Mixed Pork Porridge', NULL, 5.50, 1, 'Main', '/images/porridge/pork.jpg'),
+(3, 'Abalone Porridge', NULL, 10.00, 1, 'Main', '/images/porridge/abalone_congee.jpg'),
+(3, 'Seafood Porridge', NULL, 8.50, 1, 'Main', '/images/porridge/seafood.jpg'),
+(3, 'Vegetable Porridge', NULL, 4.00, 1, 'Main', '/images/porridge/vegetable.jpg'),
+(3, 'Salted Egg Porridge', NULL, 5.50, 1, 'Main', '/images/porridge/saltedEgg.jpg'),
+(3, 'Pork Porridge', NULL, 4.00, 1, 'Main', '/images/porridge/porkPorridge.jpg');
 GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
