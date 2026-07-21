@@ -206,6 +206,22 @@ async function deleteOrder(req, res) {
     }
 };
 */
+// GET /orders/my-history
+async function getMyOrderHistory(req, res) {
+    try {
+        //req.user = { patronId: 1 };   // TEMPORARY - remove once real auth exists
+        const patronId = req.user?.patronId;
+        if (!patronId) {
+            return res.status(401).json({ error: "Authentication required" });
+        }
+        const orders = await orderModel.getOrdersByPatronId(patronId);
+        res.status(200).json(orders);
+    } catch (err) {
+        console.error("Error fetching patron order history:", err);
+        res.status(500).json({ error: "Failed to fetch order history" });
+    }
+}
+
 
 async function getOrderHistory(req, res) {
     try {
@@ -226,5 +242,6 @@ module.exports = {
     getOrder,
     getOrderHistory,
     updateOrder,
-    cancelOrder
+    cancelOrder,
+    getMyOrderHistory
 };

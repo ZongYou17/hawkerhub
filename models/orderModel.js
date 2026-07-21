@@ -261,21 +261,21 @@ async function updateOrderItems(orderId, newItems) {
 }
 */
 
-async function getOrderByPatronId(patronId) {
+async function getOrdersByPatronId(patronId) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("patronId", sql.Int, patronId)
             .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
-                            o.OrderStatus, o.TotalAmount, o.OrderDateTime
+                           o.OrderStatus, o.TotalAmount, o.OrderDateTime
                     FROM Orders o
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
         return result.recordset;
     } catch (err) {
-        console.error("Error in getOrderByPatronId:", err);
+        console.error("Error in getOrdersByPatronId:", err);
         throw err;
     } finally {
         if (connection) {
@@ -290,5 +290,7 @@ module.exports = {
     getOrderById,
     getOrdersByIds,
     cancelOrder,
-    updateOrderItems
+    updateOrderItems,
+    getOrdersByPatronId
+    // deleteOrder
 };
