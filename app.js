@@ -76,6 +76,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
 //orders routes - Savion
 app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
+app.get("/orders/my-history", orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
 app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
