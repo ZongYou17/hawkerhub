@@ -1,4 +1,8 @@
 const sgMail = require("@sendgrid/mail");
+
+console.log("SendGrid key loaded:", !!process.env.SENDGRID_API_KEY);
+console.log("From email:", process.env.SENDGRID_FROM_EMAIL);
+
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 async function sendOrderReceipt(customerEmail, customerName, ordersData) {
