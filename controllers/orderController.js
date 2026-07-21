@@ -6,6 +6,7 @@ const emailService = require("../services/emailService");
 async function checkout(req, res) {
     try {
         const { customerName, customerEmail, items } = req.body;
+        const patronId = req.user?.patronId || null;
 
         const stallGroups = {};
 
@@ -21,6 +22,7 @@ async function checkout(req, res) {
             if (!stallGroups[menuItem.StallID]) {
                 stallGroups[menuItem.StallID] = {
                     stallId: menuItem.StallID,
+                    patronId,
                     customerName,
                     customerEmail,
                     items: [],
@@ -50,6 +52,7 @@ async function checkout(req, res) {
             );
         } catch (emailErr) {
             console.error("Error sending order receipt email:", emailErr);
+            console.error("SendGrid error details:", JSON.stringify(emailErr.response?.body, null, 2));   
         }
 
         res.status(201).json({
@@ -186,6 +189,35 @@ async function cancelOrder(req, res) {
     } catch (err) {
         console.error("Error cancelling order:", err);
         res.status(500).json({ error: "Failed to cancel order" });
+    }
+}
+
+/*
+async function deleteOrder(req, res) {
+    try {
+        const orderId = parseInt(req.params.id);
+        const result = await orderModel.deleteOrder(orderId);
+        res.status(204).json({
+            message: "Order deleted successfully"
+        });
+    } catch (err) {
+        console.error("Error deleting order:", err);
+        res.status(500).json({ error: "Failed to delete order" });
+    }
+};
+*/
+
+async function getOrderHistory(req, res) {
+    try {
+        const patronId = req.user?.patronId;
+        if (!patronId) {
+            return res.status(401).json({ error: "Unauthorized" });
+        }
+        const ordrs = await orderModel.getOrdersByPatronId(patronId);
+        res.status(200).json(ordrs);
+    } catch (err) {
+        console.error("Error fetching order history:", err);
+        res.status(500).json({ error: "Failed to fetch order history" });
     }
 }
 
