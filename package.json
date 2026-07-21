@@ -4,7 +4,8 @@
   "description": "Repository for Back-End and Software Project Management Assignment",
   "main": "app.js",
   "scripts": {
-    "appStart": "nodemon app.js"
+    "appStart": "nodemon app.js",
+    "authStart": "nodemon authServer.js"
   },
   "repository": {
     "type": "git",
@@ -26,6 +27,7 @@
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
     "mssql": "^12.7.0",
+    "multer": "^2.2.0",
     "nodemon": "^3.1.14"
   }
 }
