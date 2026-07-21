@@ -223,7 +223,7 @@ async function getMyOrderHistory(req, res) {
 }
 
 
-async function getOrderHistory(req, res) {
+/*async function getOrderHistory(req, res) {
     try {
         const patronId = req.user?.patronId;
         if (!patronId) {
@@ -235,7 +235,7 @@ async function getOrderHistory(req, res) {
         console.error("Error fetching order history:", err);
         res.status(500).json({ error: "Failed to fetch order history" });
     }
-}
+}*/
 
 module.exports = {
     checkout,
