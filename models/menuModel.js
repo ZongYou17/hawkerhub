@@ -7,7 +7,7 @@ async function getMenuByStall(stallId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("stallId", sql.Int, stallId)
-            .query(`SELECT MenuItemID, StallID, ItemName, Description, Price
+            .query(`SELECT MenuItemID, StallID, ItemName, Description, Price, ImagePath
                     FROM MenuItem
                     WHERE StallID = @stallId AND IsAvailable = 1`);
         return result.recordset;

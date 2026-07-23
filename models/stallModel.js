@@ -6,7 +6,7 @@ async function getAllStalls(location) {
     try {
         connection = await sql.connect(dbConfig);
         const request = connection.request();
-        let query = "SELECT StallID, StallName, Location FROM Stall WHERE IsActive = 1";
+        let query = "SELECT StallID, StallName, Location , ImageURL FROM Stall WHERE IsActive = 1";
  
         if (location) {
             request.input("location", sql.NVarChar, location);
@@ -31,7 +31,7 @@ async function getStallById(stallId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("stallId", sql.Int, stallId)
-            .query("SELECT StallID, StallName, Location FROM Stall WHERE StallID = @stallId AND IsActive = 1");
+            .query("SELECT StallID, StallName, Location, ImageURL FROM Stall WHERE StallID = @stallId AND IsActive = 1");
         return result.recordset[0];
     } catch (err) {
         console.error("Error in getStallById:", err);
