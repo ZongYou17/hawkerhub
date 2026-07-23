@@ -83,14 +83,9 @@ CREATE TABLE dbo.MenuItem (
     MenuItemID INT IDENTITY(1,1) PRIMARY KEY,
     StallID INT NOT NULL FOREIGN KEY REFERENCES dbo.Stall(StallID),
     ItemName NVARCHAR(100) NOT NULL,
-    Description NVARCHAR(255) NULL,
     Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0),
     IsAvailable BIT NOT NULL DEFAULT 1,
-    Category NVARCHAR(50) NULL,          -- ZY ADDED
-    ImagePath NVARCHAR(255) NULL,        -- ZY ADDED
-    Likes INT NOT NULL DEFAULT 0,        -- ZY ADDED
-    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),  -- ZY ADDED
-    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()   -- ZY ADDED
+    ImagePath NVARCHAR(255) NULL
 );
 GO
 
@@ -154,41 +149,42 @@ INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
 ('Jiakali', 'Chinatown Complex', 1);
 GO
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(1, 'Steamed Chicken Rice (S)', NULL, 3.50, 1),
-(1, 'Steamed Chicken Rice (M)', NULL, 4.00, 1),
-(1, 'Steamed Chicken Rice (L)', NULL, 5.00, 1),
-(1, 'Roasted Chicken Rice (S)', NULL, 3.50, 1),
-(1, 'Roasted Chicken Rice (M)', NULL, 4.00, 1),
-(1, 'Roasted Chicken Rice (L)', NULL, 5.00, 1),
-(1, 'Lemon Chicken Rice (S)', NULL, 4.50, 1),
-(1, 'Lemon Chicken Rice (M)', NULL, 5.00, 1),
-(1, 'Lemon Chicken Rice (L)', NULL, 6.00, 1),
-(1, 'Egg (Add-on)', NULL, 1.00, 1),
-(1, 'Rice (Add-on)', NULL, 1.50, 1),
-(1, 'Soup (Add-on)', NULL, 1.00, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
+(1, 'Steamed Chicken Rice (S)', 3.50, 1, '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (M)', 4.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (L)', 5.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (S)', 3.50, 1, '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (M)', 4.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (L)', 5.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (S)', 4.50, 1, '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (M)', 5.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (L)', 6.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Egg (Add-on)', 1.00, 1, '/images/TianTian/Egg(Add-On).jpg'),
+(1, 'Rice (Add-on)', 1.50, 1, '/images/TianTian/Rice(Add-On).jpg'),
+(1, 'Soup (Add-on)', 1.00, 1, '/images/TianTian/Soup(Add-On).jpg');
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(2, 'Bee Hoon (S)', NULL, 1.20, 1),
-(2, 'Bee Hoon (L)', NULL, 1.50, 1),
-(2, 'Fried Egg', NULL, 1.20, 1),
-(2, 'Bean Curd', NULL, 1.00, 1),
-(2, 'Fishball', NULL, 0.50, 1),
-(2, 'Sausage', NULL, 3.00, 1),
-(2, 'Meat Roll (Ngoh Hiang)', NULL, 1.20, 1),
-(2, 'Liver Roll', NULL, 1.20, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
+(2, 'Bee Hoon (S)', 1.20, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (M)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (L)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Fried Egg', 1.20, 1, '/images/ChinaStreetFritters/egg.jpg'),
+(2, 'Bean Curd', 1.00, 1, '/images/ChinaStreetFritters/beanCurd.jpg'),
+(2, 'Fishball', 0.50, 1, '/images/ChinaStreetFritters/fishball.jpg'),
+(2, 'Sausage', 3.00, 1, '/images/ChinaStreetFritters/sausage.jpg'),
+(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, '/images/ChinaStreetFritters/ngohHiang.jpg'),
+(2, 'Liver Roll', 1.20, 1, '/images/ChinaStreetFritters/liverRoll.jpg');
 
-INSERT INTO dbo.MenuItem (StallID, ItemName, Description, Price, IsAvailable) VALUES
-(3, 'Plain Porridge', NULL, 3.50, 1),
-(3, 'Century Egg and Pork Porridge', NULL, 5.00, 1),
-(3, 'Chicken Porridge', NULL, 4.50, 1),
-(3, 'Fish Porridge', NULL, 6.00, 1),
-(3, 'Mixed Pork Porridge', NULL, 5.50, 1),
-(3, 'Abalone Porridge', NULL, 10.00, 1),
-(3, 'Seafood Porridge', NULL, 8.50, 1),
-(3, 'Vegetable Porridge', NULL, 4.00, 1),
-(3, 'Salted Egg Porridge', NULL, 5.50, 1),
-(3, 'Pork Porridge', NULL, 4.00, 1);
+INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
+(3, 'Plain Porridge', 3.50, 1, '/images/porridge/plain.jpg'),
+(3, 'Century Egg and Pork Porridge', 5.00, 1, '/images/porridge/CenturyEggandPorkPorridge.jpg'),
+(3, 'Chicken Porridge', 4.50, 1, '/images/porridge/chicken.jpg'),
+(3, 'Fish Porridge', 6.00, 1, '/images/porridge/fish.jpg'),
+(3, 'Mixed Pork Porridge', 5.50, 1, '/images/porridge/pork.jpg'),
+(3, 'Abalone Porridge', 10.00, 1, '/images/porridge/abalone_congee.jpg'),
+(3, 'Seafood Porridge', 8.50, 1, '/images/porridge/seafood.jpg'),
+(3, 'Vegetable Porridge', 4.00, 1, '/images/porridge/vegetable.jpg'),
+(3, 'Salted Egg Porridge', 5.50, 1, '/images/porridge/saltedEgg.jpg'),
+(3, 'Pork Porridge', 4.00, 1, '/images/porridge/porkPorridge.jpg');
 GO
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
@@ -204,15 +200,15 @@ VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Completed', 5.70, DATEADD(HO
 
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (2, 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
-(2, 17, 'Fishball', 0.50, 3, 1.50),
-(2, 18, 'Sausage', 3.00, 1, 3.00);
+(2, 18, 'Fishball', 0.50, 3, 1.50),
+(2, 19, 'Sausage', 3.00, 1, 3.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEADD(DAY, -1, GETDATE()));
 
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(3, 23, 'Chicken Porridge', 4.50, 1, 4.50),
-(3, 22, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+(3, 24, 'Chicken Porridge', 4.50, 1, 4.50),
+(3, 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
 GO
 
 -- Zong You
@@ -225,7 +221,8 @@ CREATE TABLE dbo.Cuisine (
 GO
 
 INSERT INTO dbo.Cuisine (CuisineName) VALUES
-('Singaporean'), ('Malaysian'), ('Indonesian'), ('Chinese'), ('Korean'), ('Japanese'), ('Indian'), ('Western');
+('Singaporean'), ('Malaysian'), ('Chinese'), ('Japanese'), ('Korean'), ('Thai'), ('Vietnamese'), 
+('Indonesian'), ('Indian'), ('Western'), ('Middle Eastern');
 GO
 
 -- MenuItemCuisine (menu items may belong to many cuisines)
@@ -247,17 +244,15 @@ CREATE TABLE dbo.RentalAgreement (
     EndDate         DATE NOT NULL,
     RentalAmount    DECIMAL(10,2) NOT NULL,
     Status          VARCHAR(20) NOT NULL DEFAULT 'Active',  -- Active, Expired, Terminated
-    Terms           VARCHAR(500) NULL,
-    CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Rental_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
 );
 GO
 
-INSERT INTO dbo.RentalAgreement (StallID, StartDate, EndDate, RentalAmount, Status, Terms) VALUES
-(1, '2024-01-01', '2025-12-31', 1200.00, 'Expired', 'Standard 2-year lease, renewable'),
-(1, '2026-01-01', '2027-12-31', 1350.00, 'Active', 'Renewed lease with 12.5% rate increase'),
-(2, '2025-06-01', '2027-05-31', 950.00, 'Active', 'Standard 2-year lease, renewable'),
-(3, '2025-03-01', '2027-02-28', 1100.00, 'Active', 'Standard 2-year lease, renewable');
+INSERT INTO dbo.RentalAgreement (StallID, StartDate, EndDate, RentalAmount, Status) VALUES
+(1, '2024-01-01', '2025-12-31', 1200.00, 'Expired'),
+(1, '2026-01-01', '2027-12-31', 1350.00, 'Active'),
+(2, '2025-06-01', '2027-05-31', 950.00, 'Active'),
+(3, '2025-03-01', '2027-02-28', 1100.00, 'Active');
 GO
 
 -- Inspection
