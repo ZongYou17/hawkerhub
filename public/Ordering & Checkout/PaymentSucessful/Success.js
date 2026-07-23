@@ -1,67 +1,40 @@
-// Generate order details on page load
-window.addEventListener('DOMContentLoaded', function() {
-    // Generate random order number
-    const orderNumber = generateOrderNumber();
-    document.getElementById('orderNumber').textContent = orderNumber;
-
-    // Get current date and time
-    const now = new Date();
-    const dateTime = formatDateTime(now);
-    document.getElementById('dateTime').textContent = dateTime;
-
-    // Get payment method from URL parameters or localStorage
-    const urlParams = new URLSearchParams(window.location.search);
-    const paymentMethod = urlParams.get('method') || localStorage.getItem('paymentMethod') || 'Credit Card';
-    document.getElementById('paymentMethod').textContent = paymentMethod;
-
-    // Get email from localStorage if available
-    const email = localStorage.getItem('userEmail') || 'customer@example.com';
-    document.getElementById('email').textContent = email;
-
-    // Trigger success animation
-    setTimeout(() => {
-        document.querySelector('.checkmark-circle').classList.add('animate');
-    }, 100);
-
-    // Clear stored payment data
-    clearPaymentData();
+// Populates the success page with real order data - reads:
+// - ?method= query param (set by each payment page's redirect, e.g. ApplePay.js)
+// - checkoutEmail (set by PaymentMethod.js)
+// - orderTotals (set by Cart.js's updateOrderSummary)
+// - myOrderIds (set by api.js's submitOrder, after a successful checkout)
+document.addEventListener('DOMContentLoaded', function () {
+    displayOrderDetails();
 });
 
-// Generate random order number
-function generateOrderNumber() {
-    const year = new Date().getFullYear();
-    const randomNum = Math.floor(Math.random() * 900000) + 100000;
-    return `#ORD-${year}-${randomNum}`;
-}
+function displayOrderDetails() {
+    // Payment method - from the URL query string, e.g. Success.html?method=Apple Pay
+    const urlParams = new URLSearchParams(window.location.search);
+    const method = urlParams.get('method') || 'Unknown';
+    document.getElementById('paymentMethod').textContent = method;
 
-// Format date and time
-function formatDateTime(date) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const month = months[date.getMonth()];
-    const day = String(date.getDate()).padStart(2, '0');
-    const year = date.getFullYear();
-    
-    let hours = date.getHours();
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    
-    return `${month} ${day}, ${year} - ${hours}:${minutes} ${ampm}`;
-}
+    // Order number - use the most recent order ID from this checkout
+    const orderIds = JSON.parse(localStorage.getItem('myOrderIds')) || [];
+    const latestOrderId = orderIds.length > 0 ? orderIds[orderIds.length - 1] : null;
+    document.getElementById('orderNumber').textContent = latestOrderId
+        ? `#ORD-${latestOrderId}`
+        : 'N/A';
 
-// Clear payment data from storage
-function clearPaymentData() {
-    // Clear sensitive payment information
-    localStorage.removeItem('cardNumber');
-    localStorage.removeItem('cvv');
-    localStorage.removeItem('expiryDate');
-    localStorage.removeItem('paymentMethod');
-    
-    // Clear the cart after successful payment
-    localStorage.removeItem('hawkerCart');
-}
+    // Date & time - current time, since this page loads right after checkout completes
+    const now = new Date();
+    document.getElementById('dateTime').textContent = now.toLocaleString('en-SG', {
+        year: 'numeric', month: 'short', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+    });
 
-// Download receipt as PDF (simplified version)
-function downloadReceipt() {
-    alert('Receipt download feature would be implemented here.\n\nIn a real application, this would generate a PDF receipt.');
+    // Email - set by PaymentMethod.js before redirecting to the payment sub-page
+    const email = localStorage.getItem('checkoutEmail') || 'N/A';
+    document.getElementById('email').textContent = email;
+
+    // Order totals - set by Cart.js right before checkout began
+    const orderTotals = JSON.parse(localStorage.getItem('orderTotals'));
+    if (orderTotals) {
+        document.getElementById('successSubtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
+        document.getElementById('successTotal').textContent = `$${orderTotals.total.toFixed(2)}`;
+    }
 }

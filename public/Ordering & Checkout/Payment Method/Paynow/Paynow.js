@@ -1,7 +1,7 @@
 // Load order totals when page loads
 window.addEventListener('DOMContentLoaded', function() {
     loadOrderTotals();
-    console.log('QR Code generated for PayNow payment');
+    prefillCustomerDetails();
 });
 
 // Load order totals from localStorage
@@ -10,7 +10,6 @@ function loadOrderTotals() {
 
     if (orderTotals) {
         document.getElementById('subtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
-        document.getElementById('serviceFee').textContent = `$${orderTotals.serviceFee.toFixed(2)}`;
         document.getElementById('totalAmount').textContent = `$${orderTotals.total.toFixed(2)}`;
     } else {
         alert('No order found. Please add items to your cart first.');
@@ -18,9 +17,23 @@ function loadOrderTotals() {
     }
 }
 
+// Fills the readonly name/email fields with what PaymentMethod.js already
+// collected, so the customer sees confirmation rather than a blank form
+function prefillCustomerDetails() {
+    document.getElementById('name').value = localStorage.getItem('checkoutCustomerName') || '';
+    document.getElementById('email').value = localStorage.getItem('checkoutEmail') || '';
+}
+
 // PayNow Form Handler
 document.getElementById('payNowForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+
+    const payNowId = document.getElementById('payNowId').value.trim();
+
+    if (!payNowId) {
+        alert('Please enter your PayNow Mobile/UEN/VPA');
+        return;
+    }
 
     const customerName = localStorage.getItem('checkoutCustomerName');
     const email = localStorage.getItem('checkoutEmail');
@@ -30,11 +43,6 @@ document.getElementById('payNowForm').addEventListener('submit', async function(
         window.location.href = '../PaymentMethod.html';
         return;
     }
-
-    localStorage.setItem('userEmail', document.getElementById('email').value);
-    localStorage.setItem('paymentMethod', 'PayNow');
-
-    alert('Processing PayNow payment...\n\nPlease complete the payment on your banking app.');
 
     try {
         await submitOrder(customerName, email);
