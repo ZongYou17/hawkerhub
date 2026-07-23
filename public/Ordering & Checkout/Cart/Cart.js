@@ -106,22 +106,24 @@ function removeFromCart(cartIndex) {
 
 function updateOrderSummary() {
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
-
+    
     let subtotal = 0;
     cart.forEach(item => {
         subtotal += item.price * item.quantity;
     });
-
-    const serviceFee = subtotal * 0.05;
-    const total = subtotal + serviceFee;
-
+    
+    // CHANGED: removed delivery fee - backend checkout() only ever charges
+    // for item subtotals, so this now matches what actually gets stored as
+    // TotalAmount in the database instead of overcharging the displayed total
+    const total = subtotal;
+    
     document.getElementById('subtotal-amount').textContent = `$${subtotal.toFixed(2)}`;
-    document.getElementById('service-fee').textContent = `$${serviceFee.toFixed(2)}`;
     document.getElementById('total-amount').textContent = `$${total.toFixed(2)}`;
 
+    
+    // Save totals for checkout pages
     localStorage.setItem('orderTotals', JSON.stringify({
         subtotal: subtotal,
-        serviceFee: serviceFee,
         total: total
     }));
 }
@@ -149,7 +151,6 @@ function displayEmptyCart() {
     document.querySelector('.checkout-btn').style.display = 'none';
 
     document.getElementById('subtotal-amount').textContent = '$0.00';
-    document.getElementById('service-fee').textContent = '$0.00';
     document.getElementById('total-amount').textContent = '$0.00';
 }
 
