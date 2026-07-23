@@ -4,7 +4,7 @@
 
 const express = require("express");
 const sql = require("mssql");
-const dotenv = require("dotenv").config();
+require("dotenv").config();
 const path = require("path");
 
 const app = express();
@@ -31,6 +31,7 @@ const feedbackController = require("./controllers/feedbackController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
+const { authenticateToken } = require("./middlewares/LogInValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
@@ -52,7 +53,7 @@ const {
 //Patron routes - Taylon
 app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons);
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
-app.get("/Patrons", PatronController.getAllPatrons);
+app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
 app.put("/Patrons/:id", validatePatronSearch, validatePatron, PatronController.updatePatron);
 app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);
@@ -75,6 +76,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
 //orders routes - Savion
 app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
+app.get("/orders/my-history", orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
 app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
