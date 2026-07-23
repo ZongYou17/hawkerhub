@@ -45,7 +45,7 @@ function renderMenu(menuItems) {
  
     grid.innerHTML = menuItems.map(item => `
         <div class="menu-item">
-            <img src="${item.ImageURL || '../images/placeholder-food.jpg'}" alt="${item.ItemName}" class="menu-item-image">
+            <img src="${item.ImagePath || '../images/placeholder-food.jpg'}" alt="${item.ItemName}" class="menu-item-image">
             <div class="menu-item-info">
                 <h3>${item.ItemName}</h3>
                 <p class="menu-item-description">${item.Description || ''}</p>

@@ -146,7 +146,7 @@ const statusFilter = document.getElementById("statusFilter");
 const sortFilter = document.getElementById("sortFilter");
 
 async function loadOrderHistory() {
-  const authToken = localStorage.getItem('authToken'); // set by login flow, once it exists
+  const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
 
   try {
     let rawOrders;
@@ -158,7 +158,7 @@ async function loadOrderHistory() {
       if (!response.ok) throw new Error('Failed to fetch order history');
       rawOrders = await response.json();
     } else {
-      const orderIds = JSON.parse(localStorage.getItem('myOrderIds')) || [];
+      const orderIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
       if (orderIds.length === 0) {
         container.innerHTML = `<p class="empty">You haven't placed any orders yet.</p>`;
         return;
@@ -274,6 +274,7 @@ hawkerFilter.onchange = renderOrders;
 statusFilter.onchange = renderOrders;
 sortFilter.onchange = renderOrders;
 
+/*
 document.getElementById("clearOrders").onclick = () => {
   if (confirm("Clear all order history?")) {
     localStorage.removeItem('myOrderIds');
@@ -281,5 +282,6 @@ document.getElementById("clearOrders").onclick = () => {
     renderOrders();
   }
 };
+*/
 
 document.addEventListener('DOMContentLoaded', loadOrderHistory);

@@ -14,7 +14,7 @@ function displayOrderDetails() {
     document.getElementById('paymentMethod').textContent = method;
 
     // Order number - use the most recent order ID from this checkout
-    const orderIds = JSON.parse(localStorage.getItem('myOrderIds')) || [];
+    const orderIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
     const latestOrderId = orderIds.length > 0 ? orderIds[orderIds.length - 1] : null;
     document.getElementById('orderNumber').textContent = latestOrderId
         ? `#ORD-${latestOrderId}`
