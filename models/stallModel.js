@@ -13,7 +13,7 @@ async function getAllStalls(location) {
             query += " AND Location = @location";
         }
  
-        const result = await request.query(query);
+        const result = await request.query(query + " ORDER BY StallID ASC");
         return result.recordset;
     } catch (err) {
         console.error("Error in getAllStalls:", err);
