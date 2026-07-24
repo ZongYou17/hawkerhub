@@ -8,9 +8,7 @@ DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
 DROP TABLE IF EXISTS dbo.Cuisine;
-DROP TABLE IF EXISTS dbo.OrderItem;
 DROP TABLE IF EXISTS dbo.OrderItems;
-DROP TABLE IF EXISTS dbo.[Order];
 DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
 DROP TABLE IF EXISTS dbo.Stall;
@@ -77,6 +75,7 @@ CREATE TABLE dbo.Stall (
     StallID INT IDENTITY(1,1) PRIMARY KEY,
     StallName NVARCHAR(100) NOT NULL,
     Location NVARCHAR(255) NULL,
+    ImageURL NVARCHAR(255) NULL,
     IsActive BIT NOT NULL DEFAULT 1
 );
 GO
@@ -116,99 +115,95 @@ CREATE TABLE dbo.OrderItems (
 GO
 
 -- Populating the tables with data
-INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
-
+INSERT INTO dbo.Stall (StallName, Location, ImageURL, IsActive) VALUES
 --Maxwell Food Centre--
-('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
-('China Street Fritters', 'Maxwell Food Centre', 1),
-('Zhen Zhen Porridge', 'Maxwell Food Centre', 1),
-('Fried Kway Teow', 'Maxwell Food Centre', 1),
-('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 1),
-('Maxwell Indian Muslim Food', 'Maxwell Food Centre', 1),
-('Fresh Sugar Cane Juice', 'Maxwell Food Centre', 1),
-('Hot and Cold Desserts', 'Maxwell Food Centre', 1),
-('Roasted Delights', 'Maxwell Food Centre', 1),
+('Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
+('China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
+('Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
+('Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
+('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
+('Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
+('Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
+('Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
+('Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
 
 --Lau Pa Sat--
-('Satay Street', 'Lau Pa Sat', 1),
-('Thunder Tea Rice', 'Lau Pa Sat', 1),
-('Butter & Cream', 'Lau Pa Sat', 1),
-('Golden Shoe Hokkien Mee', 'Lau Pa Sat', 1),
-('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 1),
-('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 1),
-('Teh Tarik', 'Lau Pa Sat', 1),
-('Partea Express', 'Lau Pa Sat', 1),
-('Briyani Point Indian Food', 'Lau Pa Sat', 1),
+('Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
+('Thunder Tea Rice', 'Lau Pa Sat', 'Images/LauPaSat/ThunderTeaRice.jpg', 1),
+('Butter & Cream', 'Lau Pa Sat', 'Images/LauPaSat/Butter&Cream.jpg', 1),
+('Golden Shoe Hokkien Mee', 'Lau Pa Sat', 'Images/LauPaSat/GoldenShoeHokkienMee.jpg', 1),
+('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 'Images/LauPaSat/IpohHainaneseChickenRice.jpg', 1),
+('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 'Images/LauPaSat/SwatowBaiLeTeochewBraisedDuck.jpg', 1),
+('Teh Tarik', 'Lau Pa Sat', 'Images/LauPaSat/TehTarik.jpg', 1),
+('Partea Express', 'Lau Pa Sat', 'Images/LauPaSat/ParteaExpress.jpg', 1),
+('Briyani Point Indian Food', 'Lau Pa Sat', 'Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
 
 -- Chinatown Complex
-('Liao Fan Hawker Chan', 'Chinatown Complex', 1),
-('Lian He Ben Ji Claypot', 'Chinatown Complex', 1),
-('Aziz Jaffar Muslim Food', 'Chinatown Complex', 1),
-('Old Amoy Chendol', 'Chinatown Complex', 1),
-('The 1950s Coffee', 'Chinatown Complex', 1),
-('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 1),
-('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 1),
-('Ann Chin Popiah', 'Chinatown Complex', 1),
-('Jiakali', 'Chinatown Complex', 1);
+('Liao Fan Hawker Chan', 'Chinatown Complex', 'Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
+('Lian He Ben Ji Claypot', 'Chinatown Complex', 'Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
+('Aziz Jaffar Muslim Food', 'Chinatown Complex', 'Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
+('Old Amoy Chendol', 'Chinatown Complex', 'Images/chinatownComplex/OldAmoyChendol.jpg', 1),
+('The 1950s Coffee', 'Chinatown Complex', 'Images/chinatownComplex/The1950sCoffee.jpg', 1),
+('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 'Images/chinatownComplex/YouFuFriedHokkienPrawnNoodle.jpg', 1),
+('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 'Images/chinatownComplex/ShanghaiFriedXiaoLongBao.jpg', 1),
+('Ann Chin Popiah', 'Chinatown Complex', 'Images/chinatownComplex/AnnChinPopiah.jpg', 1),
+('Jiakali', 'Chinatown Complex', 'Images/chinatownComplex/Jiakali.jpg', 1);
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(1, 'Steamed Chicken Rice (S)', 3.50, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (M)', 4.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (L)', 5.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (S)', 3.50, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (M)', 4.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (L)', 5.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (S)', 4.50, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (M)', 5.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (L)', 6.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Egg (Add-on)', 1.00, 1, '/images/TianTian/Egg(Add-On).jpg'),
-(1, 'Rice (Add-on)', 1.50, 1, '/images/TianTian/Rice(Add-On).jpg'),
-(1, 'Soup (Add-on)', 1.00, 1, '/images/TianTian/Soup(Add-On).jpg');
+(1, 'Steamed Chicken Rice (S)', 3.50, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (M)', 4.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (L)', 5.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (S)', 3.50, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (M)', 4.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (L)', 5.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (S)', 4.50, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (M)', 5.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (L)', 6.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Egg (Add-on)', 1.00, 1, 'images/TianTian/Egg(Add-On).jpg'),
+(1, 'Rice (Add-on)', 1.50, 1, 'images/TianTian/Rice(Add-On).jpg'),
+(1, 'Soup (Add-on)', 1.00, 1, 'images/TianTian/Soup(Add-On).jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(2, 'Bee Hoon (S)', 1.20, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (M)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (L)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Fried Egg', 1.20, 1, '/images/ChinaStreetFritters/egg.jpg'),
-(2, 'Bean Curd', 1.00, 1, '/images/ChinaStreetFritters/beanCurd.jpg'),
-(2, 'Fishball', 0.50, 1, '/images/ChinaStreetFritters/fishball.jpg'),
-(2, 'Sausage', 3.00, 1, '/images/ChinaStreetFritters/sausage.jpg'),
-(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, '/images/ChinaStreetFritters/ngohHiang.jpg'),
-(2, 'Liver Roll', 1.20, 1, '/images/ChinaStreetFritters/liverRoll.jpg');
+(2, 'Bee Hoon (S)', 1.20, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (M)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (L)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Fried Egg', 1.20, 1, 'images/ChinaStreetFritters/egg.jpg'),
+(2, 'Bean Curd', 1.00, 1, 'images/ChinaStreetFritters/beanCurd.jpg'),
+(2, 'Fishball', 0.50, 1, 'images/ChinaStreetFritters/fishball.jpg'),
+(2, 'Sausage', 3.00, 1, 'images/ChinaStreetFritters/sausage.jpg'),
+(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 'images/ChinaStreetFritters/ngohHiang.jpg'),
+(2, 'Liver Roll', 1.20, 1, 'images/ChinaStreetFritters/liverRoll.jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(3, 'Plain Porridge', 3.50, 1, '/images/porridge/plain.jpg'),
-(3, 'Century Egg and Pork Porridge', 5.00, 1, '/images/porridge/CenturyEggandPorkPorridge.jpg'),
-(3, 'Chicken Porridge', 4.50, 1, '/images/porridge/chicken.jpg'),
-(3, 'Fish Porridge', 6.00, 1, '/images/porridge/fish.jpg'),
-(3, 'Mixed Pork Porridge', 5.50, 1, '/images/porridge/pork.jpg'),
-(3, 'Abalone Porridge', 10.00, 1, '/images/porridge/abalone_congee.jpg'),
-(3, 'Seafood Porridge', 8.50, 1, '/images/porridge/seafood.jpg'),
-(3, 'Vegetable Porridge', 4.00, 1, '/images/porridge/vegetable.jpg'),
-(3, 'Salted Egg Porridge', 5.50, 1, '/images/porridge/saltedEgg.jpg'),
-(3, 'Pork Porridge', 4.00, 1, '/images/porridge/porkPorridge.jpg');
+(3, 'Plain Porridge', 3.50, 1, 'images/porridge/plain.jpg'),
+(3, 'Century Egg and Pork Porridge', 5.00, 1, 'images/porridge/CenturyEggandPorkPorridge.jpg'),
+(3, 'Chicken Porridge', 4.50, 1, 'images/porridge/chicken.jpg'),
+(3, 'Fish Porridge', 6.00, 1, 'images/porridge/fish.jpg'),
+(3, 'Mixed Pork Porridge', 5.50, 1, 'images/porridge/pork.jpg'),
+(3, 'Abalone Porridge', 10.00, 1, 'images/porridge/abalone_congee.jpg'),
+(3, 'Seafood Porridge', 8.50, 1, 'images/porridge/seafood.jpg'),
+(3, 'Vegetable Porridge', 4.00, 1, 'images/porridge/vegetable.jpg'),
+(3, 'Salted Egg Porridge', 5.50, 1, 'images/porridge/saltedEgg.jpg'),
+(3, 'Pork Porridge', 4.00, 1, 'images/porridge/porkPorridge.jpg');
 GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
 INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
-VALUES
-('Lorem Ipsum1', NULL, 'testing123@email.com', 12134412),
-('Lorem Ipsum2', 12987363, 'testing223@testmail.com', 12134412),
-('Lorem Ipsum3', NULL, 'testing323@freeemail.com', 12134412),
-('Lorem Ipsum4', 21863131, 'testing423@gg.com', 12134412),
-('Lorem Ipsum5', NULL, 'testing123@wowie.com', 12134412);
-GO
+Values
+('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
+('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
+('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
+('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
-VALUES
-('Lorem Ipsum1', NULL, 'testing123@email.com', 12134412),
-('Lorem Ipsum2', 12987363, 'testing223@testmail.com', 12134412),
-('Lorem Ipsum3', NULL, 'testing323@freeemail.com', 12134412),
-('Lorem Ipsum4', 21863131, 'testing423@gg.com', 12134412),
-('Lorem Ipsum5', NULL, 'testing123@wowie.com', 12134412);
-GO
-
+Values
+('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
+('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
+('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
+('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
@@ -235,8 +230,7 @@ GO
 
 -- Zong You
 
--- Cuisine
-
+-- Cuisine (lookup table for multi-select cuisine tagging)
 CREATE TABLE dbo.Cuisine (
     CuisineID       INT IDENTITY(1,1) PRIMARY KEY,
     CuisineName     VARCHAR(50) NOT NULL UNIQUE
@@ -249,7 +243,6 @@ INSERT INTO dbo.Cuisine (CuisineName) VALUES
 GO
 
 -- MenuItemCuisine (menu items may belong to many cuisines)
-
 CREATE TABLE dbo.MenuItemCuisine (
     MenuItemID      INT NOT NULL,
     CuisineID       INT NOT NULL,
@@ -288,18 +281,19 @@ CREATE TABLE dbo.Inspection (
     StallID         INT NOT NULL,
     InspectionDate  DATE NOT NULL,
     OfficerName     VARCHAR(100) NULL,
+    Score           INT NOT NULL,          -- raw inspection score, e.g. out of 100
     Remarks         VARCHAR(500) NULL,
     CONSTRAINT FK_Inspection_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
 );
 GO
 
-INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUES
-(1, '2025-07-30', 'Officer Tan', 'Some cleanliness issues found near prep area'),
-(1, '2025-08-22', 'Officer Lim', 'Improved, minor issues with waste disposal'),
-(1, '2025-10-10', 'Officer Goh', 'Good hygiene practices observed'),
-(1, '2025-12-27', 'Officer Goh', 'Excellent standards maintained'),
-(2, '2025-09-15', 'Officer Lim', 'Good hygiene standards'),
-(3, '2025-11-01', 'Officer Tan', 'Very clean food preparation area');
+INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Score, Remarks) VALUES
+(1, '2025-07-30', 'Officer Tan', 68, 'Some cleanliness issues found near prep area'),
+(1, '2025-08-22', 'Officer Lim', 78, 'Improved, minor issues with waste disposal'),
+(1, '2025-10-10', 'Officer Goh', 85, 'Good hygiene practices observed'),
+(1, '2025-12-27', 'Officer Goh', 92, 'Excellent standards maintained'),
+(2, '2025-09-15', 'Officer Lim', 80, 'Good hygiene standards'),
+(3, '2025-11-01', 'Officer Tan', 88, 'Very clean food preparation area');
 GO
 
 -- HygieneGrade
@@ -325,7 +319,7 @@ INSERT INTO dbo.HygieneGrade (StallID, InspectionID, Grade, StartDate, EndDate) 
 (3, 6, 'A', '2025-11-01', '2026-05-01');
 GO
 
--- Feedback (covers both "Feedback" and "Complaint")
+-- Feedback (covers both "Feedback" and "Complaint" with optional rating)
 
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
@@ -333,38 +327,20 @@ CREATE TABLE dbo.Feedback (
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
-    Rating          INT NULL,               -- 1-5, only applicable to 'Feedback'
+    Rating          INT NULL,               -- 1-5, only applies to Type = 'Feedback'
     VendorReply     VARCHAR(1000) NULL,
+    RepliedAt       DATETIME NULL,
+    CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
-    CONSTRAINT CHK_Feedback_Type CHECK (Type IN ('Feedback', 'Complaint')),
-    CONSTRAINT CHK_Feedback_Rating CHECK (
-        (Type = 'Feedback' AND Rating BETWEEN 1 AND 5)
-        OR (Type = 'Complaint' AND Rating IS NULL)
-    )
+    CONSTRAINT CHK_Feedback_Rating CHECK (Rating IS NULL OR (Rating BETWEEN 1 AND 5))
 );
 GO
 
 INSERT INTO dbo.Feedback (StallID, Type, CustomerName, Content, Rating) VALUES
-(1, 'Complaint', 'FoodieReviewer10', 'Ordered the Roasted Chicken Rice (M) and it tasted bland for the price. Hope you can review the seasoning.', NULL),
+(1, 'Complaint', 'FoodieReviewer10', 'Ordered the Roasted Chicken Rice (M) and it tasted bland for the price. Hope you can review the seasoning.', 2),
 (1, 'Feedback', 'HelloItsAnnie123', 'The Lemon Chicken Rice was fantastic! Stall owner was really friendly too. Will come again!', 5),
-(1, 'Complaint', 'ChickenLover88', 'The Steamed Chicken Rice (L) portion felt smaller than usual for $5.', NULL),
+(1, 'Complaint', 'ChickenLover88', 'The Steamed Chicken Rice (L) portion felt smaller than usual for $5.', 3),
 (2, 'Feedback', 'BeeHoonFan', 'Great fried bee hoon, generous portion of fishball and sausage. Very satisfying!', 5),
-(2, 'Complaint', 'HungryCustomer99', 'Bean curd was cold when served. Please check food temperature before serving.', NULL),
+(2, 'Complaint', 'HungryCustomer99', 'Bean curd was cold when served. Please check food temperature before serving.', 2),
 (3, 'Feedback', 'PorridgeConnoisseur', 'The Century Egg and Pork Porridge was comforting and well-seasoned. Best in the area!', 5);
 GO
-
-SELECT * FROM dbo.Patrons;
-SELECT * FROM dbo.Vendors;
-SELECT * FROM dbo.PatronSettings;
-SELECT * FROM dbo.VendorSettings;
-SELECT * FROM dbo.Tokens;
-SELECT * FROM dbo.Stall;
-SELECT * FROM dbo.MenuItem;
-SELECT * FROM dbo.Orders;
-SELECT * FROM dbo.OrderItems;
-SELECT * FROM dbo.Cuisine;
-SELECT * FROM dbo.MenuItemCuisine;
-SELECT * FROM dbo.RentalAgreement;
-SELECT * FROM dbo.Inspection;
-SELECT * FROM dbo.HygieneGrade;
-SELECT * FROM dbo.Feedback;
