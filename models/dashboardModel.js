@@ -42,26 +42,33 @@ async function getSalesSummary(stallId) {
     }
 }
 
-async function getDailySales(stallId, days) {
+// Returns all 7 days of the CURRENT calendar week (Monday -> Sunday), including
+// days with zero orders, so the chart always shows a full week starting Monday.
+async function getDailySales(stallId) {
     const connection = await sql.connect(connectionConfig);
-    try {
-        const result = await connection.request()
-            .input("StallID", sql.Int, stallId)
-            .input("Days", sql.Int, days)
-            .query(`
-                SELECT
-                    CAST(OrderDateTime AS DATE) AS SaleDate,
-                    COUNT(*) AS OrderCount,
-                    SUM(TotalAmount) AS Revenue
-                FROM dbo.Orders
-                WHERE StallID = @StallID
-                    AND OrderDateTime >= DATEADD(DAY, -@Days, CAST(GETDATE() AS DATE))
-                GROUP BY CAST(OrderDateTime AS DATE)
-                ORDER BY SaleDate ASC
-            `);
-        return result.recordset;
-    } finally {
-    }
+    const result = await connection.request()
+        .input("StallID", sql.Int, stallId)
+        .query(`
+            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+
+            ;WITH Days AS (
+                SELECT 0 AS N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
+                UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
+            ),
+            WeekDates AS (
+                SELECT DATEADD(DAY, N, @WeekStart) AS SaleDate FROM Days
+            )
+            SELECT
+                wd.SaleDate,
+                ISNULL(COUNT(o.OrderID), 0) AS OrderCount,
+                ISNULL(SUM(o.TotalAmount), 0) AS Revenue
+            FROM WeekDates wd
+            LEFT JOIN dbo.Orders o
+                ON CAST(o.OrderDateTime AS DATE) = wd.SaleDate AND o.StallID = @StallID
+            GROUP BY wd.SaleDate
+            ORDER BY wd.SaleDate ASC
+        `);
+    return result.recordset;
 }
 
 async function getWeeklyPerformance(stallId) {
@@ -146,7 +153,7 @@ async function getPeakHours(stallId) {
                 FROM dbo.Orders
                 WHERE StallID = @StallID
                 GROUP BY DATEPART(HOUR, OrderDateTime)
-                ORDER BY HourOfDay ASC
+                ORDER BY OrderCount DESC
             `);
         return result.recordset;
     } finally {

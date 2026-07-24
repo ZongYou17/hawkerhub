@@ -73,9 +73,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const width = 1000;
         const height = 240;
-        const paddingX = 65;
+        const paddingX = 90;
         const paddingTop = 30;
-        const paddingBottom = 50;
+        const paddingBottom = 65;
         const plotWidth = width - paddingX * 2;
         const plotHeight = height - paddingTop - paddingBottom;
 
@@ -100,14 +100,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const y = gradeToY(letter);
             return `
                 <line x1="${paddingX}" y1="${y}" x2="${width - paddingX}" y2="${y}" stroke="#eee" stroke-width="1" />
-                <text x="${paddingX - 25}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
+                <text x="${paddingX - 45}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
             `;
         }).join('');
 
         const pointMarkers = points.map(p => `
             <circle cx="${p.x}" cy="${p.y}" r="6" fill="${gradeColors[p.grade] || '#0066cc'}" stroke="white" stroke-width="2" />
             <text x="${p.x}" y="${p.y - 14}" font-size="14" font-weight="700" fill="#222" text-anchor="middle">${p.grade}</text>
-            <text x="${p.x}" y="${height - 15}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
+            <text x="${p.x}" y="${height - 20}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
         `).join('');
 
         trendChart.innerHTML = `
@@ -137,6 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <li class="hygiene-grade-item">
                     <div class="validity-label">Validity</div>
                     <div class="hygiene-grade-text">${formatDate(current.StartDate)} - ${formatDate(current.EndDate)}</div>
+                    <div class="hygiene-grade-divider"></div>
                     <div class="hygiene-grade-display">
                         <span class="hygiene-grade grade-current grade-${current.Grade.toLowerCase()}">${current.Grade}</span>
                     </div>

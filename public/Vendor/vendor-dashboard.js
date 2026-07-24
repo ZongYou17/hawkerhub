@@ -97,14 +97,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             // ZY CHANGED: route now nested under /stalls/:stallId/dashboard/...
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/daily-sales?days=7`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/daily-sales`);
             const json = await res.json();
             const dailySales = json.data || [];
 
             salesChart.innerHTML = '';
 
             if (dailySales.length === 0) {
-                salesChart.innerHTML = '<p style="text-align:center; color:#888;">No sales data for the last 7 days.</p>';
+                salesChart.innerHTML = '<p style="text-align:center; color:#888;">No sales data for this week.</p>';
                 return;
             }
 
@@ -176,9 +176,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            popularItemsList.innerHTML = items
-                .map((item, index) => `<li class="inspection-item">#${index + 1} ${item.ItemName} - ${item.TotalQuantitySold} sold (${formatValue(item.TotalRevenue)})</li>`)
-                .join('');
+            popularItemsList.innerHTML = `
+                <li class="inspection-record inspection-record-columns-header popular-items-header">
+                    <span class="inspection-col inspection-col-number">Number</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col popular-col-item">Menu Item</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col popular-col-sold">Total Sold</span>
+                </li>
+                ${items
+                    .map((item, index) => `
+                        <li class="inspection-record">
+                            <span class="inspection-col inspection-col-number">${index + 1}.</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-col popular-col-item">${item.ItemName}</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-col popular-col-sold"><strong>${item.TotalQuantitySold} sold (${formatValue(item.TotalRevenue)})</strong></span>
+                        </li>
+                    `)
+                    .join('')}
+            `;
         } catch (err) {
             popularItemsList.innerHTML = '<li class="inspection-item">Failed to load popular items.</li>';
             console.error(err);
@@ -213,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const valueLabel = document.createElement('div');
                 valueLabel.className = 'chart-bar-value';
-                valueLabel.textContent = orderCount;
+                valueLabel.textContent = `${orderCount} order${orderCount === 1 ? '' : 's'}`;
 
                 const bar = document.createElement('div');
                 bar.className = 'chart-bar';
