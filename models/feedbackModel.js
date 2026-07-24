@@ -11,7 +11,7 @@ async function getFeedbackByStall(stallId) {
             .query(`
                 SELECT * FROM Feedback
                 WHERE StallID = @StallID
-                ORDER BY CreatedAt DESC
+                ORDER BY FeedbackID DESC
             `);
         return result.recordset;
     } finally {
