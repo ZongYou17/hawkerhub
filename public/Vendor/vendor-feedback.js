@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
             : '';
         const replyButtonLabel = hasReply ? 'Edit Reply' : 'Reply';
         const deleteReplyButtonHtml = hasReply
-            ? `<button class="delete-reply-button" style="position:absolute; top:15px; right:110px; background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Delete Reply</button>`
+            ? `<button class="delete-reply-button" style="position:absolute; top:15px; right:110px; background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Delete My Reply</button>`
             : '';
 
         box.innerHTML = `
