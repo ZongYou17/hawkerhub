@@ -151,41 +151,41 @@ INSERT INTO dbo.Stall (StallName, Location, ImageURL, IsActive) VALUES
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(1, 'Steamed Chicken Rice (S)', 3.50, 1, 'images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (M)', 4.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (L)', 5.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (S)', 3.50, 1, 'images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (M)', 4.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (L)', 5.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (S)', 4.50, 1, 'images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (M)', 5.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (L)', 6.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
-(1, 'Egg (Add-on)', 1.00, 1, 'images/TianTian/Egg(Add-On).jpg'),
-(1, 'Rice (Add-on)', 1.50, 1, 'images/TianTian/Rice(Add-On).jpg'),
-(1, 'Soup (Add-on)', 1.00, 1, 'images/TianTian/Soup(Add-On).jpg');
+(1, 'Steamed Chicken Rice (S)', 3.50, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (M)', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (L)', 5.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (S)', 3.50, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (M)', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (L)', 5.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (S)', 4.50, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (M)', 5.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (L)', 6.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/LemonChickenRice.jpg'),
+(1, 'Egg (Add-on)', 1.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/Egg(Add-On).jpg'),
+(1, 'Rice (Add-on)', 1.50, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/Rice(Add-On).jpg'),
+(1, 'Soup (Add-on)', 1.00, 1, '/Ordering & Checkout/FoodItem Page/images/TianTian/Soup(Add-on).jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(2, 'Bee Hoon (S)', 1.20, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (M)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (L)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Fried Egg', 1.20, 1, 'images/ChinaStreetFritters/egg.jpg'),
-(2, 'Bean Curd', 1.00, 1, 'images/ChinaStreetFritters/beanCurd.jpg'),
-(2, 'Fishball', 0.50, 1, 'images/ChinaStreetFritters/fishball.jpg'),
-(2, 'Sausage', 3.00, 1, 'images/ChinaStreetFritters/sausage.jpg'),
-(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 'images/ChinaStreetFritters/ngohHiang.jpg'),
-(2, 'Liver Roll', 1.20, 1, 'images/ChinaStreetFritters/liverRoll.jpg');
+(2, 'Bee Hoon (S)', 1.20, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (M)', 1.50, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (L)', 1.50, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Fried Egg', 1.20, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/egg.jpg'),
+(2, 'Bean Curd', 1.00, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/beanCurd.jpg'),
+(2, 'Fishball', 0.50, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/fishball.jpg'),
+(2, 'Sausage', 3.00, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/sausage.jpg'),
+(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/ngohHiang.jpg'),
+(2, 'Liver Roll', 1.20, 1, '/Ordering & Checkout/FoodItem Page/images/ChinaStreetFritters/liverRoll.jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(3, 'Plain Porridge', 3.50, 1, 'images/porridge/plain.jpg'),
-(3, 'Century Egg and Pork Porridge', 5.00, 1, 'images/porridge/CenturyEggandPorkPorridge.jpg'),
-(3, 'Chicken Porridge', 4.50, 1, 'images/porridge/chicken.jpg'),
-(3, 'Fish Porridge', 6.00, 1, 'images/porridge/fish.jpg'),
-(3, 'Mixed Pork Porridge', 5.50, 1, 'images/porridge/pork.jpg'),
-(3, 'Abalone Porridge', 10.00, 1, 'images/porridge/abalone_congee.jpg'),
-(3, 'Seafood Porridge', 8.50, 1, 'images/porridge/seafood.jpg'),
-(3, 'Vegetable Porridge', 4.00, 1, 'images/porridge/vegetable.jpg'),
-(3, 'Salted Egg Porridge', 5.50, 1, 'images/porridge/saltedEgg.jpg'),
-(3, 'Pork Porridge', 4.00, 1, 'images/porridge/porkPorridge.jpg');
+(3, 'Plain Porridge', 3.50, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/plain.jpg'),
+(3, 'Century Egg and Pork Porridge', 5.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/CenturyEggandPorkPorridge.jpg'),
+(3, 'Chicken Porridge', 4.50, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/chicken.jpg'),
+(3, 'Fish Porridge', 6.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/Fish.jpg'),
+(3, 'Mixed Pork Porridge', 5.50, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/pork.jpg'),
+(3, 'Abalone Porridge', 10.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/abalone_congee.jpg'),
+(3, 'Seafood Porridge', 8.50, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/seafood.jpg'),
+(3, 'Vegetable Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/vegetable.jpg'),
+(3, 'Salted Egg Porridge', 5.50, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/saltedEgg.jpg'),
+(3, 'Pork Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/porkPorridge.jpg');
 GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
@@ -327,12 +327,12 @@ CREATE TABLE dbo.Feedback (
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
-    Rating          INT NULL,               -- 1-5, only applies to Type = 'Feedback'
+    Rating          INT NOT NULL,           -- 1-5, compulsory for both Feedback and Complaint
     VendorReply     VARCHAR(1000) NULL,
     RepliedAt       DATETIME NULL,
     CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
-    CONSTRAINT CHK_Feedback_Rating CHECK (Rating IS NULL OR (Rating BETWEEN 1 AND 5))
+    CONSTRAINT CHK_Feedback_Rating CHECK (Rating BETWEEN 1 AND 5)
 );
 GO
 
