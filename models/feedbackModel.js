@@ -15,7 +15,6 @@ async function getFeedbackByStall(stallId) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -27,7 +26,6 @@ async function getById(feedbackId) {
             .query(`SELECT * FROM Feedback WHERE FeedbackID = @FeedbackID`);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 
@@ -48,7 +46,6 @@ async function getSatisfactionSummary(stallId) {
             `);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 
@@ -69,7 +66,6 @@ async function create({ stallId, type, customerName, content, rating }) {
             `);
         return result.recordset[0].FeedbackID;
     } finally {
-        await connection.close();
     }
 }
 
@@ -87,7 +83,6 @@ async function reply(feedbackId, replyMessage) {
             `);
         return result.rowsAffected[0] > 0;
     } finally {
-        await connection.close();
     }
 }
 
@@ -99,7 +94,6 @@ async function remove(feedbackId) {
             .query(`DELETE FROM Feedback WHERE FeedbackID = @FeedbackID`);
         return result.rowsAffected[0] > 0;
     } finally {
-        await connection.close();
     }
 }
 

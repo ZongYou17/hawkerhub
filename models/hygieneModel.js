@@ -15,7 +15,6 @@ async function getInspectionsByStall(stallId) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -31,7 +30,6 @@ async function getHygieneGradesByStall(stallId) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -47,7 +45,6 @@ async function getCurrentHygieneGrade(stallId) {
             `);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 

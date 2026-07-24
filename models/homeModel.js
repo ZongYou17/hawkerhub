@@ -18,7 +18,6 @@ async function getRentalAlert(stallId) {
             `);
         return result.recordset[0] || null;
     } finally {
-        await connection.close();
     }
 }
 
@@ -37,7 +36,6 @@ async function getHygieneAlert(stallId) {
             `);
         return result.recordset[0] || null;
     } finally {
-        await connection.close();
     }
 }
 
@@ -54,7 +52,6 @@ async function getUnrepliedFeedbackCount(stallId) {
             `);
         return result.recordset[0].UnrepliedCount;
     } finally {
-        await connection.close();
     }
 }
 
@@ -74,7 +71,6 @@ async function getTodaySales(stallId) {
             `);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 
