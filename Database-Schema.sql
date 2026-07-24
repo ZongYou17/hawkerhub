@@ -115,6 +115,7 @@ GO
 
 -- Populating the tables with data
 INSERT INTO dbo.Stall (StallName, Location, IsActive) VALUES
+
 --Maxwell Food Centre--
 ('Tian Tian Chicken Rice', 'Maxwell Food Centre', 1),
 ('China Street Fritters', 'Maxwell Food Centre', 1),
@@ -189,20 +190,23 @@ GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
 INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
-Values
-('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
-('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
-('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
-('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
+VALUES
+('Lorem Ipsum1', NULL, 'testing123@email.com', 12134412),
+('Lorem Ipsum2', 12987363, 'testing223@testmail.com', 12134412),
+('Lorem Ipsum3', NULL, 'testing323@freeemail.com', 12134412),
+('Lorem Ipsum4', 21863131, 'testing423@gg.com', 12134412),
+('Lorem Ipsum5', NULL, 'testing123@wowie.com', 12134412);
+GO
 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
-Values
-('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
-('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
-('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
-('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
+VALUES
+('Lorem Ipsum1', NULL, 'testing123@email.com', 12134412),
+('Lorem Ipsum2', 12987363, 'testing223@testmail.com', 12134412),
+('Lorem Ipsum3', NULL, 'testing323@freeemail.com', 12134412),
+('Lorem Ipsum4', 21863131, 'testing423@gg.com', 12134412),
+('Lorem Ipsum5', NULL, 'testing123@wowie.com', 12134412);
+GO
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
@@ -229,7 +233,8 @@ GO
 
 -- Zong You
 
--- Cuisine (lookup table for multi-select cuisine tagging)
+-- Cuisine
+
 CREATE TABLE dbo.Cuisine (
     CuisineID       INT IDENTITY(1,1) PRIMARY KEY,
     CuisineName     VARCHAR(50) NOT NULL UNIQUE
@@ -242,6 +247,7 @@ INSERT INTO dbo.Cuisine (CuisineName) VALUES
 GO
 
 -- MenuItemCuisine (menu items may belong to many cuisines)
+
 CREATE TABLE dbo.MenuItemCuisine (
     MenuItemID      INT NOT NULL,
     CuisineID       INT NOT NULL,
@@ -259,8 +265,10 @@ CREATE TABLE dbo.RentalAgreement (
     StartDate       DATE NOT NULL,
     EndDate         DATE NOT NULL,
     RentalAmount    DECIMAL(10,2) NOT NULL,
-    Status          VARCHAR(20) NOT NULL DEFAULT 'Active',  -- Active, Expired, Terminated
-    CONSTRAINT FK_Rental_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
+    Status          VARCHAR(20) NOT NULL DEFAULT 'Active',
+    CONSTRAINT FK_Rental_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
+    CONSTRAINT CHK_Rental_Dates CHECK (EndDate > StartDate),
+    CONSTRAINT CHK_Rental_Status CHECK (Status IN ('Active', 'Expired'))
 );
 GO
 
@@ -278,19 +286,18 @@ CREATE TABLE dbo.Inspection (
     StallID         INT NOT NULL,
     InspectionDate  DATE NOT NULL,
     OfficerName     VARCHAR(100) NULL,
-    Score           INT NOT NULL,          -- raw inspection score, e.g. out of 100
     Remarks         VARCHAR(500) NULL,
     CONSTRAINT FK_Inspection_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
 );
 GO
 
-INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Score, Remarks) VALUES
-(1, '2025-07-30', 'Officer Tan', 68, 'Some cleanliness issues found near prep area'),
-(1, '2025-08-22', 'Officer Lim', 78, 'Improved, minor issues with waste disposal'),
-(1, '2025-10-10', 'Officer Goh', 85, 'Good hygiene practices observed'),
-(1, '2025-12-27', 'Officer Goh', 92, 'Excellent standards maintained'),
-(2, '2025-09-15', 'Officer Lim', 80, 'Good hygiene standards'),
-(3, '2025-11-01', 'Officer Tan', 88, 'Very clean food preparation area');
+INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUES
+(1, '2025-07-30', 'Officer Tan', 'Some cleanliness issues found near prep area'),
+(1, '2025-08-22', 'Officer Lim', 'Improved, minor issues with waste disposal'),
+(1, '2025-10-10', 'Officer Goh', 'Good hygiene practices observed'),
+(1, '2025-12-27', 'Officer Goh', 'Excellent standards maintained'),
+(2, '2025-09-15', 'Officer Lim', 'Good hygiene standards'),
+(3, '2025-11-01', 'Officer Tan', 'Very clean food preparation area');
 GO
 
 -- HygieneGrade
@@ -316,7 +323,7 @@ INSERT INTO dbo.HygieneGrade (StallID, InspectionID, Grade, StartDate, EndDate) 
 (3, 6, 'A', '2025-11-01', '2026-05-01');
 GO
 
--- Feedback (covers both "Feedback" and "Complaint" with optional rating)
+-- Feedback (covers both "Feedback" and "Complaint")
 
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
@@ -324,20 +331,38 @@ CREATE TABLE dbo.Feedback (
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
-    Rating          INT NULL,               -- 1-5, only applies to Type = 'Feedback'
+    Rating          INT NULL,               -- 1-5, only applicable to 'Feedback'
     VendorReply     VARCHAR(1000) NULL,
-    RepliedAt       DATETIME NULL,
-    CreatedAt       DATETIME NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
-    CONSTRAINT CHK_Feedback_Rating CHECK (Rating IS NULL OR (Rating BETWEEN 1 AND 5))
+    CONSTRAINT CHK_Feedback_Type CHECK (Type IN ('Feedback', 'Complaint')),
+    CONSTRAINT CHK_Feedback_Rating CHECK (
+        (Type = 'Feedback' AND Rating BETWEEN 1 AND 5)
+        OR (Type = 'Complaint' AND Rating IS NULL)
+    )
 );
 GO
 
 INSERT INTO dbo.Feedback (StallID, Type, CustomerName, Content, Rating) VALUES
-(1, 'Complaint', 'FoodieReviewer10', 'Ordered the Roasted Chicken Rice (M) and it tasted bland for the price. Hope you can review the seasoning.', 2),
+(1, 'Complaint', 'FoodieReviewer10', 'Ordered the Roasted Chicken Rice (M) and it tasted bland for the price. Hope you can review the seasoning.', NULL),
 (1, 'Feedback', 'HelloItsAnnie123', 'The Lemon Chicken Rice was fantastic! Stall owner was really friendly too. Will come again!', 5),
-(1, 'Complaint', 'ChickenLover88', 'The Steamed Chicken Rice (L) portion felt smaller than usual for $5.', 3),
+(1, 'Complaint', 'ChickenLover88', 'The Steamed Chicken Rice (L) portion felt smaller than usual for $5.', NULL),
 (2, 'Feedback', 'BeeHoonFan', 'Great fried bee hoon, generous portion of fishball and sausage. Very satisfying!', 5),
-(2, 'Complaint', 'HungryCustomer99', 'Bean curd was cold when served. Please check food temperature before serving.', 2),
+(2, 'Complaint', 'HungryCustomer99', 'Bean curd was cold when served. Please check food temperature before serving.', NULL),
 (3, 'Feedback', 'PorridgeConnoisseur', 'The Century Egg and Pork Porridge was comforting and well-seasoned. Best in the area!', 5);
 GO
+
+SELECT * FROM dbo.Patrons;
+SELECT * FROM dbo.Vendors;
+SELECT * FROM dbo.PatronSettings;
+SELECT * FROM dbo.VendorSettings;
+SELECT * FROM dbo.Tokens;
+SELECT * FROM dbo.Stall;
+SELECT * FROM dbo.MenuItem;
+SELECT * FROM dbo.Orders;
+SELECT * FROM dbo.OrderItems;
+SELECT * FROM dbo.Cuisine;
+SELECT * FROM dbo.MenuItemCuisine;
+SELECT * FROM dbo.RentalAgreement;
+SELECT * FROM dbo.Inspection;
+SELECT * FROM dbo.HygieneGrade;
+SELECT * FROM dbo.Feedback;
