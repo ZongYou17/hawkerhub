@@ -39,8 +39,11 @@ async function submitOrder(customerName, email) {
         method: 'POST',
         body: JSON.stringify(payload)
     });
- 
-    localStorage.setItem('lastOrderIds', JSON.stringify(result.orders.map(o => o.OrderID)));
+
+    const newOrderIds = result.orders.map(o => o.orderId);
+    const existingIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
+
+    localStorage.setItem('myOrderIds', JSON.stringify([...existingIds, ...newOrderIds]));
     localStorage.removeItem('hawkerCart');
  
     return result;

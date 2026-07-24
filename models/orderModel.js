@@ -117,7 +117,7 @@ async function getOrdersByIds(orderIds) {
         });
 
         const result = await request.query(`
-            SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
+            SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
                    o.OrderStatus, o.TotalAmount, o.OrderDateTime
             FROM Orders o
             JOIN Stall s ON o.StallID = s.StallID
@@ -125,7 +125,16 @@ async function getOrdersByIds(orderIds) {
             ORDER BY o.OrderDateTime DESC
         `);
 
-        return result.recordset;
+        const orders = result.recordset;
+
+        for (const order of orders) {
+            const itemsResult = await connection.request()
+                .input("orderId", sql.Int, order.OrderID)
+                .query(`SELECT ItemName, Quantity FROM OrderItems WHERE OrderID = @orderId`);
+            order.items = itemsResult.recordset;
+        }
+        
+        return orders;
     } catch (err) {
         console.error("Error in getOrdersByIds:", err);
         throw err;
@@ -273,7 +282,17 @@ async function getOrdersByPatronId(patronId) {
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
+        
         return result.recordset;
+        
+        for (const order of orders) {
+            const itemsResult = await connection.request()
+                .input("orderId", sql.Int, order.OrderID)
+                .query(`SELECT ItemName, Quantity FROM OrderItems WHERE OrderID = @orderId`);
+            order.items = itemsResult.recordset;
+        }
+
+        return orders;
     } catch (err) {
         console.error("Error in getOrdersByPatronId:", err);
         throw err;
