@@ -30,7 +30,44 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    resolveStallId().then(populateStallHeader).catch(err => console.error(err));
+    // ZY ADDED: pull real Alerts / Today's Sales / Upcoming data instead of the
+    // hardcoded "200 orders / $1500 / 15 days" placeholders that used to be here.
+    async function loadHomeSummary(stallId) {
+        try {
+            const res = await fetch(`${API_BASE}/stalls/${stallId}/home-summary`);
+            const json = await res.json();
+            const data = json.data || {};
+
+            const rentalAlertText = document.getElementById('rentalAlertText');
+            if (rentalAlertText) {
+                rentalAlertText.textContent = data.rental
+                    ? `📃 Rental renewal due in ${data.rental.daysUntilExpiry} days`
+                    : '📃 No active rental agreement found';
+            }
+
+            const feedbackAlertText = document.getElementById('feedbackAlertText');
+            if (feedbackAlertText) {
+                feedbackAlertText.textContent = `❗ ${data.unrepliedFeedbackCount ?? 0} unreplied complaint(s)/feedback`;
+            }
+
+            const todayOrderCount = document.getElementById('todayOrderCount');
+            const todayRevenue = document.getElementById('todayRevenue');
+            if (todayOrderCount) todayOrderCount.textContent = data.todaySales?.orderCount ?? 0;
+            if (todayRevenue) todayRevenue.textContent = `$${Number(data.todaySales?.revenue ?? 0).toFixed(2)}`;
+
+            const hygieneGradeText = document.getElementById('hygieneGradeText');
+            const hygieneDaysText = document.getElementById('hygieneDaysText');
+            if (hygieneGradeText) hygieneGradeText.textContent = data.hygiene ? data.hygiene.grade : 'N/A';
+            if (hygieneDaysText) hygieneDaysText.textContent = data.hygiene ? data.hygiene.daysRemaining : 'N/A';
+        } catch (err) {
+            console.error('Failed to load home summary', err);
+        }
+    }
+
+    resolveStallId().then(stallId => {
+        populateStallHeader(stallId);
+        loadHomeSummary(stallId);
+    }).catch(err => console.error(err));
 
     // Navigation highlight
     const navLinks = document.querySelectorAll('.nav-link');
