@@ -143,17 +143,26 @@ document.addEventListener('DOMContentLoaded', function () {
                 </li>
             `;
 
-            gradeHistoryList.innerHTML = grades
-                .map((g, index) => `
-                    <li class="past-hygiene-item">
-                        <span class="past-hygiene-number">${index + 1}.</span>
-                        <span class="past-hygiene-divider"></span>
-                        <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
-                        <span class="past-hygiene-divider"></span>
-                        <span class="hygiene-grade grade-${g.Grade.toLowerCase()} past-hygiene-grade">${g.Grade}</span>
-                    </li>
-                `)
-                .join('');
+            gradeHistoryList.innerHTML = `
+                <li class="past-hygiene-item past-hygiene-header">
+                    <span class="past-hygiene-number">Number</span>
+                    <span class="past-hygiene-divider"></span>
+                    <span class="past-hygiene-date">Date</span>
+                    <span class="past-hygiene-divider"></span>
+                    <span class="past-hygiene-grade">Grade</span>
+                </li>
+                ${grades
+                    .map((g, index) => `
+                        <li class="past-hygiene-item">
+                            <span class="past-hygiene-number">${index + 1}.</span>
+                            <span class="past-hygiene-divider"></span>
+                            <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
+                            <span class="past-hygiene-divider"></span>
+                            <span class="hygiene-grade grade-${g.Grade.toLowerCase()} past-hygiene-grade">${g.Grade}</span>
+                        </li>
+                    `)
+                    .join('')}
+            `;
 
             renderTrendChart(grades);
         } catch (err) {
@@ -182,6 +191,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="inspection-col inspection-col-date">Date Of Inspection</span>
                     <span class="inspection-record-divider"></span>
                     <span class="inspection-col inspection-col-officer">Inspected By</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col inspection-col-grade">Grade</span>
                 </li>
                 ${inspections
                     .map((i, index) => `
@@ -193,6 +204,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span class="inspection-col inspection-col-date">${formatDate(i.InspectionDate)}</span>
                             <span class="inspection-record-divider"></span>
                             <span class="inspection-col inspection-col-officer">${i.OfficerName || '-'}</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-col inspection-col-grade">${i.Grade ? `<span class="hygiene-grade grade-${i.Grade.toLowerCase()}" style="font-size:20px;">${i.Grade}</span>` : '-'}</span>
                         </li>
                     `)
                     .join('')}
