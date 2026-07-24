@@ -3,10 +3,10 @@ const dbConfig = require("../dbConfig");
 
 const connectionConfig = { ...dbConfig, port: dbConfig.options.port };
 
-// ASSUMPTION: this queries an Order(OrderID, StallID, OrderDate, TotalAmount,
-// PaymentStatus) and OrderItem(OrderItemID, OrderID, MenuItemID, Quantity, Subtotal)
-// table, matching the case study. If your teammate's checkout/order tables use
-// different column names, update the column names below to match theirs.
+// FIXED: this used to query non-existent [Order]/OrderItem tables with an OrderDate
+// column. The real schema (Database-Schema.sql) is:
+//   dbo.Orders (OrderID, PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+//   dbo.OrderItems (OrderItemID, OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal)
 
 async function getSalesSummary(stallId) {
     const connection = await sql.connect(connectionConfig);
@@ -18,7 +18,7 @@ async function getSalesSummary(stallId) {
                     COUNT(*) AS TotalOrders,
                     ISNULL(SUM(TotalAmount), 0) AS TotalRevenue,
                     ISNULL(AVG(TotalAmount), 0) AS AverageOrderValue
-                FROM [Order]
+                FROM dbo.Orders
                 WHERE StallID = @StallID
             `);
 
@@ -26,8 +26,8 @@ async function getSalesSummary(stallId) {
             .input("StallID", sql.Int, stallId)
             .query(`
                 SELECT TOP 1 mi.ItemName, SUM(oi.Quantity) AS TotalQuantitySold
-                FROM OrderItem oi
-                JOIN [Order] o ON oi.OrderID = o.OrderID
+                FROM dbo.OrderItems oi
+                JOIN dbo.Orders o ON oi.OrderID = o.OrderID
                 JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
                 WHERE o.StallID = @StallID
                 GROUP BY mi.ItemName
@@ -51,13 +51,13 @@ async function getDailySales(stallId, days) {
             .input("Days", sql.Int, days)
             .query(`
                 SELECT
-                    CAST(OrderDate AS DATE) AS SaleDate,
+                    CAST(OrderDateTime AS DATE) AS SaleDate,
                     COUNT(*) AS OrderCount,
                     SUM(TotalAmount) AS Revenue
-                FROM [Order]
+                FROM dbo.Orders
                 WHERE StallID = @StallID
-                    AND OrderDate >= DATEADD(DAY, -@Days, CAST(GETDATE() AS DATE))
-                GROUP BY CAST(OrderDate AS DATE)
+                    AND OrderDateTime >= DATEADD(DAY, -@Days, CAST(GETDATE() AS DATE))
+                GROUP BY CAST(OrderDateTime AS DATE)
                 ORDER BY SaleDate ASC
             `);
         return result.recordset;
@@ -73,18 +73,18 @@ async function getWeeklyPerformance(stallId) {
             .input("StallID", sql.Int, stallId)
             .query(`
                 SELECT ISNULL(SUM(TotalAmount), 0) AS Revenue
-                FROM [Order]
-                WHERE StallID = @StallID AND OrderDate >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                FROM dbo.Orders
+                WHERE StallID = @StallID AND OrderDateTime >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
             `);
 
         const lastWeekResult = await connection.request()
             .input("StallID", sql.Int, stallId)
             .query(`
                 SELECT ISNULL(SUM(TotalAmount), 0) AS Revenue
-                FROM [Order]
+                FROM dbo.Orders
                 WHERE StallID = @StallID
-                    AND OrderDate >= DATEADD(DAY, -13, CAST(GETDATE() AS DATE))
-                    AND OrderDate < DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                    AND OrderDateTime >= DATEADD(DAY, -13, CAST(GETDATE() AS DATE))
+                    AND OrderDateTime < DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
             `);
 
         const thisWeekRevenue = thisWeekResult.recordset[0].Revenue;
@@ -123,8 +123,8 @@ async function getPopularItems(stallId, limit) {
                     mi.Price,
                     SUM(oi.Quantity) AS TotalQuantitySold,
                     SUM(oi.Subtotal) AS TotalRevenue
-                FROM OrderItem oi
-                JOIN [Order] o ON oi.OrderID = o.OrderID
+                FROM dbo.OrderItems oi
+                JOIN dbo.Orders o ON oi.OrderID = o.OrderID
                 JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
                 WHERE o.StallID = @StallID
                 GROUP BY mi.MenuItemID, mi.ItemName, mi.Price
@@ -144,12 +144,12 @@ async function getPeakHours(stallId) {
             .input("StallID", sql.Int, stallId)
             .query(`
                 SELECT
-                    DATEPART(HOUR, OrderDate) AS HourOfDay,
+                    DATEPART(HOUR, OrderDateTime) AS HourOfDay,
                     COUNT(*) AS OrderCount,
                     SUM(TotalAmount) AS Revenue
-                FROM [Order]
+                FROM dbo.Orders
                 WHERE StallID = @StallID
-                GROUP BY DATEPART(HOUR, OrderDate)
+                GROUP BY DATEPART(HOUR, OrderDateTime)
                 ORDER BY HourOfDay ASC
             `);
         return result.recordset;

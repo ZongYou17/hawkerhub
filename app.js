@@ -25,8 +25,9 @@ const VendorController = require("./controllers/VendorController");
 const menuItemController = require("./controllers/menuItemController");
 const rentalController = require("./controllers/rentalController");
 const dashboardController = require("./controllers/dashboardController");
-const inspectionController = require("./controllers/inspectionController");
+const hygieneController = require("./controllers/hygieneController");
 const feedbackController = require("./controllers/feedbackController");
+const homeController = require("./controllers/homeController");
 
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
@@ -102,9 +103,9 @@ app.get("/stalls/:stallId/dashboard/popular-items", validateIdParam("stallId"), 
 app.get("/stalls/:stallId/dashboard/peak-hours", validateIdParam("stallId"), dashboardController.getPeakHours);
 
 // Inspection history + hygiene grade trends - Zong You
-app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), inspectionController.getInspectionHistory);
-app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), inspectionController.getHygieneGradeHistory);
-app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), inspectionController.getCurrentHygieneGrade);
+app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneController.getInspectionHistory);
+app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
+app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
 
 // Satisfaction dashboard: ratings, complaints, feedback submission + vendor reply - Zong You
 app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackController.getFeedbackList);
@@ -112,6 +113,9 @@ app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbac
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
 app.put("/feedback/:id/reply", validateIdParam("id"), validateFeedbackReply, feedbackController.replyToFeedback);
 app.delete("/feedback/:id", validateIdParam("id"), feedbackController.deleteFeedback);
+
+// Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
+app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);

@@ -1,10 +1,10 @@
-const inspectionModel = require("../models/inspectionModel");
+const hygieneModel = require("../models/hygieneModel");
 
 const GRADE_SCORE = { A: 4, B: 3, C: 2, D: 1 };
 
 async function getInspectionHistory(req, res, next) {
     try {
-        const inspections = await inspectionModel.getInspectionsByStall(req.params.stallId);
+        const inspections = await hygieneModel.getInspectionsByStall(req.params.stallId);
         res.json({ success: true, data: inspections });
     } catch (err) {
         next(err);
@@ -15,7 +15,7 @@ async function getInspectionHistory(req, res, next) {
 // based on comparing the two most recent grades
 async function getHygieneGradeHistory(req, res, next) {
     try {
-        const grades = await inspectionModel.getHygieneGradesByStall(req.params.stallId);
+        const grades = await hygieneModel.getHygieneGradesByStall(req.params.stallId);
 
         let trend = "Not enough data";
         if (grades.length >= 2) {
@@ -34,7 +34,7 @@ async function getHygieneGradeHistory(req, res, next) {
 
 async function getCurrentHygieneGrade(req, res, next) {
     try {
-        const grade = await inspectionModel.getCurrentHygieneGrade(req.params.stallId);
+        const grade = await hygieneModel.getCurrentHygieneGrade(req.params.stallId);
         if (!grade) {
             return res.status(404).json({ success: false, message: "No hygiene grade found for this stall" });
         }
