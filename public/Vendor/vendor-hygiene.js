@@ -34,10 +34,67 @@ document.addEventListener('DOMContentLoaded', function () {
         return new Date(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
+    // ============================================================
+    // Navigation highlighting (was missing on this page)
+    // ============================================================
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === 'vendor-hygiene.html') {
+            link.style.background = '#0066cc';
+            link.style.color = 'white';
+            link.style.borderColor = '#0066cc';
+        }
+        link.addEventListener('click', function () {
+            navLinks.forEach(l => {
+                l.style.background = '#f0f0f0';
+                l.style.color = '#333';
+                l.style.borderColor = '#ccc';
+            });
+            this.style.background = '#0066cc';
+            this.style.color = 'white';
+            this.style.borderColor = '#0066cc';
+        });
+    });
+
     const currentGradeDisplay = document.getElementById('currentGradeDisplay');
     const trendBadge = document.getElementById('trendBadge');
+    const trendChart = document.getElementById('trendChart');
     const gradeHistoryList = document.getElementById('gradeHistoryList');
     const inspectionHistoryList = document.getElementById('inspectionHistoryList');
+
+    const GRADE_SCORE = { A: 4, B: 3, C: 2, D: 1 };
+
+    // Visual bar chart of hygiene grades over time (oldest -> newest, left to right)
+    function renderTrendChart(grades) {
+        if (!trendChart) return;
+        trendChart.innerHTML = '';
+
+        // grades comes back newest-first from the API; chart reads left-to-right oldest-first
+        const chronological = [...grades].reverse();
+
+        chronological.forEach(g => {
+            const barContainer = document.createElement('div');
+            barContainer.className = 'chart-bar-container';
+
+            const valueLabel = document.createElement('div');
+            valueLabel.className = 'chart-bar-value';
+            valueLabel.textContent = g.Grade;
+
+            const bar = document.createElement('div');
+            bar.className = `chart-bar grade-bar-${g.Grade.toLowerCase()}`;
+            const heightPercent = (GRADE_SCORE[g.Grade] || 1) * 25;
+            bar.style.height = `${heightPercent}%`;
+
+            const dateLabelEl = document.createElement('div');
+            dateLabelEl.className = 'chart-day';
+            dateLabelEl.textContent = new Date(g.StartDate).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+
+            barContainer.appendChild(valueLabel);
+            barContainer.appendChild(bar);
+            barContainer.appendChild(dateLabelEl);
+            trendChart.appendChild(barContainer);
+        });
+    }
 
     async function loadHygieneGrades() {
         try {
@@ -49,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 currentGradeDisplay.innerHTML = '<li class="hygiene-grade-item">No hygiene grade recorded yet.</li>';
                 gradeHistoryList.innerHTML = '<li class="past-hygiene-item">No history yet.</li>';
                 trendBadge.textContent = 'N/A';
+                if (trendChart) trendChart.innerHTML = '<p style="text-align:center; color:#888;">No grade history to chart yet.</p>';
                 return;
             }
 
@@ -74,6 +132,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const trendClass = trend === 'Improving' ? 'trend-improving' : trend === 'Declining' ? 'trend-declining' : 'trend-steady';
             trendBadge.className = `trend-badge ${trendClass}`;
             trendBadge.textContent = trend;
+
+            renderTrendChart(grades);
         } catch (err) {
             currentGradeDisplay.innerHTML = '<li class="hygiene-grade-item">Failed to load.</li>';
             console.error(err);
@@ -93,10 +153,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             inspectionHistoryList.innerHTML = inspections
                 .map(i => `
-                    <li class="inspection-item">
-                        ${formatDate(i.InspectionDate)} - Score: ${i.Score}/100
-                        ${i.OfficerName ? ` (Officer: ${i.OfficerName})` : ''}
-                        ${i.Remarks ? `<br><em>${i.Remarks}</em>` : ''}
+                    <li class="inspection-record">
+                        <div class="inspection-record-header">
+                            <span class="inspection-record-date">${formatDate(i.InspectionDate)}</span>
+                            ${i.OfficerName ? `<span class="inspection-record-officer">Officer: ${i.OfficerName}</span>` : ''}
+                        </div>
+                        ${i.Remarks ? `<p class="inspection-record-remarks">${i.Remarks}</p>` : ''}
                     </li>
                 `)
                 .join('');

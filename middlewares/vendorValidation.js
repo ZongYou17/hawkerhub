@@ -66,22 +66,6 @@ function validateMenuItemBody(req, res, next) {
     next();
 }
 
-function validateRentalRenew(req, res, next) {
-    const { months, monthlyAmount } = req.body;
-    const monthsNum = Number(months);
-    const amountNum = Number(monthlyAmount);
-
-    if (!months || isNaN(monthsNum) || ![1, 3, 6].includes(monthsNum)) {
-        return res.status(400).json({ success: false, message: "months must be 1, 3, or 6" });
-    }
-
-    if (!monthlyAmount || isNaN(amountNum) || amountNum <= 0) {
-        return res.status(400).json({ success: false, message: "monthlyAmount must be a positive number" });
-    }
-
-    next();
-}
-
 function validateFeedbackSubmit(req, res, next) {
     const { type, customerName, content, rating } = req.body;
 
@@ -97,11 +81,13 @@ function validateFeedbackSubmit(req, res, next) {
         return res.status(400).json({ success: false, message: "content is required" });
     }
 
-    if (rating !== undefined && rating !== null && rating !== "") {
-        const ratingNum = Number(rating);
-        if (isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
-            return res.status(400).json({ success: false, message: "rating must be between 1 and 5" });
-        }
+    // Rating is compulsory for both Feedback and Complaint
+    if (rating === undefined || rating === null || rating === "") {
+        return res.status(400).json({ success: false, message: "rating is required" });
+    }
+    const ratingNum = Number(rating);
+    if (isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+        return res.status(400).json({ success: false, message: "rating must be between 1 and 5" });
     }
 
     next();
@@ -119,7 +105,6 @@ function validateFeedbackReply(req, res, next) {
 
 module.exports = {
     validateMenuItemBody,
-    validateRentalRenew,
     validateFeedbackSubmit,
     validateFeedbackReply,
     validateVendor,

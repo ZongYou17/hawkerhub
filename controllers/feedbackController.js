@@ -52,18 +52,4 @@ async function replyToFeedback(req, res, next) {
     }
 }
 
-async function deleteFeedback(req, res, next) {
-    try {
-        const existing = await feedbackModel.getById(req.params.id);
-        if (!existing) {
-            return res.status(404).json({ success: false, message: "Feedback not found" });
-        }
-
-        await feedbackModel.remove(req.params.id);
-        res.json({ success: true, message: "Feedback deleted" });
-    } catch (err) {
-        next(err);
-    }
-}
-
-module.exports = { getFeedbackList, getSatisfactionSummary, submitFeedback, replyToFeedback, deleteFeedback };
+module.exports = { getFeedbackList, getSatisfactionSummary, submitFeedback, replyToFeedback };
