@@ -11,8 +11,7 @@ async function getSummary(req, res, next) {
 
 async function getDailySales(req, res, next) {
     try {
-        const days = req.query.days ? parseInt(req.query.days) : 7;
-        const dailySales = await dashboardModel.getDailySales(req.params.stallId, days);
+        const dailySales = await dashboardModel.getDailySales(req.params.stallId);
         res.json({ success: true, data: dailySales });
     } catch (err) {
         next(err);

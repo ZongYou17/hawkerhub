@@ -40,14 +40,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const rentalAlertText = document.getElementById('rentalAlertText');
             if (rentalAlertText) {
-                rentalAlertText.textContent = data.rental
-                    ? `📃 Rental renewal due in ${data.rental.daysUntilExpiry} days`
+                rentalAlertText.innerHTML = data.rental
+                    ? `📃 Rental renewal due in <strong>${data.rental.daysUntilExpiry}</strong> days`
                     : '📃 No active rental agreement found';
             }
 
             const feedbackAlertText = document.getElementById('feedbackAlertText');
             if (feedbackAlertText) {
-                feedbackAlertText.textContent = `❗ ${data.unrepliedFeedbackCount ?? 0} unreplied complaint(s)/feedback`;
+                feedbackAlertText.innerHTML = `❗ <strong>${data.unrepliedFeedbackCount ?? 0}</strong> unreplied complaint(s) / feedback`;
             }
 
             const todayOrderCount = document.getElementById('todayOrderCount');
@@ -60,9 +60,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.hygiene) {
                     const days = data.hygiene.daysRemaining;
                     const validityText = days >= 0
-                        ? `valid for ${days} more day${days === 1 ? '' : 's'}`
-                        : `expired ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago`;
-                    hygieneInfoText.textContent = `🧼 Current hygiene grade: ${data.hygiene.grade} (${validityText})`;
+                        ? `valid for <strong>${days}</strong> more day${days === 1 ? '' : 's'}`
+                        : `expired <strong>${Math.abs(days)}</strong> day${Math.abs(days) === 1 ? '' : 's'} ago`;
+                    hygieneInfoText.innerHTML = `🧼 Current hygiene grade: <strong>${data.hygiene.grade}</strong> (${validityText})`;
                 } else {
                     hygieneInfoText.textContent = '🧼 No hygiene grade recorded yet';
                 }
