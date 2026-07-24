@@ -37,7 +37,8 @@ async function submitFeedback(req, res, next) {
 }
 
 // PUT /feedback/:id/reply  body: { replyMessage }
-// Also used to EDIT an existing reply - calling this again just overwrites the previous reply.
+// Also used to EDIT the existing reply - calling this again just overwrites it.
+// Only one reply is allowed per feedback at a time.
 async function replyToFeedback(req, res, next) {
     try {
         const existing = await feedbackModel.getById(req.params.id);
@@ -55,6 +56,7 @@ async function replyToFeedback(req, res, next) {
 
 // DELETE /feedback/:id/reply
 // Removes only the vendor's reply - the feedback/complaint itself is kept.
+// Once deleted, a new reply can be added again.
 async function deleteReply(req, res, next) {
     try {
         const existing = await feedbackModel.getById(req.params.id);

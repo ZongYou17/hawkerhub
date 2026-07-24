@@ -136,6 +136,14 @@ document.addEventListener('DOMContentLoaded', function () {
         const icon = item.Type === 'Complaint' ? 'images/complaint.png' : 'images/feedback.png';
         const ratingHtml = item.Rating ? `<div style="color:#f39c12;">${'★'.repeat(item.Rating)}${'☆'.repeat(5 - item.Rating)}</div>` : '';
         const hasReply = !!item.VendorReply;
+
+        // Once a reply exists, the top "Reply" button is hidden - only Edit/Delete
+        // (inside the reply box) are available. Deleting the reply brings the
+        // top "Reply" button back so a new one can be sent.
+        const topReplyButtonHtml = hasReply
+            ? ''
+            : `<button class="reply-button">Reply</button>`;
+
         const replyHtml = hasReply
             ? `
                 <div style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;">
@@ -153,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
             : '';
 
         box.innerHTML = `
-            <button class="reply-button">Reply</button>
+            ${topReplyButtonHtml}
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
@@ -168,7 +176,10 @@ document.addEventListener('DOMContentLoaded', function () {
             ${replyHtml}
         `;
 
-        box.querySelector('.reply-button').addEventListener('click', () => openReplyModal(item));
+        const replyBtn = box.querySelector('.reply-button');
+        if (replyBtn) {
+            replyBtn.addEventListener('click', () => openReplyModal(item));
+        }
 
         const editReplyBtn = box.querySelector('.edit-reply-button');
         if (editReplyBtn) {
@@ -187,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Delete Reply
     // ============================================================
     async function deleteReply(feedbackId) {
-        if (!confirm('Delete your reply to this feedback/complaint? The feedback itself will stay.')) return;
+        if (!confirm('Delete your reply to this feedback/complaint? The feedback itself will stay, and you can send a new reply afterwards.')) return;
         try {
             await fetch(`${API_BASE}/feedback/${feedbackId}/reply`, { method: 'DELETE' });
             await loadFeedbackList();
@@ -199,7 +210,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Reply modal (Update)
+    // Reply modal (Create the one reply, or edit it while it exists)
     // ============================================================
     function openReplyModal(item) {
         currentReplyFeedbackId = item.FeedbackID;
