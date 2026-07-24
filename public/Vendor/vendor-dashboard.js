@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const valueLabel = document.createElement('div');
                 valueLabel.className = 'chart-bar-value';
-                valueLabel.textContent = `${orderCount} order${orderCount === 1 ? '' : 's'}`;
+                valueLabel.textContent = `${orderCount} Order${orderCount === 1 ? '' : 's'}`;
 
                 const bar = document.createElement('div');
                 bar.className = 'chart-bar';

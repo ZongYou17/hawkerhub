@@ -100,13 +100,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const y = gradeToY(letter);
             return `
                 <line x1="${paddingX}" y1="${y}" x2="${width - paddingX}" y2="${y}" stroke="#eee" stroke-width="1" />
-                <text x="${paddingX - 45}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
+                <text x="${paddingX - 45}" y="${y + 5}" font-size="15" font-weight="700" fill="#666" text-anchor="middle">${letter}</text>
             `;
         }).join('');
 
         const pointMarkers = points.map(p => `
             <circle cx="${p.x}" cy="${p.y}" r="6" fill="${gradeColors[p.grade] || '#0066cc'}" stroke="white" stroke-width="2" />
-            <text x="${p.x}" y="${p.y - 14}" font-size="14" font-weight="700" fill="#222" text-anchor="middle">${p.grade}</text>
             <text x="${p.x}" y="${height - 20}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
         `).join('');
 

@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const validityText = days >= 0
                         ? `valid for <strong>${days}</strong> more day${days === 1 ? '' : 's'}`
                         : `expired <strong>${Math.abs(days)}</strong> day${Math.abs(days) === 1 ? '' : 's'} ago`;
-                    hygieneInfoText.innerHTML = `🧼 Current hygiene grade: <strong>${data.hygiene.grade}</strong> (${validityText})`;
+                    hygieneInfoText.innerHTML = `🧼 Current hygiene grade: <strong class="home-grade-letter home-grade-${data.hygiene.grade.toLowerCase()}">${data.hygiene.grade}</strong> (${validityText})`;
                 } else {
                     hygieneInfoText.textContent = '🧼 No hygiene grade recorded yet';
                 }

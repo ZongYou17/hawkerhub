@@ -41,7 +41,8 @@ async function getPopularItems(req, res, next) {
 // Analytics & Reporting: peak hours
 async function getPeakHours(req, res, next) {
     try {
-        const hours = await dashboardModel.getPeakHours(req.params.stallId);
+        const limit = req.query.limit ? parseInt(req.query.limit) : 3;
+        const hours = await dashboardModel.getPeakHours(req.params.stallId, limit);
         res.json({ success: true, data: hours });
     } catch (err) {
         next(err);
