@@ -15,7 +15,6 @@ async function getActiveByStall(stallId) {
             `);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 
@@ -27,7 +26,6 @@ async function getHistoryByStall(stallId) {
             .query(`SELECT * FROM RentalAgreement WHERE StallID = @StallID ORDER BY StartDate DESC`);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -39,7 +37,6 @@ async function getById(rentalId) {
             .query(`SELECT * FROM RentalAgreement WHERE RentalID = @RentalID`);
         return result.recordset[0];
     } finally {
-        await connection.close();
     }
 }
 
@@ -92,7 +89,6 @@ async function renew(stallId, months, monthlyAmount) {
         await transaction.rollback();
         throw err;
     } finally {
-        await connection.close();
     }
 }
 

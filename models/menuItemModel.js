@@ -33,7 +33,6 @@ async function getMenuItemsByStall(stallId) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -58,7 +57,6 @@ async function getMenuItemById(menuItemId) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -97,7 +95,6 @@ async function createMenuItem({ stallId, itemName, price, imagePath, cuisineIds 
         await transaction.rollback();
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -141,7 +138,6 @@ async function updateMenuItem(menuItemId, { itemName, price, imagePath, isAvaila
         await transaction.rollback();
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -161,7 +157,6 @@ async function deleteMenuItem(menuItemId) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -174,7 +169,6 @@ async function getAllCuisines() {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 

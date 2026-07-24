@@ -39,7 +39,6 @@ async function getSalesSummary(stallId) {
             topItem: topItemResult.recordset[0] || null,
         };
     } finally {
-        await connection.close();
     }
 }
 
@@ -62,7 +61,6 @@ async function getDailySales(stallId, days) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -105,7 +103,6 @@ async function getWeeklyPerformance(stallId) {
             performanceChangePercent: Math.round(performanceChangePercent * 10) / 10,
         };
     } finally {
-        await connection.close();
     }
 }
 
@@ -132,7 +129,6 @@ async function getPopularItems(stallId, limit) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
@@ -154,7 +150,6 @@ async function getPeakHours(stallId) {
             `);
         return result.recordset;
     } finally {
-        await connection.close();
     }
 }
 
