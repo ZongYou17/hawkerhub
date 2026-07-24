@@ -101,7 +101,9 @@ document.addEventListener('DOMContentLoaded', function () {
         // Clear everything except the "Add New Menu Item" trigger card
         menuGrid.innerHTML = '';
 
-        items.forEach(item => {
+        const sortedItems = [...items].sort((a, b) => a.ItemName.localeCompare(b.ItemName));
+
+        sortedItems.forEach(item => {
             menuGrid.appendChild(buildItemCard(item));
         });
 
@@ -123,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card.innerHTML = `
             <div class="menu-item-header">
                 <h3 class="menu-item-title">${escapeHtml(item.ItemName)}</h3>
+                <span class="menu-item-divider"></span>
                 <div class="menu-item-price">$${Number(item.Price).toFixed(2)}</div>
             </div>
 
