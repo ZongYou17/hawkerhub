@@ -437,7 +437,8 @@ GO
 
 -- Zong You
 
--- Cuisine (lookup table for multi-select cuisine tagging)
+-- Cuisine
+
 CREATE TABLE dbo.Cuisine (
     CuisineID       INT IDENTITY(1,1) PRIMARY KEY,
     CuisineName     VARCHAR(50) NOT NULL UNIQUE
@@ -450,6 +451,7 @@ INSERT INTO dbo.Cuisine (CuisineName) VALUES
 GO
 
 -- MenuItemCuisine (menu items may belong to many cuisines)
+
 CREATE TABLE dbo.MenuItemCuisine (
     MenuItemID      INT NOT NULL,
     CuisineID       INT NOT NULL,
@@ -501,7 +503,7 @@ CREATE TABLE dbo.Inspection (
 GO
 
 INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUES
--- Stall 1 (InspectionID 1-7)
+
 (1, '2021-02-01', 'Officer Lee', 'Poor cleanliness standards found, several violations noted'),
 (1, '2022-02-01', 'Officer Chua', 'Some improvement seen, still lacking in food storage practices'),
 (1, '2023-06-16', 'Officer Wong', 'Very good standards observed, minor documentation gap'),
@@ -509,7 +511,8 @@ INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUE
 (1, '2025-08-22', 'Officer Lim', 'Improved, minor issues with waste disposal'),
 (1, '2025-10-10', 'Officer Goh', 'Good hygiene practices observed'),
 (1, '2025-12-27', 'Officer Goh', 'Excellent standards maintained'),
--- Stall 2 (InspectionID 8-14)
+(1, '2026-06-28', 'Officer Tan', 'Satisfactory overall, some improvement needed in staff hygiene protocols'),
+
 (2, '2020-07-01', 'Officer Chua', 'Multiple hygiene violations, urgent improvement required'),
 (2, '2022-08-21', 'Officer Wong', 'Some improvements made, still below standard in some areas'),
 (2, '2024-01-11', 'Officer Lim', 'Adequate hygiene practices, room for improvement'),
@@ -517,7 +520,7 @@ INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUE
 (2, '2025-05-18', 'Officer Lim', 'Some improvement, storage still cluttered'),
 (2, '2025-09-15', 'Officer Lim', 'Good hygiene standards'),
 (2, '2025-12-20', 'Officer Tan', 'Well maintained, minor ventilation issue noted'),
--- Stall 3 (InspectionID 15-20)
+
 (3, '2021-04-01', 'Officer Goh', 'Basic hygiene standards met, needs better organisation'),
 (3, '2022-09-16', 'Officer Tan', 'Good improvement in cleanliness practices'),
 (3, '2024-03-01', 'Officer Lim', 'Standards slipped slightly, storage area needs attention'),
@@ -536,37 +539,39 @@ CREATE TABLE dbo.HygieneGrade (
     StartDate       DATE NOT NULL,
     EndDate         DATE NOT NULL,
     CONSTRAINT FK_Hygiene_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
-    CONSTRAINT FK_Hygiene_Inspection FOREIGN KEY (InspectionID) REFERENCES dbo.Inspection(InspectionID)
+    CONSTRAINT FK_Hygiene_Inspection FOREIGN KEY (InspectionID) REFERENCES dbo.Inspection(InspectionID),
+    CONSTRAINT CHK_HygieneGrade_Grade CHECK (Grade IN ('A', 'B', 'C', 'D'))
 );
 GO
 
 INSERT INTO dbo.HygieneGrade (StallID, InspectionID, Grade, StartDate, EndDate) VALUES
--- Stall 1
+
 (1, 1, 'C', '2021-02-01', '2022-01-31'),
 (1, 2, 'B', '2022-02-01', '2023-06-15'),
 (1, 3, 'A', '2023-06-16', '2025-07-29'),
 (1, 4, 'C', '2025-07-30', '2025-08-21'),
 (1, 5, 'B', '2025-08-22', '2025-10-09'),
 (1, 6, 'A', '2025-10-10', '2025-12-26'),
-(1, 7, 'A', '2025-12-27', '2026-06-27'),
--- Stall 2
-(2, 8, 'C', '2020-07-01', '2022-08-20'),
-(2, 9, 'B', '2022-08-21', '2024-01-10'),
-(2, 10, 'C', '2024-01-11', '2025-02-09'),
-(2, 11, 'D', '2025-02-10', '2025-05-17'),
-(2, 12, 'C', '2025-05-18', '2025-09-14'),
-(2, 13, 'B', '2025-09-15', '2025-12-19'),
-(2, 14, 'A', '2025-12-20', '2026-06-20'),
--- Stall 3
-(3, 15, 'B', '2021-04-01', '2022-09-15'),
-(3, 16, 'A', '2022-09-16', '2024-02-28'),
-(3, 17, 'B', '2024-03-01', '2025-01-11'),
-(3, 18, 'C', '2025-01-12', '2025-06-04'),
-(3, 19, 'B', '2025-06-05', '2025-10-31'),
-(3, 20, 'A', '2025-11-01', '2026-05-01');
+(1, 7, 'B', '2025-12-27', '2026-06-27'),
+(1, 8, 'A', '2026-06-28', '2026-11-14'),
+
+(2, 9, 'C', '2020-07-01', '2022-08-20'),
+(2, 10, 'B', '2022-08-21', '2024-01-10'),
+(2, 11, 'C', '2024-01-11', '2025-02-09'),
+(2, 12, 'D', '2025-02-10', '2025-05-17'),
+(2, 13, 'C', '2025-05-18', '2025-09-14'),
+(2, 14, 'B', '2025-09-15', '2025-12-19'),
+(2, 15, 'A', '2025-12-20', '2026-06-20'),
+
+(3, 16, 'B', '2021-04-01', '2022-09-15'),
+(3, 17, 'A', '2022-09-16', '2024-02-28'),
+(3, 18, 'B', '2024-03-01', '2025-01-11'),
+(3, 19, 'C', '2025-01-12', '2025-06-04'),
+(3, 20, 'B', '2025-06-05', '2025-10-31'),
+(3, 21, 'A', '2025-11-01', '2026-05-01');
 GO
 
--- Feedback (covers both "Feedback" and "Complaint", Rating compulsory for both)
+-- Feedback (covers both "Feedback" and "Complaint")
 
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
@@ -574,8 +579,8 @@ CREATE TABLE dbo.Feedback (
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
-    Rating          INT NOT NULL,           -- 1-5, compulsory for both Feedback and Complaint
-    VendorReply     VARCHAR(1000) NULL,     -- one reply only; delete it to free this up for a new one
+    Rating          INT NOT NULL,           -- 1-5 stars. Compulsory for both Feedback and Complaint
+    VendorReply     VARCHAR(1000) NULL,     -- One reply per feedback
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
     CONSTRAINT CHK_Feedback_Rating CHECK (Rating BETWEEN 1 AND 5)
 );
