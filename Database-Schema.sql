@@ -226,6 +226,66 @@ VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Cancelled', 9.50, DATEAD
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (3, 24, 'Chicken Porridge', 4.50, 1, 4.50),
 (3, 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+
+-- Extra orders for Dashboard analytics (Zong You) - spread across today's hours,
+-- earlier this week, and last week so peak hours / popular items / daily sales /
+-- weekly performance all have something meaningful to show. Uses GETDATE()-relative
+-- offsets so this stays "fresh" every time the schema is re-run.
+
+-- Today, spread across different hours (for Peak Hours chart) - StallID 1
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Priya Nair', 'priya.nair@gmail.com', 'Completed', 5.00, DATEADD(HOUR, -4, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 1, 3.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Jason Ong', 'jason.ong@gmail.com', 'Completed', 6.00, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 1, 4.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Completed', 4.50, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 1, 4.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 5.50, GETDATE());
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
+(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
+(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+
+-- Earlier this week - StallID 1 (for Daily Sales chart)
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Michelle Goh', 'michelle.goh@gmail.com', 'Completed', 4.00, DATEADD(DAY, -2, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Daniel Koh', 'daniel.koh@gmail.com', 'Completed', 5.00, DATEADD(DAY, -3, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 1, 4.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Nur Ain', 'nur.ain@gmail.com', 'Completed', 6.00, DATEADD(DAY, -5, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 9, 'Lemon Chicken Rice (L)', 6.00, 1, 6.00);
+
+-- Last week (8-12 days ago) - StallID 1 (so Weekly Performance has a "last week" figure to compare against)
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Ryan Lee', 'ryan.lee@gmail.com', 'Completed', 3.50, DATEADD(DAY, -9, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Grace Lim', 'grace.lim@gmail.com', 'Completed', 4.50, DATEADD(DAY, -11, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 1, 4.50);
 GO
 
 -- Zong You

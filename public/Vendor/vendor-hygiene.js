@@ -72,28 +72,52 @@ document.addEventListener('DOMContentLoaded', function () {
         // grades comes back newest-first from the API; chart reads left-to-right oldest-first
         const chronological = [...grades].reverse();
 
-        chronological.forEach(g => {
-            const barContainer = document.createElement('div');
-            barContainer.className = 'chart-bar-container';
+        const width = 600;
+        const height = 160;
+        const paddingX = 40;
+        const paddingTop = 30;
+        const paddingBottom = 30;
+        const plotWidth = width - paddingX * 2;
+        const plotHeight = height - paddingTop - paddingBottom;
 
-            const valueLabel = document.createElement('div');
-            valueLabel.className = 'chart-bar-value';
-            valueLabel.textContent = g.Grade;
+        const gradeToY = (grade) => {
+            const score = GRADE_SCORE[grade] || 1; // 1 (D) - 4 (A)
+            const ratio = (score - 1) / 3; // 0 (D) - 1 (A)
+            return paddingTop + (1 - ratio) * plotHeight;
+        };
 
-            const bar = document.createElement('div');
-            bar.className = `chart-bar grade-bar-${g.Grade.toLowerCase()}`;
-            const heightPercent = (GRADE_SCORE[g.Grade] || 1) * 25;
-            bar.style.height = `${heightPercent}%`;
+        const stepX = chronological.length > 1 ? plotWidth / (chronological.length - 1) : 0;
+        const points = chronological.map((g, i) => ({
+            x: paddingX + stepX * i,
+            y: gradeToY(g.Grade),
+            grade: g.Grade,
+            date: new Date(g.StartDate).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+        }));
 
-            const dateLabelEl = document.createElement('div');
-            dateLabelEl.className = 'chart-day';
-            dateLabelEl.textContent = new Date(g.StartDate).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+        const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+        const gradeColors = { A: '#27ae60', B: '#f39c12', C: '#e74c3c', D: '#c0392b' };
 
-            barContainer.appendChild(valueLabel);
-            barContainer.appendChild(bar);
-            barContainer.appendChild(dateLabelEl);
-            trendChart.appendChild(barContainer);
-        });
+        const gridLines = ['A', 'B', 'C', 'D'].map(letter => {
+            const y = gradeToY(letter);
+            return `
+                <line x1="${paddingX}" y1="${y}" x2="${width - paddingX}" y2="${y}" stroke="#eee" stroke-width="1" />
+                <text x="${paddingX - 12}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
+            `;
+        }).join('');
+
+        const pointMarkers = points.map(p => `
+            <circle cx="${p.x}" cy="${p.y}" r="6" fill="${gradeColors[p.grade] || '#0066cc'}" stroke="white" stroke-width="2" />
+            <text x="${p.x}" y="${p.y - 14}" font-size="14" font-weight="700" fill="#222" text-anchor="middle">${p.grade}</text>
+            <text x="${p.x}" y="${height - 8}" font-size="12" fill="#666" text-anchor="middle">${p.date}</text>
+        `).join('');
+
+        trendChart.innerHTML = `
+            <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:100%;">
+                ${gridLines}
+                <path d="${pathD}" fill="none" stroke="#0066cc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                ${pointMarkers}
+            </svg>
+        `;
     }
 
     async function loadHygieneGrades() {
@@ -113,7 +137,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const [current, ...history] = grades;
             currentGradeDisplay.innerHTML = `
                 <li class="hygiene-grade-item">
-                    <div class="hygiene-grade-text">Valid ${formatDate(current.StartDate)} - ${formatDate(current.EndDate)}</div>
+                    <div class="validity-label">Validity</div>
+                    <div class="hygiene-grade-text">${formatDate(current.StartDate)} - ${formatDate(current.EndDate)}</div>
                     <div class="hygiene-grade-display">
                         <span class="hygiene-grade grade-current grade-${current.Grade.toLowerCase()}">${current.Grade}</span>
                     </div>
@@ -121,9 +146,10 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
 
             gradeHistoryList.innerHTML = grades
-                .map(g => `
+                .map((g, index) => `
                     <li class="past-hygiene-item">
-                        <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}:</span>
+                        <span class="past-hygiene-date"><strong>${index + 1}.</strong> ${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
+                        <span class="past-hygiene-divider"></span>
                         <span class="hygiene-grade grade-${g.Grade.toLowerCase()} past-hygiene-grade">${g.Grade}</span>
                     </li>
                 `)
@@ -152,11 +178,11 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             inspectionHistoryList.innerHTML = inspections
-                .map(i => `
+                .map((i, index) => `
                     <li class="inspection-record">
                         <div class="inspection-record-header">
-                            <span class="inspection-record-date">${formatDate(i.InspectionDate)}</span>
-                            ${i.OfficerName ? `<span class="inspection-record-officer">Officer: ${i.OfficerName}</span>` : ''}
+                            <span class="inspection-record-date"><strong>${index + 1}.</strong> ${formatDate(i.InspectionDate)}</span>
+                            ${i.OfficerName ? `<span class="inspection-record-officer">Inspected By: ${i.OfficerName}</span>` : ''}
                         </div>
                         ${i.Remarks ? `<p class="inspection-record-remarks">${i.Remarks}</p>` : ''}
                     </li>
