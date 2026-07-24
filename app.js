@@ -111,6 +111,7 @@ app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackControl
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
 app.put("/feedback/:id/reply", validateIdParam("id"), validateFeedbackReply, feedbackController.replyToFeedback);
+app.delete("/feedback/:id/reply", validateIdParam("id"), feedbackController.deleteReply);
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);

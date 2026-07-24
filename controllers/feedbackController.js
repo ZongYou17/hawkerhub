@@ -37,6 +37,7 @@ async function submitFeedback(req, res, next) {
 }
 
 // PUT /feedback/:id/reply  body: { replyMessage }
+// Also used to EDIT an existing reply - calling this again just overwrites the previous reply.
 async function replyToFeedback(req, res, next) {
     try {
         const existing = await feedbackModel.getById(req.params.id);
@@ -52,4 +53,24 @@ async function replyToFeedback(req, res, next) {
     }
 }
 
-module.exports = { getFeedbackList, getSatisfactionSummary, submitFeedback, replyToFeedback };
+// DELETE /feedback/:id/reply
+// Removes only the vendor's reply - the feedback/complaint itself is kept.
+async function deleteReply(req, res, next) {
+    try {
+        const existing = await feedbackModel.getById(req.params.id);
+        if (!existing) {
+            return res.status(404).json({ success: false, message: "Feedback not found" });
+        }
+        if (!existing.VendorReply) {
+            return res.status(400).json({ success: false, message: "This feedback has no reply to delete" });
+        }
+
+        await feedbackModel.deleteReply(req.params.id);
+        const updated = await feedbackModel.getById(req.params.id);
+        res.json({ success: true, message: "Reply deleted", data: updated });
+    } catch (err) {
+        next(err);
+    }
+}
+
+module.exports = { getFeedbackList, getSatisfactionSummary, submitFeedback, replyToFeedback, deleteReply };

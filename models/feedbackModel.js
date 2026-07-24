@@ -66,7 +66,7 @@ async function create({ stallId, type, customerName, content, rating }) {
     return result.recordset[0].FeedbackID;
 }
 
-// Update (vendor replies to a piece of feedback/complaint)
+// Update (vendor replies to a piece of feedback/complaint - also used to edit an existing reply)
 async function reply(feedbackId, replyMessage) {
     const connection = await sql.connect(connectionConfig);
     try {
@@ -83,4 +83,20 @@ async function reply(feedbackId, replyMessage) {
     }
 }
 
-module.exports = { getFeedbackByStall, getById, getSatisfactionSummary, create, reply };
+// Delete (vendor removes their reply only - the feedback/complaint itself stays)
+async function deleteReply(feedbackId) {
+    const connection = await sql.connect(connectionConfig);
+    try {
+        const result = await connection.request()
+            .input("FeedbackID", sql.Int, feedbackId)
+            .query(`
+                UPDATE Feedback
+                SET VendorReply = NULL, RepliedAt = NULL
+                WHERE FeedbackID = @FeedbackID
+            `);
+        return result.rowsAffected[0] > 0;
+    } finally {
+    }
+}
+
+module.exports = { getFeedbackByStall, getById, getSatisfactionSummary, create, reply, deleteReply };
