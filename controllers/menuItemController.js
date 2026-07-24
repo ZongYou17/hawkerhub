@@ -25,11 +25,11 @@ async function getMenuItemById(req, res) {
     }
 }
 
-// POST /menu-items (multipart/form-data): stallId, itemName, description, price,
-// category, cuisineIds (JSON array string), image (file)
+// POST /menu-items (multipart/form-data): stallId, itemName, price,
+// cuisineIds (JSON array string), image (file)
 async function createMenuItem(req, res) {
     try {
-        const { stallId, itemName, description, price, category } = req.body;
+        const { stallId, itemName, price } = req.body;
 
         if (!stallId) {
             return res.status(400).json({ success: false, message: "stallId is required" });
@@ -41,9 +41,7 @@ async function createMenuItem(req, res) {
         const newId = await menuItemModel.createMenuItem({
             stallId,
             itemName,
-            description,
             price,
-            category,
             imagePath,
             cuisineIds,
         });
@@ -56,6 +54,8 @@ async function createMenuItem(req, res) {
     }
 }
 
+// PUT /menu-items/:id (multipart/form-data): itemName, price, isAvailable,
+// cuisineIds (JSON array string), image (file, optional)
 async function updateMenuItem(req, res) {
     try {
         const existing = await menuItemModel.getMenuItemById(req.params.id);
@@ -63,7 +63,7 @@ async function updateMenuItem(req, res) {
             return res.status(404).json({ success: false, message: "Menu item not found" });
         }
 
-        const { itemName, description, price, category, isActive } = req.body;
+        const { itemName, price, isAvailable } = req.body;
         const cuisineIds = parseCuisineIds(req.body.cuisineIds);
 
         let imagePath = null;
@@ -78,10 +78,9 @@ async function updateMenuItem(req, res) {
 
         await menuItemModel.updateMenuItem(req.params.id, {
             itemName: itemName ?? existing.ItemName,
-            description: description ?? existing.Description,
             price: price ?? existing.Price,
-            category: category ?? existing.Category, //TODO (update cuisine filters to link to item without category column in menuitem table)
-            isActive: isActive !== undefined ? (isActive === "true" || isActive === true) : existing.IsActive,
+            imagePath,
+            isAvailable: isAvailable !== undefined ? (isAvailable === "true" || isAvailable === true) : existing.IsAvailable,
             cuisineIds,
         });
 
