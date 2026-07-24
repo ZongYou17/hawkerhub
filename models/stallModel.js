@@ -19,9 +19,6 @@ async function getAllStalls(location) {
         console.error("Error in getAllStalls:", err);
         throw err;
     } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -37,9 +34,6 @@ async function getStallById(stallId) {
         console.error("Error in getStallById:", err);
         throw err;
     } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 

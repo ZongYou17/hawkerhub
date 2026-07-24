@@ -49,24 +49,21 @@ async function getSatisfactionSummary(stallId) {
     }
 }
 
-// Create (customer submits feedback or a complaint)
+// Create (customer submits feedback or a complaint) - Rating is compulsory for both types
 async function create({ stallId, type, customerName, content, rating }) {
     const connection = await sql.connect(connectionConfig);
-    try {
-        const result = await connection.request()
-            .input("StallID", sql.Int, stallId)
-            .input("Type", sql.VarChar, type)
-            .input("CustomerName", sql.VarChar, customerName)
-            .input("Content", sql.VarChar, content)
-            .input("Rating", sql.Int, rating || null)
-            .query(`
-                INSERT INTO Feedback (StallID, Type, CustomerName, Content, Rating)
-                OUTPUT INSERTED.FeedbackID
-                VALUES (@StallID, @Type, @CustomerName, @Content, @Rating)
-            `);
-        return result.recordset[0].FeedbackID;
-    } finally {
-    }
+    const result = await connection.request()
+        .input("StallID", sql.Int, stallId)
+        .input("Type", sql.VarChar, type)
+        .input("CustomerName", sql.VarChar, customerName)
+        .input("Content", sql.VarChar, content)
+        .input("Rating", sql.Int, rating)
+        .query(`
+            INSERT INTO Feedback (StallID, Type, CustomerName, Content, Rating)
+            OUTPUT INSERTED.FeedbackID
+            VALUES (@StallID, @Type, @CustomerName, @Content, @Rating)
+        `);
+    return result.recordset[0].FeedbackID;
 }
 
 // Update (vendor replies to a piece of feedback/complaint)
@@ -86,15 +83,4 @@ async function reply(feedbackId, replyMessage) {
     }
 }
 
-async function remove(feedbackId) {
-    const connection = await sql.connect(connectionConfig);
-    try {
-        const result = await connection.request()
-            .input("FeedbackID", sql.Int, feedbackId)
-            .query(`DELETE FROM Feedback WHERE FeedbackID = @FeedbackID`);
-        return result.rowsAffected[0] > 0;
-    } finally {
-    }
-}
-
-module.exports = { getFeedbackByStall, getById, getSatisfactionSummary, create, reply, remove };
+module.exports = { getFeedbackByStall, getById, getSatisfactionSummary, create, reply };

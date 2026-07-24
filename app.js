@@ -44,7 +44,6 @@ const {
 const upload = require("./middlewares/upload");
 const {
     validateMenuItemBody,
-    validateRentalRenew,
     validateFeedbackSubmit,
     validateFeedbackReply
 } = require("./middlewares/vendorValidation");
@@ -93,7 +92,7 @@ app.delete("/menu-items/:id", validateIdParam("id"), menuItemController.deleteMe
 // Rental agreements (active details + history + renew) - Zong You
 app.get("/stalls/:stallId/rentals/active", validateIdParam("stallId"), rentalController.getActiveRental);
 app.get("/stalls/:stallId/rentals/history", validateIdParam("stallId"), rentalController.getRentalHistory);
-app.post("/stalls/:stallId/rentals/renew", validateIdParam("stallId"), validateRentalRenew, rentalController.renewRental);
+app.get("/rentals/:id", validateIdParam("id"), rentalController.trackRental);
 
 // Dashboard: sales summary, daily chart, popular items, peak hours - Zong You
 app.get("/stalls/:stallId/dashboard/summary", validateIdParam("stallId"), dashboardController.getSummary);
@@ -112,7 +111,6 @@ app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackControl
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
 app.put("/feedback/:id/reply", validateIdParam("id"), validateFeedbackReply, feedbackController.replyToFeedback);
-app.delete("/feedback/:id", validateIdParam("id"), feedbackController.deleteFeedback);
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);

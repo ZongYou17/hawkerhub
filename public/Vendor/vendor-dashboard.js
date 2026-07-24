@@ -65,9 +65,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const performanceValue = document.getElementById('performanceValue');
     const popularItemsList = document.getElementById('popularItemsList');
     const peakHoursChart = document.getElementById('peakHoursChart');
-    const inspectionSummaryList = document.getElementById('inspectionSummaryList');
-    const currentHygieneGradeList = document.getElementById('currentHygieneGradeList');
-    const pastHygieneGradesList = document.getElementById('pastHygieneGradesList');
 
     // ============================================================
     // Formatting
@@ -238,75 +235,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // ZY ADDED: live Inspection + Hygiene Grade summary (full history on vendor-inspection.html)
-    // ============================================================
-    async function loadInspectionSummary() {
-        if (!inspectionSummaryList) return;
-        try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/inspections`);
-            const json = await res.json();
-            const inspections = json.data || [];
-
-            if (inspections.length === 0) {
-                inspectionSummaryList.innerHTML = '<li class="inspection-item">No inspections recorded yet.</li>';
-                return;
-            }
-
-            const recent = inspections.slice(0, 3);
-            inspectionSummaryList.innerHTML = `
-                <li class="inspection-item">✅ Most recent inspections:</li>
-                ${recent.map(i => `<li class="inspection-item">${formatDate(i.InspectionDate)} - Score: ${i.Score}</li>`).join('')}
-            `;
-        } catch (err) {
-            inspectionSummaryList.innerHTML = '<li class="inspection-item">Failed to load inspections.</li>';
-            console.error(err);
-        }
-    }
-
-    async function loadHygieneGrades() {
-        if (!currentHygieneGradeList && !pastHygieneGradesList) return;
-        try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/hygiene-grades`);
-            const json = await res.json();
-            const grades = json.data.grades || [];
-
-            if (grades.length === 0) {
-                if (currentHygieneGradeList) currentHygieneGradeList.innerHTML = '<li class="hygiene-grade-item">No hygiene grade recorded yet.</li>';
-                if (pastHygieneGradesList) pastHygieneGradesList.innerHTML = '';
-                return;
-            }
-
-            const [current, ...past] = grades;
-            const gradeClass = `grade-${current.Grade.toLowerCase()}`;
-
-            if (currentHygieneGradeList) {
-                currentHygieneGradeList.innerHTML = `
-                    <li class="hygiene-grade-item">
-                        <div class="hygiene-grade-text">Current hygiene grade:</div>
-                        <div class="hygiene-grade-display">
-                            <span class="hygiene-grade grade-current ${gradeClass}">${current.Grade}</span>
-                        </div>
-                    </li>
-                `;
-            }
-
-            if (pastHygieneGradesList) {
-                pastHygieneGradesList.innerHTML = past
-                    .map(g => `
-                        <li class="past-hygiene-item">
-                            <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}:</span>
-                            <span class="hygiene-grade grade-${g.Grade.toLowerCase()} past-hygiene-grade">${g.Grade}</span>
-                        </li>
-                    `)
-                    .join('') || '<li class="past-hygiene-item">No past grades yet.</li>';
-            }
-        } catch (err) {
-            if (currentHygieneGradeList) currentHygieneGradeList.innerHTML = '<li class="hygiene-grade-item">Failed to load.</li>';
-            console.error(err);
-        }
-    }
-
-    // ============================================================
     // Init
     // ============================================================
     async function init() {
@@ -316,8 +244,6 @@ document.addEventListener('DOMContentLoaded', function () {
         loadWeeklyPerformance();
         loadPopularItems();
         loadPeakHours();
-        loadInspectionSummary();
-        loadHygieneGrades();
     }
 
     init();

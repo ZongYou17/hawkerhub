@@ -62,21 +62,15 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     const currentRentalDetails = document.getElementById('currentRentalDetails');
     const pastRentalsList = document.getElementById('pastRentalsList');
-    const renewAgreementBtn = document.getElementById('renewAgreement');
+    const trackAnotherRentalBtn = document.getElementById('trackAnotherRental');
 
-    const renewModal = document.getElementById('renewModal');
-    const closeRenewModalBtn = document.querySelector('.close-renew-modal');
-    const cancelRenewBtn = document.getElementById('cancelRenew');
-    const confirmRenewBtn = document.getElementById('confirmRenew');
-    const renewSuccess = document.getElementById('renewSuccess');
-    const closeRenewSuccessBtn = document.getElementById('closeRenewSuccess');
-
-    const modalCurrentEndDate = document.getElementById('modalCurrentEndDate');
-    const modalCurrentFee = document.getElementById('modalCurrentFee');
-    const modalCurrentStatus = document.getElementById('modalCurrentStatus');
-    const totalAmountEl = document.getElementById('totalAmount');
-    const newEndDateEl = document.getElementById('newEndDate');
-    const amountPaidEl = document.getElementById('amountPaid');
+    const trackModal = document.getElementById('trackModal');
+    const closeTrackModalX = document.querySelector('.close-track-modal');
+    const closeTrackModalBtn = document.getElementById('closeTrackModalBtn');
+    const trackLookupBtn = document.getElementById('trackLookupBtn');
+    const trackRentalIdInput = document.getElementById('trackRentalIdInput');
+    const trackResult = document.getElementById('trackResult');
+    const trackNotFound = document.getElementById('trackNotFound');
 
     let activeRental = null; // holds the currently loaded active rental agreement
 
@@ -152,12 +146,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Load + render rental history
+    // Load + render rental history (most recent to oldest, numbered)
     // ============================================================
     async function loadRentalHistory() {
         try {
             const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/history`);
             const json = await res.json();
+            // Backend already orders by StartDate DESC (most recent first);
+            // keep only the ones that aren't the current active agreement.
             const history = (json.data || []).filter(r => r.Status !== 'Active');
 
             if (history.length === 0) {
@@ -166,7 +162,13 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             pastRentalsList.innerHTML = history
-                .map(r => `<li class="past-rental-item">${formatDate(r.StartDate)} - ${formatDate(r.EndDate)}</li>`)
+                .map((r, index) => `
+                    <li class="past-rental-item">
+                        <strong>${index + 1}.</strong>
+                        ${formatDate(r.StartDate)} - ${formatDate(r.EndDate)}
+                        <span class="status-unrenewed" style="margin-left:8px;">(${r.Status})</span>
+                    </li>
+                `)
                 .join('');
         } catch (err) {
             pastRentalsList.innerHTML = `<li class="past-rental-item">Failed to load rental history.</li>`;
@@ -175,98 +177,57 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Renew modal
+    // Track Another Rental Agreement modal (read-only lookup by ID)
     // ============================================================
-    function updateRenewOptionAmounts() {
-        if (!activeRental) return;
-        const monthlyRate = Number(activeRental.RentalAmount);
-
-        document.querySelectorAll('.option-amount').forEach(el => {
-            const months = Number(el.getAttribute('data-months'));
-            el.textContent = formatMoney(monthlyRate * months);
-        });
-
-        updateTotalAmount();
+    function openTrackModal() {
+        trackRentalIdInput.value = '';
+        trackResult.style.display = 'none';
+        trackNotFound.style.display = 'none';
+        trackModal.classList.add('show');
     }
 
-    function updateTotalAmount() {
-        if (!activeRental) return;
-        const selectedMonths = Number(document.querySelector('input[name="renewOption"]:checked').value);
-        const monthlyRate = Number(activeRental.RentalAmount);
-        totalAmountEl.textContent = formatMoney(monthlyRate * selectedMonths);
+    function closeTrackModal() {
+        trackModal.classList.remove('show');
     }
 
-    function openRenewModal() {
-        if (!activeRental) {
-            alert('No active rental agreement to renew.');
+    async function lookupRental() {
+        const rentalId = trackRentalIdInput.value;
+        if (!rentalId) {
+            alert('Please enter a Rental Agreement ID.');
             return;
         }
-        modalCurrentEndDate.textContent = formatDate(activeRental.EndDate);
-        modalCurrentFee.textContent = formatMoney(activeRental.RentalAmount);
 
-        const remaining = daysUntil(activeRental.EndDate);
-        modalCurrentStatus.textContent = remaining < 0 ? 'Expired' : `Expiring in ${remaining} days`;
-
-        updateRenewOptionAmounts();
-        renewModal.classList.add('show');
-    }
-
-    function closeRenewModal() {
-        renewModal.classList.remove('show');
-    }
-
-    function closeRenewSuccessModal() {
-        renewSuccess.classList.remove('show');
-    }
-
-    renewAgreementBtn.addEventListener('click', openRenewModal);
-    closeRenewModalBtn.addEventListener('click', closeRenewModal);
-    cancelRenewBtn.addEventListener('click', closeRenewModal);
-    closeRenewSuccessBtn.addEventListener('click', closeRenewSuccessModal);
-
-    document.querySelectorAll('input[name="renewOption"]').forEach(radio => {
-        radio.addEventListener('change', updateTotalAmount);
-    });
-
-    confirmRenewBtn.addEventListener('click', async function () {
-        if (!activeRental) return;
-
-        const months = Number(document.querySelector('input[name="renewOption"]:checked').value);
-        const monthlyAmount = Number(activeRental.RentalAmount);
-
-        confirmRenewBtn.textContent = 'Renewing...';
-        confirmRenewBtn.disabled = true;
+        trackResult.style.display = 'none';
+        trackNotFound.style.display = 'none';
 
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/renew`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ months, monthlyAmount }),
-            });
-
-            if (!res.ok) throw new Error('Renewal request failed');
+            const res = await fetch(`${API_BASE}/rentals/${rentalId}`);
+            if (res.status === 404) {
+                trackNotFound.style.display = 'block';
+                return;
+            }
             const json = await res.json();
-            const newRental = json.data;
+            const rental = json.data;
 
-            newEndDateEl.textContent = formatDate(newRental.EndDate);
-            amountPaidEl.textContent = formatMoney(monthlyAmount * months);
+            document.getElementById('trackResultId').textContent = rental.RentalID;
+            document.getElementById('trackResultStallId').textContent = rental.StallID;
+            document.getElementById('trackResultStartDate').textContent = formatDate(rental.StartDate);
+            document.getElementById('trackResultEndDate').textContent = formatDate(rental.EndDate);
+            document.getElementById('trackResultFee').textContent = formatMoney(rental.RentalAmount);
+            document.getElementById('trackResultStatus').textContent = rental.Status;
 
-            closeRenewModal();
-            renewSuccess.classList.add('show');
-
-            await loadActiveRental();
-            await loadRentalHistory();
+            trackResult.style.display = 'block';
         } catch (err) {
-            alert('Failed to renew rental agreement. Please try again.');
+            alert('Failed to look up rental agreement. Please try again.');
             console.error(err);
-        } finally {
-            confirmRenewBtn.textContent = 'Confirm Renewal';
-            confirmRenewBtn.disabled = false;
         }
-    });
+    }
 
-    renewModal.addEventListener('click', e => { if (e.target === renewModal) closeRenewModal(); });
-    renewSuccess.addEventListener('click', e => { if (e.target === renewSuccess) closeRenewSuccessModal(); });
+    trackAnotherRentalBtn.addEventListener('click', openTrackModal);
+    closeTrackModalX.addEventListener('click', closeTrackModal);
+    closeTrackModalBtn.addEventListener('click', closeTrackModal);
+    trackLookupBtn.addEventListener('click', lookupRental);
+    trackModal.addEventListener('click', e => { if (e.target === trackModal) closeTrackModal(); });
 
     // ============================================================
     // Init

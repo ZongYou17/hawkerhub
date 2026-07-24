@@ -147,7 +147,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         box.innerHTML = `
             <button class="reply-button">Reply</button>
-            <button class="delete-feedback-btn" style="position:absolute; top:15px; right:90px; background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Delete</button>
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
@@ -163,7 +162,6 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
 
         box.querySelector('.reply-button').addEventListener('click', () => openReplyModal(item));
-        box.querySelector('.delete-feedback-btn').addEventListener('click', () => deleteFeedback(item.FeedbackID));
 
         return box;
     }
@@ -217,21 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Delete (Delete)
-    // ============================================================
-    async function deleteFeedback(feedbackId) {
-        if (!confirm('Delete this feedback/complaint?')) return;
-        try {
-            await fetch(`${API_BASE}/feedback/${feedbackId}`, { method: 'DELETE' });
-            await loadFeedbackList();
-            await loadSummary();
-        } catch (err) {
-            alert('Failed to delete. Please try again.');
-            console.error(err);
-        }
-    }
-
-    // ============================================================
     // Submit feedback/complaint modal (Create)
     // ============================================================
     function openSubmitModal() {
@@ -257,11 +240,18 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // Rating is compulsory for both Feedback and Complaint
+        const ratingNum = Number(rating);
+        if (!rating || isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+            alert('Please give a rating between 1 and 5.');
+            return;
+        }
+
         try {
             await fetch(`${API_BASE}/stalls/${STALL_ID}/feedback`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type, customerName, content, rating: rating || null }),
+                body: JSON.stringify({ type, customerName, content, rating: ratingNum }),
             });
 
             closeSubmitModal();

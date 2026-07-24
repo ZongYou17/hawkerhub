@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .filter(Boolean)
             .map(Number);
 
-        const imageSrc = item.ImagePath || 'images/nasi-lemak.png';
+        const imageSrc = item.ImagePath || 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="100%" height="100%" fill="%23eee"/><text x="50%" y="50%" font-size="14" fill="%23999" text-anchor="middle" dominant-baseline="middle">No Image</text></svg>');
 
         card.innerHTML = `
             <div class="menu-item-header">
@@ -146,11 +146,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         `).join('')}
                     </div>
-                </div>
-
-                <div class="likes-count">
-                    <span class="star-icon">★</span>
-                    Number of likes: <span class="likes-number">${item.Likes || 0}</span>
                 </div>
             </div>
 

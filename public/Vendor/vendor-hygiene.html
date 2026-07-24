@@ -205,6 +205,49 @@
             font-size: 24px;
             text-align: center;
         }
+
+        .inspection-record {
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #fafafa;
+            text-align: left;
+        }
+
+        .inspection-record:last-child {
+            margin-bottom: 0;
+        }
+
+        .inspection-record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .inspection-record-date {
+            font-weight: 700;
+            font-size: 20px;
+            color: #222;
+        }
+
+        .inspection-record-officer {
+            font-size: 16px;
+            color: #666;
+            background: #eef3fa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .inspection-record-remarks {
+            margin: 0;
+            font-size: 16px;
+            color: #555;
+            line-height: 1.5;
+        }
         
         .inspection-item:last-child, .hygiene-item:last-child {
             border-bottom: none;
@@ -268,6 +311,15 @@
         .grade-c {
             color: #e74c3c;
         }
+
+        .grade-d {
+            color: #c0392b;
+        }
+
+        .grade-bar-a { background: linear-gradient(to top, #1e8449, #27ae60); }
+        .grade-bar-b { background: linear-gradient(to top, #d68910, #f39c12); }
+        .grade-bar-c { background: linear-gradient(to top, #c0392b, #e74c3c); }
+        .grade-bar-d { background: linear-gradient(to top, #922b21, #c0392b); }
         
         .grade-days {
             color: #666;
@@ -543,6 +595,9 @@
                                 <span id="trendBadge" class="trend-badge">Loading...</span>
                             </li>
                         </ul>
+                        <div class="sales-chart-container" style="height: 220px;">
+                            <div class="sales-chart" id="trendChart" style="height: 160px; padding: 40px 0 20px 0;"></div>
+                        </div>
                     </div>
                 </div>
 

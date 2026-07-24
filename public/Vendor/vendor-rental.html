@@ -626,74 +626,50 @@
                     <h2>Past Rental Agreements</h2>
                 </div>
                 
-                <ul class="past-rentals-list" id="pastRentalsList">
+                <ol class="past-rentals-list" id="pastRentalsList">
                     <li class="past-rental-item">Loading rental history...</li>
-                </ul>
+                </ol>
             </div>
             
-            <!-- Renew Button -->
+            <!-- Track Button -->
             <div class="renew-button-container">
-                <button id="renewAgreement" class="renew-button">Renew Agreement</button>
+                <button id="trackAnotherRental" class="renew-button">Track Another Rental Agreement</button>
             </div>
         </div>
     </main>
     
-    <!-- Renew Modal -->
-    <div id="renewModal" class="renew-modal">
+    <!-- Track Rental Modal -->
+    <div id="trackModal" class="renew-modal">
         <div class="renew-modal-content">
             <div class="renew-modal-header">
-                <h3>Renew Rental Agreement</h3>
-                <button class="close-renew-modal">&times;</button>
+                <h3>Track Another Rental Agreement</h3>
+                <button class="close-track-modal">&times;</button>
             </div>
             <div class="renew-modal-body">
+                <p style="margin-bottom: 15px; color: #555;">
+                    Enter a Rental Agreement ID to look up its details. This is for tracking/reference only -
+                    vendors cannot renew or modify agreements themselves; renewals are handled by the operator.
+                </p>
                 <div class="agreement-details">
-                    <h4>Current Agreement Details:</h4>
-                    <p><strong>End Date:</strong> <span id="modalCurrentEndDate">-</span></p>
-                    <p><strong>Monthly Fee:</strong> <span id="modalCurrentFee">-</span></p>
-                    <p><strong>Status:</strong> <span id="modalCurrentStatus" class="status-expiring">-</span></p>
+                    <label style="display:block; margin-bottom:8px; font-weight:bold;">Rental Agreement ID:</label>
+                    <input type="number" id="trackRentalIdInput" min="1" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:4px; margin-bottom: 15px;">
+                    <button id="trackLookupBtn" class="renew-modal-btn confirm-btn" style="width:100%;">Look Up</button>
                 </div>
-                
-                <div class="renew-options">
-                    <h4>Renewal Options:</h4>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="1" checked>
-                            <strong>1 Month Extension</strong> - <span class="option-amount" data-months="1">$0</span>
-                        </label>
-                    </div>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="3">
-                            <strong>3 Months Extension</strong> - <span class="option-amount" data-months="3">$0</span>
-                        </label>
-                    </div>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="6">
-                            <strong>6 Months Extension</strong> - <span class="option-amount" data-months="6">$0</span>
-                        </label>
-                    </div>
+
+                <div id="trackResult" class="agreement-details" style="margin-top: 20px; display:none;">
+                    <h4>Agreement Details:</h4>
+                    <p><strong>Rental ID:</strong> <span id="trackResultId">-</span></p>
+                    <p><strong>Stall ID:</strong> <span id="trackResultStallId">-</span></p>
+                    <p><strong>Start Date:</strong> <span id="trackResultStartDate">-</span></p>
+                    <p><strong>End Date:</strong> <span id="trackResultEndDate">-</span></p>
+                    <p><strong>Monthly Fee:</strong> <span id="trackResultFee">-</span></p>
+                    <p><strong>Status:</strong> <span id="trackResultStatus">-</span></p>
                 </div>
-                
-                <div class="total-section">
-                    <p><strong>Total Amount:</strong> <span id="totalAmount">$0</span></p>
-                </div>
+                <p id="trackNotFound" style="display:none; color:#e74c3c; margin-top: 15px;">No rental agreement found with that ID.</p>
             </div>
             <div class="renew-modal-footer">
-                <button id="cancelRenew" class="renew-modal-btn cancel-btn">Cancel</button>
-                <button id="confirmRenew" class="renew-modal-btn confirm-btn">Confirm Renewal</button>
+                <button id="closeTrackModalBtn" class="renew-modal-btn cancel-btn">Close</button>
             </div>
-        </div>
-    </div>
-    
-    <!-- Success Message -->
-    <div id="renewSuccess" class="renew-success">
-        <div class="renew-success-content">
-            <h3>✓ Agreement Renewed!</h3>
-            <p>Your rental agreement has been renewed successfully.</p>
-            <p>New end date: <span id="newEndDate" class="success-value">-</span></p>
-            <p>Amount paid: <span id="amountPaid" class="success-value">-</span></p>
-            <button id="closeRenewSuccess" class="renew-success-btn">OK</button>
         </div>
     </div>
 
