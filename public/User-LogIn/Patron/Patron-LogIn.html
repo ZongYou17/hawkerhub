@@ -11,12 +11,11 @@
         <div class="LogIn-background">
             <header class="navbar">
                 <div class="Logo">
-                    <button class="home-button"> Hawker Hub </button>   
-                    <button class="Normal-login"> Login </button>
-                    <button class="vendor-login"> Vendor login </button> 
-                    <button class="Order-history"> Order History </button>
-                    <button class="Cart"> Cart (<span id="cart-count">0</span>) </button>
-                    <button class="Feedback"> Feedback </button>
+                    <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+                    <button class="vendor-login" onclick="showVendorLogin()"> Vendor Log-in </button> 
+                    <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+                    <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback" onclick="feedback()"> Feedback </button>
                 </div>
             </header>
             <div class="content">
@@ -33,7 +32,7 @@
                         </div>
                         <div class="Input-area">
                             <div class="button-area">
-                                <input class="UserId-Input" id="userID" name="username" type="text" placeholder="UserID" required>
+                                <input class="UserEmail-Input" id="userEmail" name="username" type="text" placeholder="Email" required>
                             </div>
                             <div class="button-area">
                                 <input class="Password-Input" id="password" name="password" type="password" placeholder="Password" value="" required>
@@ -48,14 +47,14 @@
                             <div class="Space-between-nextandforgot"></div>
                             <div class="Forgot-Space">
                                 <div class="Forgot-User-space"> 
-                                    <button type="button" class="Forgot-User-button">
+                                    <button type="button" class="Forgot-User-button" onclick="ResetUser()">
                                         <div class="Forgot-User-text-space">
-                                            <span class="Forgot-User-text"> Forgot UserID? </span>
+                                            <span class="Forgot-User-text"> Forgot Email? </span>
                                         </div>
                                     </button>
                                 </div>
                                 <div class="Forgot-Pass-space">
-                                    <button type="button" class="Forgot-Pass-button">
+                                    <button type="button" class="Forgot-Pass-button" onclick="ResetPass()">
                                         <span class="Forgot-Pass-text"> Forgot Password? </span>
                                     </button>
                                 </div>
@@ -67,7 +66,7 @@
                             </div>
                             <div class="Notregistered-Button-area">
                                 <div class="Guest-Continue-area">
-                                    <button type="button" class="Guest-Continue-button"> 
+                                    <button type="button" class="Guest-Continue-button" onclick="alert(`not done yet oops`)"> 
                                         <span class="Guest-Continue-text"> Continue as Guest </span>
                                     </button>
                                 </div>
@@ -75,7 +74,7 @@
                                     <span class="Or-text"> Or </span>
                                 </div>
                                 <div class="Account-Create-space"> 
-                                    <button type="button" class="Account-Create-button">
+                                    <button type="button" class="Account-Create-button" onclick="CreateAccount()">
                                         <span class="Account-Create-text"> Create Account </span>
                                     </button>
                                 </div>
@@ -89,6 +88,6 @@
             <p>HawkerHub 2026</p>
             <p>Terms and services</p>
         </footer>
-        <script src="Patron.js" type="module" method="post"></script>
+        <script src="Patron.js"></script>
     </body>
 </html>
