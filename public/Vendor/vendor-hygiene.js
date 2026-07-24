@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function () {
             x: paddingX + stepX * i,
             y: gradeToY(g.Grade),
             grade: g.Grade,
-            date: new Date(g.StartDate).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+            date: new Date(g.StartDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
         }));
 
         const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
