@@ -135,12 +135,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const icon = item.Type === 'Complaint' ? 'images/complaint.png' : 'images/feedback.png';
         const ratingHtml = item.Rating ? `<div style="color:#f39c12;">${'★'.repeat(item.Rating)}${'☆'.repeat(5 - item.Rating)}</div>` : '';
-        const replyHtml = item.VendorReply
+        const hasReply = !!item.VendorReply;
+        const replyHtml = hasReply
             ? `<div style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;"><strong>Your reply:</strong> ${escapeHtml(item.VendorReply)}</div>`
+            : '';
+        const replyButtonLabel = hasReply ? 'Edit Reply' : 'Reply';
+        const deleteReplyButtonHtml = hasReply
+            ? `<button class="delete-reply-button" style="position:absolute; top:15px; right:110px; background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Delete Reply</button>`
             : '';
 
         box.innerHTML = `
-            <button class="reply-button">Reply</button>
+            <button class="reply-button">${replyButtonLabel}</button>
+            ${deleteReplyButtonHtml}
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
@@ -157,7 +163,27 @@ document.addEventListener('DOMContentLoaded', function () {
 
         box.querySelector('.reply-button').addEventListener('click', () => openReplyModal(item));
 
+        const deleteReplyBtn = box.querySelector('.delete-reply-button');
+        if (deleteReplyBtn) {
+            deleteReplyBtn.addEventListener('click', () => deleteReply(item.FeedbackID));
+        }
+
         return box;
+    }
+
+    // ============================================================
+    // Delete Reply
+    // ============================================================
+    async function deleteReply(feedbackId) {
+        if (!confirm('Delete your reply to this feedback/complaint? The feedback itself will stay.')) return;
+        try {
+            await fetch(`${API_BASE}/feedback/${feedbackId}/reply`, { method: 'DELETE' });
+            await loadFeedbackList();
+            await loadSummary();
+        } catch (err) {
+            alert('Failed to delete reply. Please try again.');
+            console.error(err);
+        }
     }
 
     // ============================================================
@@ -165,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     function openReplyModal(item) {
         currentReplyFeedbackId = item.FeedbackID;
-        document.getElementById('modalTitle').textContent = `Reply to ${item.Type}`;
+        document.getElementById('modalTitle').textContent = item.VendorReply ? `Edit Reply to ${item.Type}` : `Reply to ${item.Type}`;
         document.getElementById('feedbackText').textContent = item.Content;
         document.getElementById('feedbackAuthor').textContent = `By: ${item.CustomerName}`;
         document.getElementById('replyText').value = item.VendorReply || '';
