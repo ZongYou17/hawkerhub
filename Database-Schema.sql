@@ -575,8 +575,7 @@ CREATE TABLE dbo.Feedback (
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
     Rating          INT NOT NULL,           -- 1-5, compulsory for both Feedback and Complaint
-    VendorReply     VARCHAR(1000) NULL,
-    RepliedAt       DATETIME NULL,
+    VendorReply     VARCHAR(1000) NULL,     -- one reply only; delete it to free this up for a new one
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
     CONSTRAINT CHK_Feedback_Rating CHECK (Rating BETWEEN 1 AND 5)
 );
