@@ -9,7 +9,6 @@ function loadOrderTotals() {
 
     if (orderTotals) {
         document.getElementById('subtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
-        document.getElementById('serviceFee').textContent = `$${orderTotals.serviceFee.toFixed(2)}`;
         document.getElementById('totalAmount').textContent = `$${orderTotals.total.toFixed(2)}`;
     } else {
         alert('No order found. Please add items to your cart first.');
@@ -43,8 +42,6 @@ document.getElementById('cardForm').addEventListener('submit', async function(e)
         return;
     }
 
-    localStorage.setItem('userEmail', document.getElementById('email').value);
-    localStorage.setItem('paymentMethod', 'Credit/Debit Card');
 
     alert('Processing your payment...');
 

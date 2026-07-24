@@ -70,7 +70,7 @@ function renderStalls(stalls) {
  
     grid.innerHTML = stalls.map(stall => `
         <div class="stall-card" onclick="goToMenu(${stall.StallID})">
-            <img src="${stallImages[stall.StallName] || 'Images/placeholder-stall.jpg'}" alt="${stall.StallName}" class="stall-image">
+            <img src="${stall.ImageURL || '../Images/placeholder-stall.jpg'}" alt="${stall.StallName}" class="stall-image">
             <div class="stall-info">
                 <h3>${stall.StallName}</h3>
                 <p class="cuisine-type">${stall.Location}</p>
