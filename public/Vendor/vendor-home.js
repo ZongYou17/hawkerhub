@@ -55,10 +55,18 @@ document.addEventListener('DOMContentLoaded', function() {
             if (todayOrderCount) todayOrderCount.textContent = data.todaySales?.orderCount ?? 0;
             if (todayRevenue) todayRevenue.textContent = `$${Number(data.todaySales?.revenue ?? 0).toFixed(2)}`;
 
-            const hygieneGradeText = document.getElementById('hygieneGradeText');
-            const hygieneDaysText = document.getElementById('hygieneDaysText');
-            if (hygieneGradeText) hygieneGradeText.textContent = data.hygiene ? data.hygiene.grade : 'N/A';
-            if (hygieneDaysText) hygieneDaysText.textContent = data.hygiene ? data.hygiene.daysRemaining : 'N/A';
+            const hygieneInfoText = document.getElementById('hygieneInfoText');
+            if (hygieneInfoText) {
+                if (data.hygiene) {
+                    const days = data.hygiene.daysRemaining;
+                    const validityText = days >= 0
+                        ? `valid for ${days} more day${days === 1 ? '' : 's'}`
+                        : `expired ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago`;
+                    hygieneInfoText.textContent = `🧼 Current hygiene grade: ${data.hygiene.grade} (${validityText})`;
+                } else {
+                    hygieneInfoText.textContent = '🧼 No hygiene grade recorded yet';
+                }
+            }
         } catch (err) {
             console.error('Failed to load home summary', err);
         }
