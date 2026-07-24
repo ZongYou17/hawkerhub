@@ -116,48 +116,51 @@ async function getWeeklyPerformance(stallId) {
 // Analytics & Reporting: most popular menu items by quantity sold
 async function getPopularItems(stallId, limit) {
     const connection = await sql.connect(connectionConfig);
-    try {
-        const result = await connection.request()
-            .input("StallID", sql.Int, stallId)
-            .input("Limit", sql.Int, limit)
-            .query(`
-                SELECT TOP (@Limit)
-                    mi.MenuItemID,
-                    mi.ItemName,
-                    mi.Price,
-                    SUM(oi.Quantity) AS TotalQuantitySold,
-                    SUM(oi.Subtotal) AS TotalRevenue
-                FROM dbo.OrderItems oi
-                JOIN dbo.Orders o ON oi.OrderID = o.OrderID
-                JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
-                WHERE o.StallID = @StallID
-                GROUP BY mi.MenuItemID, mi.ItemName, mi.Price
-                ORDER BY TotalQuantitySold DESC
-            `);
-        return result.recordset;
-    } finally {
-    }
+    const result = await connection.request()
+        .input("StallID", sql.Int, stallId)
+        .input("Limit", sql.Int, limit)
+        .query(`
+            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+
+            SELECT TOP (@Limit)
+                mi.MenuItemID,
+                mi.ItemName,
+                mi.Price,
+                SUM(oi.Quantity) AS TotalQuantitySold,
+                SUM(oi.Subtotal) AS TotalRevenue
+            FROM dbo.OrderItems oi
+            JOIN dbo.Orders o ON oi.OrderID = o.OrderID
+            JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
+            WHERE o.StallID = @StallID
+                AND o.OrderDateTime >= @WeekStart
+                AND o.OrderDateTime < DATEADD(DAY, 7, @WeekStart)
+            GROUP BY mi.MenuItemID, mi.ItemName, mi.Price
+            ORDER BY TotalQuantitySold DESC
+        `);
+    return result.recordset;
 }
 
 // Analytics & Reporting: order volume grouped by hour of day, to find peak hours
-async function getPeakHours(stallId) {
+async function getPeakHours(stallId, limit) {
     const connection = await sql.connect(connectionConfig);
-    try {
-        const result = await connection.request()
-            .input("StallID", sql.Int, stallId)
-            .query(`
-                SELECT
-                    DATEPART(HOUR, OrderDateTime) AS HourOfDay,
-                    COUNT(*) AS OrderCount,
-                    SUM(TotalAmount) AS Revenue
-                FROM dbo.Orders
-                WHERE StallID = @StallID
-                GROUP BY DATEPART(HOUR, OrderDateTime)
-                ORDER BY OrderCount DESC
-            `);
-        return result.recordset;
-    } finally {
-    }
+    const result = await connection.request()
+        .input("StallID", sql.Int, stallId)
+        .input("Limit", sql.Int, limit)
+        .query(`
+            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+
+            SELECT TOP (@Limit)
+                DATEPART(HOUR, OrderDateTime) AS HourOfDay,
+                COUNT(*) AS OrderCount,
+                SUM(TotalAmount) AS Revenue
+            FROM dbo.Orders
+            WHERE StallID = @StallID
+                AND OrderDateTime >= @WeekStart
+                AND OrderDateTime < DATEADD(DAY, 7, @WeekStart)
+            GROUP BY DATEPART(HOUR, OrderDateTime)
+            ORDER BY OrderCount DESC
+        `);
+    return result.recordset;
 }
 
 module.exports = {

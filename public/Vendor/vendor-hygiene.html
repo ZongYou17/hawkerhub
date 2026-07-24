@@ -249,22 +249,32 @@
         }
 
         .inspection-col-remarks {
-            flex: 2;
+            flex: 2 0 0;
             line-height: 1.5;
             color: #555;
         }
 
         .inspection-col-date {
-            flex: 1;
+            flex: 1 0 0;
             font-weight: 700;
             color: #222;
             text-align: center;
         }
 
         .inspection-col-officer {
-            flex: 1;
+            flex: 1 0 0;
             text-align: center;
             color: #444;
+        }
+
+        /* Force every header column to look identical regardless of which
+           column-specific rule (date bold, number width, etc.) also applies */
+        .inspection-record-columns-header .inspection-col {
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #0066cc;
         }
 
         .inspection-record-divider {
@@ -318,7 +328,8 @@
         }
         
         .hygiene-grade-divider {
-            width: 80px;
+            width: 100%;
+            max-width: 100%;
             height: 3px;
             background: #ddd;
             border-radius: 2px;
