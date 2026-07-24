@@ -73,12 +73,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const submitBtn = document.getElementById('submitReply');
     const closeSuccessBtn = document.getElementById('closeSuccess');
 
-    const submitModal = document.getElementById('submitModal');
-    const openSubmitFeedbackBtn = document.getElementById('openSubmitFeedback');
-    const closeSubmitModalBtn = document.querySelector('.close-submit-modal');
-    const cancelSubmitBtn = document.getElementById('cancelSubmit');
-    const confirmSubmitBtn = document.getElementById('confirmSubmit');
-
     let currentReplyFeedbackId = null;
 
     function escapeHtml(str) {
@@ -215,55 +209,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Submit feedback/complaint modal (Create)
-    // ============================================================
-    function openSubmitModal() {
-        document.getElementById('submitType').value = 'Feedback';
-        document.getElementById('submitCustomerName').value = '';
-        document.getElementById('submitRating').value = '';
-        document.getElementById('submitContent').value = '';
-        submitModal.classList.add('show');
-    }
-
-    function closeSubmitModal() {
-        submitModal.classList.remove('show');
-    }
-
-    async function confirmSubmitFeedback() {
-        const type = document.getElementById('submitType').value;
-        const customerName = document.getElementById('submitCustomerName').value.trim();
-        const content = document.getElementById('submitContent').value.trim();
-        const rating = document.getElementById('submitRating').value;
-
-        if (!customerName || !content) {
-            alert('Please fill in customer name and content.');
-            return;
-        }
-
-        // Rating is compulsory for both Feedback and Complaint
-        const ratingNum = Number(rating);
-        if (!rating || isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
-            alert('Please give a rating between 1 and 5.');
-            return;
-        }
-
-        try {
-            await fetch(`${API_BASE}/stalls/${STALL_ID}/feedback`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type, customerName, content, rating: ratingNum }),
-            });
-
-            closeSubmitModal();
-            await loadFeedbackList();
-            await loadSummary();
-        } catch (err) {
-            alert('Failed to submit. Please try again.');
-            console.error(err);
-        }
-    }
-
-    // ============================================================
     // Event listeners
     // ============================================================
     closeModalBtn.addEventListener('click', closeModal);
@@ -273,12 +218,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     replyModal.addEventListener('click', e => { if (e.target === replyModal) closeModal(); });
     successMessage.addEventListener('click', e => { if (e.target === successMessage) closeSuccess(); });
-
-    openSubmitFeedbackBtn.addEventListener('click', openSubmitModal);
-    closeSubmitModalBtn.addEventListener('click', closeSubmitModal);
-    cancelSubmitBtn.addEventListener('click', closeSubmitModal);
-    confirmSubmitBtn.addEventListener('click', confirmSubmitFeedback);
-    submitModal.addEventListener('click', e => { if (e.target === submitModal) closeSubmitModal(); });
 
     // ============================================================
     // Init
