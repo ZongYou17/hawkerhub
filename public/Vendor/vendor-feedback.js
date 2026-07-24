@@ -137,16 +137,23 @@ document.addEventListener('DOMContentLoaded', function () {
         const ratingHtml = item.Rating ? `<div style="color:#f39c12;">${'★'.repeat(item.Rating)}${'☆'.repeat(5 - item.Rating)}</div>` : '';
         const hasReply = !!item.VendorReply;
         const replyHtml = hasReply
-            ? `<div style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;"><strong>Your reply:</strong> ${escapeHtml(item.VendorReply)}</div>`
-            : '';
-        const replyButtonLabel = hasReply ? 'Edit Reply' : 'Reply';
-        const deleteReplyButtonHtml = hasReply
-            ? `<button class="delete-reply-button" style="position:absolute; top:15px; right:110px; background:#e74c3c; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Delete My Reply</button>`
+            ? `
+                <div style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <strong>Your reply:</strong>
+                        <div style="display:flex; gap:8px; flex-shrink:0;">
+                            <button class="edit-reply-button" style="background:#0066cc; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Edit</button>
+                            <button class="delete-reply-button" style="background:#e74c3c; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Delete</button>
+                        </div>
+                    </div>
+                    <hr style="border:none; border-top:1px solid #cdddee; margin:8px 0;">
+                    <div>${escapeHtml(item.VendorReply)}</div>
+                </div>
+              `
             : '';
 
         box.innerHTML = `
-            <button class="reply-button">${replyButtonLabel}</button>
-            ${deleteReplyButtonHtml}
+            <button class="reply-button">Reply</button>
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
@@ -162,6 +169,11 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
 
         box.querySelector('.reply-button').addEventListener('click', () => openReplyModal(item));
+
+        const editReplyBtn = box.querySelector('.edit-reply-button');
+        if (editReplyBtn) {
+            editReplyBtn.addEventListener('click', () => openReplyModal(item));
+        }
 
         const deleteReplyBtn = box.querySelector('.delete-reply-button');
         if (deleteReplyBtn) {
