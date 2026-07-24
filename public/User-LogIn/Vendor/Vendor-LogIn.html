@@ -12,8 +12,7 @@
             <header class="navbar">
                 <div class="Logo">
                     <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
-                    <button class="Normal-login" onclick="showLogin()"> Login </button>
-                    <button class="vendor-login" onclick="showVendorLogin()"> Vendor login </button> 
+                    <button class="Normal-login" onclick="showLogin()"> Patron Log-in </button>
                     <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
                     <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
                     <button class="Feedback" onclick="feedback()"> Feedback </button>
@@ -30,7 +29,7 @@
                         </div>
                         <div class="Input-area">
                             <div class="button-area">
-                                <input class="UserId-Input" name="username" type="text" placeholder="UserID">
+                                <input class="UserEmail-Input" name="Email" type="text" placeholder="Email">
                             </div>
                             <div class="button-area">
                                 <input class="Password-Input" name="password" type="password" placeholder="Password" value="">
@@ -45,14 +44,14 @@
                             <div class="Space-between-nextandforgot"></div>
                             <div class="Forgot-Space">
                                 <div class="Forgot-User-space"> 
-                                    <button class="Forgot-User-button">
+                                    <button type="button" class="Forgot-User-button" onclick="ResetUser()">
                                         <div class="Forgot-User-text-space">
-                                            <span class="Forgot-User-text"> Forgot UserID? </span>
+                                            <span class="Forgot-User-text"> Forgot Email? </span>
                                         </div>
                                     </button>
                                 </div>
                                 <div class="Forgot-Pass-space">
-                                    <button class="Forgot-Pass-button">
+                                    <button type="button" class="Forgot-Pass-button" onclick="ResetPass()">
                                         <span class="Forgot-Pass-text"> Forgot Password? </span>
                                     </button>
                                 </div>
@@ -86,6 +85,6 @@
             <p>HawkerHub 2026</p>
             <p>Terms and services</p>
         </footer>
-        <script src="Vendor.js" type="module">method="post"</script>
+        <script src="Vendor.js"></script>
     </body>
 </html>

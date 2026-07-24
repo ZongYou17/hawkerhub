@@ -72,14 +72,14 @@ async function deletePatron(req, res) {
 };
 
 async function LogInPatron(req, res) {
-    const Patron = { patronEmail : req.body.patronEmail, patronPassword : req.body.patronPassword };
+    const Patron = { patronEmail : req.body.PatronEmail, patronPassword : req.body.PatronPassword };
     try {
         const Tokens = await PatronModel.LogInPatron(Patron)
         if (Tokens == null) {
             return res.status(404).send("Log-In Failed")
         }
         
-        res.status(208).json(Tokens);
+        res.status(200).json(Tokens);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Logging User In" });

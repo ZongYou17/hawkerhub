@@ -1,7 +1,7 @@
 const sql = require("mssql");
 const dbConfig = require("../dbConfig");
 
-// ordersData: array of { stallId, customerName, Email, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
+// ordersData: array of { stallId, partonId, customerName, Email, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
 // Creates one order per stall, all within a single atomic transaction.
 async function createOrders(ordersData) {
     let connection;
@@ -17,12 +17,13 @@ async function createOrders(ordersData) {
             const orderRequest = new sql.Request(transaction);
             const orderResult = await orderRequest
                 .input("stallId", sql.Int, order.stallId)
+                .input("patronId", sql.Int, order.patronId || null)
                 .input("customerName", sql.NVarChar, order.customerName)
                 .input("customerEmail", sql.NVarChar, order.customerEmail)
                 .input("totalAmount", sql.Decimal(10, 2), order.totalAmount)
-                .query(`INSERT INTO Orders (StallID, CustomerName, Email, TotalAmount)
+                .query(`INSERT INTO Orders (StallID, PatronID, CustomerName, Email, TotalAmount)
                         OUTPUT INSERTED.OrderID, INSERTED.OrderDateTime, INSERTED.OrderStatus
-                        VALUES (@stallId, @customerName, @customerEmail, @totalAmount)`);
+                        VALUES (@stallId, @patronId, @customerName, @customerEmail, @totalAmount)`);
 
             const newOrderId = orderResult.recordset[0].OrderID;
 
@@ -308,5 +309,7 @@ module.exports = {
     getOrderById,
     getOrdersByIds,
     cancelOrder,
-    updateOrderItems
+    updateOrderItems,
+    getOrdersByPatronId
+    // deleteOrder
 };

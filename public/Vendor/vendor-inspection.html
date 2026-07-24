@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor - Inspection History</title>
+    <link rel="stylesheet" href="vendor.css">
+    <style>
+        .section-title {
+            font-size: 36px;
+            margin-bottom: 40px;
+            font-weight: 700;
+            color: #222;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #ccc;
+            text-align: center;
+            width: 100%;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            width: 100%;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        
+        .sales-section {
+            grid-column: span 2;
+            min-height: 500px;
+        }
+        
+        .stats-container {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        
+        .inspection-section {
+            grid-column: span 2;
+        }
+        
+        .hygiene-container {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        
+        .dashboard-section {
+            border: 2px solid #ddd;
+            padding: 30px;
+            border-radius: 12px;
+            background: #f9f9f9;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .sales-section .section-header,
+        .inspection-section .section-header,
+        .hygiene-container .dashboard-section .section-header,
+        .stats-container .dashboard-section .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .section-icon {
+            width: 48px;
+            height: 48px;
+        }
+        
+        .sales-section h2,
+        .inspection-section h2,
+        .hygiene-container .dashboard-section h2,
+        .stats-container .dashboard-section h2 {
+            font-size: 28px;
+            text-align: center;
+            font-weight: 700;
+            color: #222;
+            margin: 0;
+            padding: 5px 0;
+        }
+        
+        .sales-chart-container {
+            display: flex;
+            flex-direction: column;
+            height: 380px;
+            position: relative;
+        }
+        
+        .sales-chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 300px;
+            margin-bottom: 20px;
+            padding: 60px 0 25px 0;
+            flex: 1;
+        }
+        
+        .chart-bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+            justify-content: flex-end;
+            position: relative;
+        }
+        
+        .chart-bar {
+            width: 55px;
+            background: linear-gradient(to top, #0066cc, #0099ff);
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 20px;
+            transition: height 0.5s ease;
+        }
+        
+        .chart-bar-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #222;
+            text-align: center;
+            position: absolute;
+            top: -45px;
+            width: 100%;
+        }
+        
+        .chart-day {
+            font-size: 20px;
+            color: #666;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            height: 100%;
+            justify-content: center;
+            min-height: 220px;
+        }
+        
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .stat-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: #222;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0066cc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .performance-value {
+            color: #27ae60;
+        }
+        
+        .stat-description {
+            font-size: 22px;
+            color: #666;
+            line-height: 1.4;
+            padding: 0 15px;
+            text-align: center;
+        }
+        
+        .inspection-list, .hygiene-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .inspection-item, .hygiene-item {
+            padding: 20px 0;
+            border-bottom: 2px solid #eee;
+            font-size: 24px;
+            text-align: center;
+        }
+        
+        .inspection-item:last-child, .hygiene-item:last-child {
+            border-bottom: none;
+        }
+        
+        .inspection-date {
+            font-weight: 600;
+            color: #222;
+        }
+        
+        .inspection-days {
+            color: #f39c12;
+            font-weight: 600;
+        }
+        
+        .hygiene-grade-item {
+            padding: 25px 0;
+            font-size: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+            border-bottom: none;
+        }
+        
+        .hygiene-grade-text {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #222;
+            text-align: center;
+        }
+        
+        .hygiene-grade-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hygiene-grade {
+            font-size: 36px;
+            font-weight: 700;
+            display: block;
+            margin: 0;
+        }
+        
+        .grade-current {
+            color: #f39c12;
+        }
+        
+        .grade-a {
+            color: #27ae60;
+        }
+        
+        .grade-b {
+            color: #f39c12;
+        }
+        
+        .grade-c {
+            color: #e74c3c;
+        }
+        
+        .grade-days {
+            color: #666;
+            font-size: 22px;
+            font-weight: normal;
+        }
+        
+        .past-hygiene-item {
+            padding: 20px 0;
+            border-bottom: 2px solid #eee;
+            font-size: 22px;
+            text-align: center;
+        }
+        
+        .past-hygiene-item:last-child {
+            border-bottom: none;
+        }
+        
+        .past-hygiene-date {
+            color: #666;
+            display: inline;
+        }
+        
+        .past-hygiene-grade {
+            font-size: 28px;
+            font-weight: 700;
+            margin-left: 10px;
+            display: inline;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 1200px) {
+            .section-title {
+                font-size: 32px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard-grid,
+            .stats-container,
+            .hygiene-container {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+            
+            .sales-section,
+            .inspection-section {
+                grid-column: span 1;
+            }
+            
+            .sales-section {
+                min-height: 450px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 28px;
+            }
+            
+            .dashboard-section {
+                padding: 20px;
+            }
+            
+            .dashboard-section h2 {
+                font-size: 26px;
+            }
+            
+            .sales-section {
+                min-height: 400px;
+            }
+            
+            .sales-chart {
+                height: 250px;
+                padding: 50px 0 20px 0;
+            }
+            
+            .chart-bar {
+                width: 40px;
+            }
+            
+            .chart-bar-value {
+                font-size: 18px;
+                top: -40px;
+            }
+            
+            .chart-day {
+                font-size: 18px;
+            }
+            
+            .stat-title {
+                font-size: 22px;
+            }
+            
+            .stat-value {
+                font-size: 26px;
+            }
+            
+            .stat-description {
+                font-size: 18px;
+            }
+            
+            .inspection-item, .hygiene-grade-item {
+                font-size: 20px;
+            }
+            
+            .hygiene-grade {
+                font-size: 32px;
+            }
+            
+            .past-hygiene-item {
+                font-size: 18px;
+            }
+            
+            .past-hygiene-grade {
+                font-size: 24px;
+            }
+            
+            .section-icon {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .section-title {
+                font-size: 24px;
+            }
+            
+            .sales-section .section-header,
+            .inspection-section .section-header,
+            .hygiene-container .dashboard-section .section-header,
+            .stats-container .dashboard-section .section-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .section-header {
+                margin-bottom: 25px;
+                padding-bottom: 15px;
+            }
+            
+            .dashboard-section h2 {
+                font-size: 24px;
+            }
+            
+            .sales-section {
+                min-height: 350px;
+            }
+            
+            .sales-chart {
+                height: 200px;
+                padding: 45px 0 15px 0;
+            }
+            
+            .chart-bar {
+                width: 32px;
+            }
+            
+            .chart-bar-value {
+                font-size: 16px;
+                top: -35px;
+            }
+            
+            .chart-day {
+                font-size: 16px;
+            }
+            
+            .stat-header {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .stat-title {
+                font-size: 20px;
+            }
+            
+            .stat-value {
+                font-size: 22px;
+            }
+            
+            .stat-description {
+                font-size: 16px;
+            }
+            
+            .inspection-item, .hygiene-grade-item {
+                font-size: 18px;
+                padding: 20px 0;
+            }
+            
+            .hygiene-grade {
+                font-size: 28px;
+            }
+            
+            .past-hygiene-item {
+                font-size: 16px;
+                padding: 15px 0;
+            }
+            
+            .past-hygiene-grade {
+                font-size: 22px;
+            }
+        }
+    </style>
+    <style>
+        .trend-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .trend-improving { background: #d4edda; color: #155724; }
+        .trend-declining { background: #f8d7da; color: #721c24; }
+        .trend-steady { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <img src="images/logo.png" alt="Logo" class="logo-img">
+        </div>
+        
+        <div class="stall-info">
+            <h1 id="stallNameHeader">Loading...</h1>
+            <p id="stallLocationHeader"></p>
+        </div>
+        
+        <div class="unit" id="stallUnitHeader"></div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="vendor-menu.html" class="nav-link">Menu</a>
+        <a href="vendor-rental.html" class="nav-link">Rental</a>
+        <a href="vendor-dashboard.html" class="nav-link">Dashboard</a>
+        <a href="vendor-feedback.html" class="nav-link">Feedback</a>
+        <a href="vendor-inspection.html" class="nav-link active">Inspection</a>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <h2 class="section-title">Inspection History</h2>
+
+        <div class="dashboard-container">
+            <div class="dashboard-grid">
+                <!-- Current grade + trend -->
+                <div class="hygiene-container">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <img src="images/hygiene.png" alt="Hygiene Grade" class="section-icon">
+                            <h2>Current Hygiene Grade</h2>
+                        </div>
+                        <ul class="hygiene-list" id="currentGradeDisplay">
+                            <li class="hygiene-grade-item">Loading...</li>
+                        </ul>
+                    </div>
+
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <img src="images/week.png" alt="Trend" class="section-icon">
+                            <h2>Hygiene Trend</h2>
+                        </div>
+                        <ul class="hygiene-list">
+                            <li class="hygiene-grade-item" style="justify-content:center;">
+                                <span id="trendBadge" class="trend-badge">Loading...</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Full hygiene grade history -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <img src="images/past.png" alt="Grade History" class="section-icon">
+                        <h2>Hygiene Grade History</h2>
+                    </div>
+                    <ul class="hygiene-list" id="gradeHistoryList">
+                        <li class="past-hygiene-item">Loading...</li>
+                    </ul>
+                </div>
+
+                <!-- Full inspection record history -->
+                <div class="dashboard-section inspection-section">
+                    <div class="section-header">
+                        <img src="images/inspection.png" alt="Inspections" class="section-icon">
+                        <h2>Inspection Records</h2>
+                    </div>
+                    <ul class="inspection-list" id="inspectionHistoryList">
+                        <li class="inspection-item">Loading...</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="vendor-inspection.js"></script>
+</body>
+</html>
