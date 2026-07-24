@@ -195,7 +195,7 @@ Values
 ('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
 ('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
 ('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412);
 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
 Values
@@ -203,7 +203,8 @@ Values
 ('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
 ('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
 ('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412),
+('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412);
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 

@@ -73,9 +73,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const width = 1000;
         const height = 240;
-        const paddingX = 40;
+        const paddingX = 65;
         const paddingTop = 30;
-        const paddingBottom = 30;
+        const paddingBottom = 50;
         const plotWidth = width - paddingX * 2;
         const plotHeight = height - paddingTop - paddingBottom;
 
@@ -100,14 +100,14 @@ document.addEventListener('DOMContentLoaded', function () {
             const y = gradeToY(letter);
             return `
                 <line x1="${paddingX}" y1="${y}" x2="${width - paddingX}" y2="${y}" stroke="#eee" stroke-width="1" />
-                <text x="${paddingX - 12}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
+                <text x="${paddingX - 25}" y="${y + 5}" font-size="14" fill="#999" text-anchor="middle">${letter}</text>
             `;
         }).join('');
 
         const pointMarkers = points.map(p => `
             <circle cx="${p.x}" cy="${p.y}" r="6" fill="${gradeColors[p.grade] || '#0066cc'}" stroke="white" stroke-width="2" />
             <text x="${p.x}" y="${p.y - 14}" font-size="14" font-weight="700" fill="#222" text-anchor="middle">${p.grade}</text>
-            <text x="${p.x}" y="${height - 8}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
+            <text x="${p.x}" y="${height - 15}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
         `).join('');
 
         trendChart.innerHTML = `
@@ -173,19 +173,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            inspectionHistoryList.innerHTML = inspections
-                .map((i, index) => `
-                    <li class="inspection-record">
-                        <div class="inspection-record-header">
-                            <span class="inspection-record-number">${index + 1}.</span>
+            inspectionHistoryList.innerHTML = `
+                <li class="inspection-record inspection-record-columns-header">
+                    <span class="inspection-col inspection-col-number">Number</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col inspection-col-remarks">Remarks</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col inspection-col-date">Date Of Inspection</span>
+                    <span class="inspection-record-divider"></span>
+                    <span class="inspection-col inspection-col-officer">Inspected By</span>
+                </li>
+                ${inspections
+                    .map((i, index) => `
+                        <li class="inspection-record">
+                            <span class="inspection-col inspection-col-number">${index + 1}.</span>
                             <span class="inspection-record-divider"></span>
-                            <span class="inspection-record-date">${formatDate(i.InspectionDate)}</span>
-                            ${i.OfficerName ? `<span class="inspection-record-officer">Inspected By: ${i.OfficerName}</span>` : ''}
-                        </div>
-                        ${i.Remarks ? `<p class="inspection-record-remarks">${i.Remarks}</p>` : ''}
-                    </li>
-                `)
-                .join('');
+                            <span class="inspection-col inspection-col-remarks">${i.Remarks || '-'}</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-col inspection-col-date">${formatDate(i.InspectionDate)}</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-col inspection-col-officer">${i.OfficerName || '-'}</span>
+                        </li>
+                    `)
+                    .join('')}
+            `;
         } catch (err) {
             inspectionHistoryList.innerHTML = '<li class="inspection-item">Failed to load inspection history.</li>';
             console.error(err);
