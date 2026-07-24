@@ -57,7 +57,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     const currentGradeDisplay = document.getElementById('currentGradeDisplay');
-    const trendBadge = document.getElementById('trendBadge');
     const trendChart = document.getElementById('trendChart');
     const gradeHistoryList = document.getElementById('gradeHistoryList');
     const inspectionHistoryList = document.getElementById('inspectionHistoryList');
@@ -72,8 +71,8 @@ document.addEventListener('DOMContentLoaded', function () {
         // grades comes back newest-first from the API; chart reads left-to-right oldest-first
         const chronological = [...grades].reverse();
 
-        const width = 600;
-        const height = 160;
+        const width = 1000;
+        const height = 240;
         const paddingX = 40;
         const paddingTop = 30;
         const paddingBottom = 30;
@@ -108,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const pointMarkers = points.map(p => `
             <circle cx="${p.x}" cy="${p.y}" r="6" fill="${gradeColors[p.grade] || '#0066cc'}" stroke="white" stroke-width="2" />
             <text x="${p.x}" y="${p.y - 14}" font-size="14" font-weight="700" fill="#222" text-anchor="middle">${p.grade}</text>
-            <text x="${p.x}" y="${height - 8}" font-size="12" fill="#666" text-anchor="middle">${p.date}</text>
+            <text x="${p.x}" y="${height - 8}" font-size="13" font-weight="700" fill="#444" text-anchor="middle">${p.date}</text>
         `).join('');
 
         trendChart.innerHTML = `
@@ -129,7 +128,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (grades.length === 0) {
                 currentGradeDisplay.innerHTML = '<li class="hygiene-grade-item">No hygiene grade recorded yet.</li>';
                 gradeHistoryList.innerHTML = '<li class="past-hygiene-item">No history yet.</li>';
-                trendBadge.textContent = 'N/A';
                 if (trendChart) trendChart.innerHTML = '<p style="text-align:center; color:#888;">No grade history to chart yet.</p>';
                 return;
             }
@@ -148,16 +146,14 @@ document.addEventListener('DOMContentLoaded', function () {
             gradeHistoryList.innerHTML = grades
                 .map((g, index) => `
                     <li class="past-hygiene-item">
-                        <span class="past-hygiene-date"><strong>${index + 1}.</strong> ${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
+                        <span class="past-hygiene-number">${index + 1}.</span>
+                        <span class="past-hygiene-divider"></span>
+                        <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
                         <span class="past-hygiene-divider"></span>
                         <span class="hygiene-grade grade-${g.Grade.toLowerCase()} past-hygiene-grade">${g.Grade}</span>
                     </li>
                 `)
                 .join('');
-
-            const trendClass = trend === 'Improving' ? 'trend-improving' : trend === 'Declining' ? 'trend-declining' : 'trend-steady';
-            trendBadge.className = `trend-badge ${trendClass}`;
-            trendBadge.textContent = trend;
 
             renderTrendChart(grades);
         } catch (err) {
@@ -181,7 +177,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 .map((i, index) => `
                     <li class="inspection-record">
                         <div class="inspection-record-header">
-                            <span class="inspection-record-date"><strong>${index + 1}.</strong> ${formatDate(i.InspectionDate)}</span>
+                            <span class="inspection-record-number">${index + 1}.</span>
+                            <span class="inspection-record-divider"></span>
+                            <span class="inspection-record-date">${formatDate(i.InspectionDate)}</span>
                             ${i.OfficerName ? `<span class="inspection-record-officer">Inspected By: ${i.OfficerName}</span>` : ''}
                         </div>
                         ${i.Remarks ? `<p class="inspection-record-remarks">${i.Remarks}</p>` : ''}
