@@ -238,6 +238,19 @@
             margin-bottom: 8px;
         }
 
+        .inspection-record-number {
+            font-weight: 700;
+            font-size: 20px;
+            color: #222;
+        }
+
+        .inspection-record-divider {
+            width: 2px;
+            height: 20px;
+            background: #ddd;
+            margin: 0 16px;
+        }
+
         .inspection-record-date {
             font-weight: 700;
             font-size: 20px;
@@ -283,22 +296,22 @@
             justify-content: center;
             min-height: 150px;
             border-bottom: none;
+            gap: 18px;
         }
         
         .hygiene-grade-text {
-            margin-bottom: 15px;
             font-weight: 600;
             color: #222;
             text-align: center;
+            font-size: 22px;
         }
         
         .validity-label {
-            font-size: 15px;
+            font-size: 20px;
             font-weight: 700;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             color: #0066cc;
-            margin-bottom: 10px;
             text-align: center;
         }
         
@@ -310,10 +323,11 @@
         }
         
         .hygiene-grade {
-            font-size: 36px;
-            font-weight: 700;
+            font-size: 64px;
+            font-weight: 800;
             display: block;
             margin: 0;
+            line-height: 1;
         }
         
         .grade-current {
@@ -357,6 +371,11 @@
         
         .past-hygiene-item:last-child {
             border-bottom: none;
+        }
+        
+        .past-hygiene-number {
+            font-weight: 700;
+            color: #222;
         }
         
         .past-hygiene-date {
@@ -601,7 +620,7 @@
 
         <div class="dashboard-container">
             <div class="dashboard-grid">
-                <!-- Current grade + trend -->
+                <!-- Current grade + grade history, side by side -->
                 <div class="hygiene-container">
                     <div class="dashboard-section">
                         <div class="section-header">
@@ -615,29 +634,24 @@
 
                     <div class="dashboard-section">
                         <div class="section-header">
-                            <img src="images/week.png" alt="Trend" class="section-icon">
-                            <h2>Hygiene Trend</h2>
+                            <img src="images/past.png" alt="Grade History" class="section-icon">
+                            <h2>Hygiene Grade History</h2>
                         </div>
-                        <ul class="hygiene-list">
-                            <li class="hygiene-grade-item" style="justify-content:center;">
-                                <span id="trendBadge" class="trend-badge">Loading...</span>
-                            </li>
+                        <ul class="hygiene-list" id="gradeHistoryList">
+                            <li class="past-hygiene-item">Loading...</li>
                         </ul>
-                        <div class="sales-chart-container" style="height: 220px;">
-                            <div class="sales-chart" id="trendChart" style="height: 160px; padding: 40px 0 20px 0;"></div>
-                        </div>
                     </div>
                 </div>
 
-                <!-- Full hygiene grade history -->
-                <div class="dashboard-section">
+                <!-- Hygiene Trend - full width, same as Inspection Records -->
+                <div class="dashboard-section inspection-section">
                     <div class="section-header">
-                        <img src="images/past.png" alt="Grade History" class="section-icon">
-                        <h2>Hygiene Grade History</h2>
+                        <img src="images/week.png" alt="Trend" class="section-icon">
+                        <h2>Hygiene Trend</h2>
                     </div>
-                    <ul class="hygiene-list" id="gradeHistoryList">
-                        <li class="past-hygiene-item">Loading...</li>
-                    </ul>
+                    <div class="sales-chart-container" style="height: 320px;">
+                        <div class="sales-chart" id="trendChart" style="height: 260px; padding: 40px 0 20px 0;"></div>
+                    </div>
                 </div>
 
                 <!-- Full inspection record history -->
