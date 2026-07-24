@@ -120,75 +120,75 @@ GO
 -- Populating the tables with data
 INSERT INTO dbo.Stall (StallName, Location, ImageURL, IsActive) VALUES
 --Maxwell Food Centre--
-('Tian Tian Chicken Rice', 'Maxwell Food Centre', '/Images/maxwell/TianTian.jpg', 1),
-('China Street Fritters', 'Maxwell Food Centre', '/Images/maxwell/ChinaStreetFritters.jpg', 1),
-('Zhen Zhen Porridge', 'Maxwell Food Centre', '/Images/maxwell/ZhenZhenPorridge.jpg', 1),
-('Fried Kway Teow', 'Maxwell Food Centre', '/Images/maxwell/FriedKwayTeow.jpg', 1),
-('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', '/Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
-('Maxwell Indian Muslim Food', 'Maxwell Food Centre', '/Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
-('Fresh Sugar Cane Juice', 'Maxwell Food Centre', '/Images/maxwell/FreshSugarCaneJuice.jpg', 1),
-('Hot and Cold Desserts', 'Maxwell Food Centre', '/Images/maxwell/HotAndColdDesserts.jpg', 1),
-('Roasted Delights', 'Maxwell Food Centre', '/Images/maxwell/RoastedDelights.jpg', 1),
+('Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
+('China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
+('Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
+('Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
+('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
+('Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
+('Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
+('Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
+('Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
 
 --Lau Pa Sat--
-('Satay Street', 'Lau Pa Sat', '/Images/LauPaSat/SatayStreet.jpg', 1),
-('Thunder Tea Rice', 'Lau Pa Sat', '/Images/LauPaSat/ThunderTeaRice.jpg', 1),
-('Butter & Cream', 'Lau Pa Sat', '/Images/LauPaSat/Butter&Cream.jpg', 1),
-('Golden Shoe Hokkien Mee', 'Lau Pa Sat', '/Images/LauPaSat/GoldenShoeHokkienMee.jpg', 1),
-('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', '/Images/LauPaSat/IpohHainaneseChickenRice.jpg', 1),
-('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', '/Images/LauPaSat/SwatowBaiLeTeochewBraisedDuck.jpg', 1),
-('Teh Tarik', 'Lau Pa Sat', '/Images/LauPaSat/TehTarik.jpg', 1),
-('Partea Express', 'Lau Pa Sat', '/Images/LauPaSat/ParteaExpress.jpg', 1),
-('Briyani Point Indian Food', 'Lau Pa Sat', '/Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
+('Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
+('Thunder Tea Rice', 'Lau Pa Sat', 'Images/LauPaSat/ThunderTeaRice.jpg', 1),
+('Butter & Cream', 'Lau Pa Sat', 'Images/LauPaSat/Butter&Cream.jpg', 1),
+('Golden Shoe Hokkien Mee', 'Lau Pa Sat', 'Images/LauPaSat/GoldenShoeHokkienMee.jpg', 1),
+('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 'Images/LauPaSat/IpohHainaneseChickenRice.jpg', 1),
+('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 'Images/LauPaSat/SwatowBaiLeTeochewBraisedDuck.jpg', 1),
+('Teh Tarik', 'Lau Pa Sat', 'Images/LauPaSat/TehTarik.jpg', 1),
+('Partea Express', 'Lau Pa Sat', 'Images/LauPaSat/ParteaExpress.jpg', 1),
+('Briyani Point Indian Food', 'Lau Pa Sat', 'Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
 
 -- Chinatown Complex
-('Liao Fan Hawker Chan', 'Chinatown Complex', '/Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
-('Lian He Ben Ji Claypot', 'Chinatown Complex', '/Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
-('Aziz Jaffar Muslim Food', 'Chinatown Complex', '/Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
-('Old Amoy Chendol', 'Chinatown Complex', '/Images/chinatownComplex/OldAmoyChendol.jpg', 1),
-('The 1950s Coffee', 'Chinatown Complex', '/Images/chinatownComplex/The1950sCoffee.jpg', 1),
-('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', '/Images/chinatownComplex/YouFuFriedHokkienPrawnNoodle.jpg', 1),
-('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', '/Images/chinatownComplex/ShanghaiFriedXiaoLongBao.jpg', 1),
-('Ann Chin Popiah', 'Chinatown Complex', '/Images/chinatownComplex/AnnChinPopiah.jpg', 1),
-('Jiakali', 'Chinatown Complex', '/Images/chinatownComplex/Jiakali.jpg', 1);
+('Liao Fan Hawker Chan', 'Chinatown Complex', 'Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
+('Lian He Ben Ji Claypot', 'Chinatown Complex', 'Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
+('Aziz Jaffar Muslim Food', 'Chinatown Complex', 'Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
+('Old Amoy Chendol', 'Chinatown Complex', 'Images/chinatownComplex/OldAmoyChendol.jpg', 1),
+('The 1950s Coffee', 'Chinatown Complex', 'Images/chinatownComplex/The1950sCoffee.jpg', 1),
+('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 'Images/chinatownComplex/YouFuFriedHokkienPrawnNoodle.jpg', 1),
+('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 'Images/chinatownComplex/ShanghaiFriedXiaoLongBao.jpg', 1),
+('Ann Chin Popiah', 'Chinatown Complex', 'Images/chinatownComplex/AnnChinPopiah.jpg', 1),
+('Jiakali', 'Chinatown Complex', 'Images/chinatownComplex/Jiakali.jpg', 1);
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(1, 'Steamed Chicken Rice (S)', 3.50, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (M)', 4.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Steamed Chicken Rice (L)', 5.00, 1, '/images/TianTian/SteamedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (S)', 3.50, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (M)', 4.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Roasted Chicken Rice (L)', 5.00, 1, '/images/TianTian/RoastedChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (S)', 4.50, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (M)', 5.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Lemon Chicken Rice (L)', 6.00, 1, '/images/TianTian/LemonChickenRice.jpg'),
-(1, 'Egg (Add-on)', 1.00, 1, '/images/TianTian/Egg(Add-On).jpg'),
-(1, 'Rice (Add-on)', 1.50, 1, '/images/TianTian/Rice(Add-On).jpg'),
-(1, 'Soup (Add-on)', 1.00, 1, '/images/TianTian/Soup(Add-On).jpg');
+(1, 'Steamed Chicken Rice (S)', 3.50, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (M)', 4.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Steamed Chicken Rice (L)', 5.00, 1, 'images/TianTian/SteamedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (S)', 3.50, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (M)', 4.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Roasted Chicken Rice (L)', 5.00, 1, 'images/TianTian/RoastedChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (S)', 4.50, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (M)', 5.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Lemon Chicken Rice (L)', 6.00, 1, 'images/TianTian/LemonChickenRice.jpg'),
+(1, 'Egg (Add-on)', 1.00, 1, 'images/TianTian/Egg(Add-On).jpg'),
+(1, 'Rice (Add-on)', 1.50, 1, 'images/TianTian/Rice(Add-On).jpg'),
+(1, 'Soup (Add-on)', 1.00, 1, 'images/TianTian/Soup(Add-On).jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(2, 'Bee Hoon (S)', 1.20, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (M)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Bee Hoon (L)', 1.50, 1, '/images/ChinaStreetFritters/beehoon.jpg'),
-(2, 'Fried Egg', 1.20, 1, '/images/ChinaStreetFritters/egg.jpg'),
-(2, 'Bean Curd', 1.00, 1, '/images/ChinaStreetFritters/beanCurd.jpg'),
-(2, 'Fishball', 0.50, 1, '/images/ChinaStreetFritters/fishball.jpg'),
-(2, 'Sausage', 3.00, 1, '/images/ChinaStreetFritters/sausage.jpg'),
-(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, '/images/ChinaStreetFritters/ngohHiang.jpg'),
-(2, 'Liver Roll', 1.20, 1, '/images/ChinaStreetFritters/liverRoll.jpg');
+(2, 'Bee Hoon (S)', 1.20, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (M)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Bee Hoon (L)', 1.50, 1, 'images/ChinaStreetFritters/beehoon.jpg'),
+(2, 'Fried Egg', 1.20, 1, 'images/ChinaStreetFritters/egg.jpg'),
+(2, 'Bean Curd', 1.00, 1, 'images/ChinaStreetFritters/beanCurd.jpg'),
+(2, 'Fishball', 0.50, 1, 'images/ChinaStreetFritters/fishball.jpg'),
+(2, 'Sausage', 3.00, 1, 'images/ChinaStreetFritters/sausage.jpg'),
+(2, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 'images/ChinaStreetFritters/ngohHiang.jpg'),
+(2, 'Liver Roll', 1.20, 1, 'images/ChinaStreetFritters/liverRoll.jpg');
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
-(3, 'Plain Porridge', 3.50, 1, '/images/porridge/plain.jpg'),
-(3, 'Century Egg and Pork Porridge', 5.00, 1, '/images/porridge/CenturyEggandPorkPorridge.jpg'),
-(3, 'Chicken Porridge', 4.50, 1, '/images/porridge/chicken.jpg'),
-(3, 'Fish Porridge', 6.00, 1, '/images/porridge/fish.jpg'),
-(3, 'Mixed Pork Porridge', 5.50, 1, '/images/porridge/pork.jpg'),
-(3, 'Abalone Porridge', 10.00, 1, '/images/porridge/abalone_congee.jpg'),
-(3, 'Seafood Porridge', 8.50, 1, '/images/porridge/seafood.jpg'),
-(3, 'Vegetable Porridge', 4.00, 1, '/images/porridge/vegetable.jpg'),
-(3, 'Salted Egg Porridge', 5.50, 1, '/images/porridge/saltedEgg.jpg'),
-(3, 'Pork Porridge', 4.00, 1, '/images/porridge/porkPorridge.jpg');
+(3, 'Plain Porridge', 3.50, 1, 'images/porridge/plain.jpg'),
+(3, 'Century Egg and Pork Porridge', 5.00, 1, 'images/porridge/CenturyEggandPorkPorridge.jpg'),
+(3, 'Chicken Porridge', 4.50, 1, 'images/porridge/chicken.jpg'),
+(3, 'Fish Porridge', 6.00, 1, 'images/porridge/fish.jpg'),
+(3, 'Mixed Pork Porridge', 5.50, 1, 'images/porridge/pork.jpg'),
+(3, 'Abalone Porridge', 10.00, 1, 'images/porridge/abalone_congee.jpg'),
+(3, 'Seafood Porridge', 8.50, 1, 'images/porridge/seafood.jpg'),
+(3, 'Vegetable Porridge', 4.00, 1, 'images/porridge/vegetable.jpg'),
+(3, 'Salted Egg Porridge', 5.50, 1, 'images/porridge/saltedEgg.jpg'),
+(3, 'Pork Porridge', 4.00, 1, 'images/porridge/porkPorridge.jpg');
 GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
