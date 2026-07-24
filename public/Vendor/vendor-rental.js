@@ -62,15 +62,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     const currentRentalDetails = document.getElementById('currentRentalDetails');
     const pastRentalsList = document.getElementById('pastRentalsList');
-    const trackAnotherRentalBtn = document.getElementById('trackAnotherRental');
-
-    const trackModal = document.getElementById('trackModal');
-    const closeTrackModalX = document.querySelector('.close-track-modal');
-    const closeTrackModalBtn = document.getElementById('closeTrackModalBtn');
-    const trackLookupBtn = document.getElementById('trackLookupBtn');
-    const trackRentalIdInput = document.getElementById('trackRentalIdInput');
-    const trackResult = document.getElementById('trackResult');
-    const trackNotFound = document.getElementById('trackNotFound');
 
     let activeRental = null; // holds the currently loaded active rental agreement
 
@@ -120,9 +111,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (remaining < 0) {
             statusHtml = `<span class="status-unrenewed">Expired</span>`;
         } else if (remaining <= 14) {
-            statusHtml = `<span class="status-expiring">Expiring <span class="days-left"><b>(${remaining} days left)</b></span></span>`;
+            statusHtml = `<span class="status-expiring">Expiring <span class="days-left"><b>(${remaining}</b> days left<b>)</b></span></span>`;
         } else {
-            statusHtml = `<span class="status-active">Active <span class="days-left">(${remaining} days left)</span></span>`;
+            statusHtml = `<span class="status-active">Active <span class="days-left"><b>(${remaining}</b> days left<b>)</b></span></span>`;
         }
 
         currentRentalDetails.innerHTML = `
@@ -161,73 +152,27 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            pastRentalsList.innerHTML = history
-                .map((r, index) => `
-                    <li class="past-rental-item">
-                        <strong>${index + 1}.</strong>
-                        ${formatDate(r.StartDate)} - ${formatDate(r.EndDate)}
-                        <span class="status-unrenewed" style="margin-left:8px;">(${r.Status})</span>
-                    </li>
-                `)
-                .join('');
+            pastRentalsList.innerHTML = `
+                <li class="rental-record rental-record-columns-header">
+                    <span class="rental-col rental-col-number">Number</span>
+                    <span class="rental-record-divider"></span>
+                    <span class="rental-col rental-col-date">Date</span>
+                </li>
+                ${history
+                    .map((r, index) => `
+                        <li class="rental-record">
+                            <span class="rental-col rental-col-number">${index + 1}.</span>
+                            <span class="rental-record-divider"></span>
+                            <span class="rental-col rental-col-date">${formatDate(r.StartDate)} - ${formatDate(r.EndDate)} <span class="status-unrenewed">(${r.Status})</span></span>
+                        </li>
+                    `)
+                    .join('')}
+            `;
         } catch (err) {
             pastRentalsList.innerHTML = `<li class="past-rental-item">Failed to load rental history.</li>`;
             console.error(err);
         }
     }
-
-    // ============================================================
-    // Track Another Rental Agreement modal (read-only lookup by ID)
-    // ============================================================
-    function openTrackModal() {
-        trackRentalIdInput.value = '';
-        trackResult.style.display = 'none';
-        trackNotFound.style.display = 'none';
-        trackModal.classList.add('show');
-    }
-
-    function closeTrackModal() {
-        trackModal.classList.remove('show');
-    }
-
-    async function lookupRental() {
-        const rentalId = trackRentalIdInput.value;
-        if (!rentalId) {
-            alert('Please enter a Rental Agreement ID.');
-            return;
-        }
-
-        trackResult.style.display = 'none';
-        trackNotFound.style.display = 'none';
-
-        try {
-            const res = await fetch(`${API_BASE}/rentals/${rentalId}`);
-            if (res.status === 404) {
-                trackNotFound.style.display = 'block';
-                return;
-            }
-            const json = await res.json();
-            const rental = json.data;
-
-            document.getElementById('trackResultId').textContent = rental.RentalID;
-            document.getElementById('trackResultStallId').textContent = rental.StallID;
-            document.getElementById('trackResultStartDate').textContent = formatDate(rental.StartDate);
-            document.getElementById('trackResultEndDate').textContent = formatDate(rental.EndDate);
-            document.getElementById('trackResultFee').textContent = formatMoney(rental.RentalAmount);
-            document.getElementById('trackResultStatus').textContent = rental.Status;
-
-            trackResult.style.display = 'block';
-        } catch (err) {
-            alert('Failed to look up rental agreement. Please try again.');
-            console.error(err);
-        }
-    }
-
-    trackAnotherRentalBtn.addEventListener('click', openTrackModal);
-    closeTrackModalX.addEventListener('click', closeTrackModal);
-    closeTrackModalBtn.addEventListener('click', closeTrackModal);
-    trackLookupBtn.addEventListener('click', lookupRental);
-    trackModal.addEventListener('click', e => { if (e.target === trackModal) closeTrackModal(); });
 
     // ============================================================
     // Init

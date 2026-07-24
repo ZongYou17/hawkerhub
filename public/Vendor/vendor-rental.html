@@ -90,6 +90,11 @@
             color: #f39c12;
             font-weight: 600;
         }
+        .status-active {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
         
         .status-unrenewed {
             color: #e74c3c;
@@ -117,6 +122,54 @@
         
         .past-rental-item:last-child {
             border-bottom: none;
+        }
+
+        .rental-record {
+            display: flex;
+            align-items: center;
+            padding: 18px 10px;
+            border-bottom: 2px solid #eee;
+            text-align: left;
+        }
+
+        .rental-record:last-child {
+            border-bottom: none;
+        }
+
+        .rental-record-columns-header {
+            border-bottom: 2px solid #ddd;
+        }
+
+        .rental-record-columns-header .rental-col {
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #0066cc;
+        }
+
+        .rental-col {
+            font-size: 18px;
+        }
+
+        .rental-col-number {
+            flex: 0 0 80px;
+            color: #222;
+            text-align: left;
+        }
+
+        .rental-col-date {
+            flex: 1 0 0;
+            font-weight: 700;
+            color: #222;
+            text-align: left;
+        }
+
+        .rental-record-divider {
+            width: 2px;
+            align-self: stretch;
+            background: #ddd;
+            margin: 0 20px;
         }
         
         .renew-button-container {
@@ -628,48 +681,8 @@
                     <li class="past-rental-item">Loading rental history...</li>
                 </ol>
             </div>
-            
-            <!-- Track Button -->
-            <div class="renew-button-container">
-                <button id="trackAnotherRental" class="renew-button">Track Another Rental Agreement</button>
-            </div>
         </div>
     </main>
-    
-    <!-- Track Rental Modal -->
-    <div id="trackModal" class="renew-modal">
-        <div class="renew-modal-content">
-            <div class="renew-modal-header">
-                <h3>Track Another Rental Agreement</h3>
-                <button class="close-track-modal">&times;</button>
-            </div>
-            <div class="renew-modal-body">
-                <p style="margin-bottom: 15px; color: #555;">
-                    Enter a Rental Agreement ID to look up its details. This is for tracking/reference only -
-                    vendors cannot renew or modify agreements themselves; renewals are handled by the operator.
-                </p>
-                <div class="agreement-details">
-                    <label style="display:block; margin-bottom:8px; font-weight:bold;">Rental Agreement ID:</label>
-                    <input type="number" id="trackRentalIdInput" min="1" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:4px; margin-bottom: 15px;">
-                    <button id="trackLookupBtn" class="renew-modal-btn confirm-btn" style="width:100%;">Look Up</button>
-                </div>
-
-                <div id="trackResult" class="agreement-details" style="margin-top: 20px; display:none;">
-                    <h4>Agreement Details:</h4>
-                    <p><strong>Rental ID:</strong> <span id="trackResultId">-</span></p>
-                    <p><strong>Stall ID:</strong> <span id="trackResultStallId">-</span></p>
-                    <p><strong>Start Date:</strong> <span id="trackResultStartDate">-</span></p>
-                    <p><strong>End Date:</strong> <span id="trackResultEndDate">-</span></p>
-                    <p><strong>Monthly Fee:</strong> <span id="trackResultFee">-</span></p>
-                    <p><strong>Status:</strong> <span id="trackResultStatus">-</span></p>
-                </div>
-                <p id="trackNotFound" style="display:none; color:#e74c3c; margin-top: 15px;">No rental agreement found with that ID.</p>
-            </div>
-            <div class="renew-modal-footer">
-                <button id="closeTrackModalBtn" class="renew-modal-btn cancel-btn">Close</button>
-            </div>
-        </div>
-    </div>
 
     <script src="vendor-rental.js"></script>
 </body>
