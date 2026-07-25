@@ -145,16 +145,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
             gradeHistoryList.innerHTML = `
                 <li class="past-hygiene-item past-hygiene-header">
-                    <span class="past-hygiene-number">Number</span>
+                    <span class="past-hygiene-number">Inspection ID</span>
                     <span class="past-hygiene-divider"></span>
                     <span class="past-hygiene-date">Date</span>
                     <span class="past-hygiene-divider"></span>
                     <span class="past-hygiene-grade">Grade</span>
                 </li>
                 ${grades
-                    .map((g, index) => `
+                    .map(g => `
                         <li class="past-hygiene-item">
-                            <span class="past-hygiene-number">${index + 1}.</span>
+                            <span class="past-hygiene-number">${g.InspectionID ?? '-'}</span>
                             <span class="past-hygiene-divider"></span>
                             <span class="past-hygiene-date">${formatDate(g.StartDate)} - ${formatDate(g.EndDate)}</span>
                             <span class="past-hygiene-divider"></span>
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             inspectionHistoryList.innerHTML = `
                 <li class="inspection-record inspection-record-columns-header">
-                    <span class="inspection-col inspection-col-number">Number</span>
+                    <span class="inspection-col inspection-col-number">Inspection ID</span>
                     <span class="inspection-record-divider"></span>
                     <span class="inspection-col inspection-col-remarks">Remarks</span>
                     <span class="inspection-record-divider"></span>
@@ -195,9 +195,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="inspection-col inspection-col-grade">Grade</span>
                 </li>
                 ${inspections
-                    .map((i, index) => `
+                    .map(i => `
                         <li class="inspection-record">
-                            <span class="inspection-col inspection-col-number">${index + 1}.</span>
+                            <span class="inspection-col inspection-col-number">${i.InspectionID}</span>
                             <span class="inspection-record-divider"></span>
                             <span class="inspection-col inspection-col-remarks">${i.Remarks || '-'}</span>
                             <span class="inspection-record-divider"></span>
