@@ -106,12 +106,13 @@ app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneContr
 app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
 app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
 
-// Satisfaction dashboard: ratings, complaints, feedback submission + vendor reply - Zong You
+// Satisfaction dashboard: ratings, complaints, feedback submission + multiple vendor replies - Zong You
 app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackController.getFeedbackList);
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
-app.put("/feedback/:id/reply", validateIdParam("id"), validateFeedbackReply, feedbackController.replyToFeedback);
-app.delete("/feedback/:id/reply", validateIdParam("id"), feedbackController.deleteReply);
+app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
+app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
+app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.deleteReply);
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);

@@ -36,43 +36,68 @@ async function submitFeedback(req, res, next) {
     }
 }
 
-// PUT /feedback/:id/reply  body: { replyMessage }
-// Also used to EDIT the existing reply - calling this again just overwrites it.
-// Only one reply is allowed per feedback at a time.
-async function replyToFeedback(req, res, next) {
+// POST /feedback/:id/replies  body: { replyMessage }
+// Always adds a NEW reply - a feedback item can have multiple replies over time.
+async function addReply(req, res, next) {
     try {
         const existing = await feedbackModel.getById(req.params.id);
         if (!existing) {
             return res.status(404).json({ success: false, message: "Feedback not found" });
         }
 
-        await feedbackModel.reply(req.params.id, req.body.replyMessage);
-        const updated = await feedbackModel.getById(req.params.id);
-        res.json({ success: true, message: "Reply sent", data: updated });
+        const newReplyId = await feedbackModel.addReply(req.params.id, req.body.replyMessage);
+        const updated = await feedbackModel.getFeedbackByStall(existing.StallID);
+        const updatedItem = updated.find(f => f.FeedbackID === Number(req.params.id));
+        res.status(201).json({ success: true, message: "Reply added", data: updatedItem, newReplyId });
     } catch (err) {
         next(err);
     }
 }
 
-// DELETE /feedback/:id/reply
-// Removes only the vendor's reply - the feedback/complaint itself is kept.
-// Once deleted, a new reply can be added again.
+// PUT /feedback/replies/:replyId  body: { replyMessage }
+// Edits ONE existing reply, identified by its own ReplyID.
+async function updateReply(req, res, next) {
+    try {
+        const existingReply = await feedbackModel.getReplyById(req.params.replyId);
+        if (!existingReply) {
+            return res.status(404).json({ success: false, message: "Reply not found" });
+        }
+
+        await feedbackModel.updateReply(req.params.replyId, req.body.replyMessage);
+        const feedbackItem = await feedbackModel.getById(existingReply.FeedbackID);
+        const updated = await feedbackModel.getFeedbackByStall(feedbackItem.StallID);
+        const updatedItem = updated.find(f => f.FeedbackID === existingReply.FeedbackID);
+        res.json({ success: true, message: "Reply updated", data: updatedItem });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// DELETE /feedback/replies/:replyId
+// Deletes ONE specific reply - other replies on the same feedback, and the
+// feedback/complaint itself, are untouched.
 async function deleteReply(req, res, next) {
     try {
-        const existing = await feedbackModel.getById(req.params.id);
-        if (!existing) {
-            return res.status(404).json({ success: false, message: "Feedback not found" });
-        }
-        if (!existing.VendorReply) {
-            return res.status(400).json({ success: false, message: "This feedback has no reply to delete" });
+        const existingReply = await feedbackModel.getReplyById(req.params.replyId);
+        if (!existingReply) {
+            return res.status(404).json({ success: false, message: "Reply not found" });
         }
 
-        await feedbackModel.deleteReply(req.params.id);
-        const updated = await feedbackModel.getById(req.params.id);
-        res.json({ success: true, message: "Reply deleted", data: updated });
+        const feedbackItem = await feedbackModel.getById(existingReply.FeedbackID);
+        await feedbackModel.deleteReply(req.params.replyId);
+        const updated = await feedbackModel.getFeedbackByStall(feedbackItem.StallID);
+        const updatedItem = updated.find(f => f.FeedbackID === existingReply.FeedbackID);
+        res.json({ success: true, message: "Reply deleted", data: updatedItem });
     } catch (err) {
         next(err);
     }
 }
 
-module.exports = { getFeedbackList, getSatisfactionSummary, submitFeedback, replyToFeedback, deleteReply };
+module.exports = {
+    getFeedbackList,
+    getSatisfactionSummary,
+    submitFeedback,
+    addReply,
+    updateReply,
+    deleteReply,
+};

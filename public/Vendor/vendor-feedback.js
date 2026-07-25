@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     // CONFIG
-    // ZY CHANGED: no more hardcoded content - list, ratings summary,
-    // submit, reply, and delete now all go through the real API.
     // ============================================================
     const API_BASE = '';
     let STALL_ID = null;
@@ -73,7 +71,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const submitBtn = document.getElementById('submitReply');
     const closeSuccessBtn = document.getElementById('closeSuccess');
 
-    let currentReplyFeedbackId = null;
+    let currentMode = null; // 'create' or 'edit'
+    let currentFeedbackId = null;
+    let currentReplyId = null;
 
     function escapeHtml(str) {
         const div = document.createElement('div');
@@ -135,33 +135,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const icon = item.Type === 'Complaint' ? 'images/complaint.png' : 'images/feedback.png';
         const ratingHtml = item.Rating ? `<div style="color:#f39c12;">${'★'.repeat(item.Rating)}${'☆'.repeat(5 - item.Rating)}</div>` : '';
-        const hasReply = !!item.VendorReply;
+        const replies = item.Replies || [];
 
-        // Once a reply exists, the top "Reply" button is hidden - only Edit/Delete
-        // (inside the reply box) are available. Deleting the reply brings the
-        // top "Reply" button back so a new one can be sent.
-        const topReplyButtonHtml = hasReply
-            ? ''
-            : `<button class="reply-button">Reply</button>`;
-
-        const replyHtml = hasReply
-            ? `
-                <div style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;">
-                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <strong>Your reply:</strong>
-                        <div style="display:flex; gap:8px; flex-shrink:0;">
-                            <button class="edit-reply-button" style="background:#0066cc; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Edit</button>
-                            <button class="delete-reply-button" style="background:#e74c3c; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Delete</button>
-                        </div>
+        const repliesHtml = replies.map(reply => `
+            <div class="reply-block" data-reply-id="${reply.ReplyID}" style="margin-top:10px; padding:10px; background:#eef6ff; border-radius:6px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                    <strong>Your reply:</strong>
+                    <div style="display:flex; gap:8px; flex-shrink:0;">
+                        <button class="edit-reply-button" style="background:#0066cc; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Edit</button>
+                        <button class="delete-reply-button" style="background:#e74c3c; color:white; border:none; padding:5px 12px; border-radius:4px; cursor:pointer; font-size:14px;">Delete</button>
                     </div>
-                    <hr style="border:none; border-top:1px solid #cdddee; margin:8px 0;">
-                    <div>${escapeHtml(item.VendorReply)}</div>
                 </div>
-              `
-            : '';
+                <hr style="border:none; border-top:1px solid #cdddee; margin:8px 0;">
+                <div>${escapeHtml(reply.Content)}</div>
+            </div>
+        `).join('');
 
         box.innerHTML = `
-            ${topReplyButtonHtml}
+            <button class="reply-button">Reply</button>
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
@@ -173,23 +164,17 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="feedback-author">
                 By: ${escapeHtml(item.CustomerName)}
             </div>
-            ${replyHtml}
+            ${repliesHtml}
         `;
 
-        const replyBtn = box.querySelector('.reply-button');
-        if (replyBtn) {
-            replyBtn.addEventListener('click', () => openReplyModal(item));
-        }
+        // Top button: ALWAYS creates a brand new reply, regardless of existing ones
+        box.querySelector('.reply-button').addEventListener('click', () => openCreateReplyModal(item));
 
-        const editReplyBtn = box.querySelector('.edit-reply-button');
-        if (editReplyBtn) {
-            editReplyBtn.addEventListener('click', () => openReplyModal(item));
-        }
-
-        const deleteReplyBtn = box.querySelector('.delete-reply-button');
-        if (deleteReplyBtn) {
-            deleteReplyBtn.addEventListener('click', () => deleteReply(item.FeedbackID));
-        }
+        replies.forEach(reply => {
+            const replyBlock = box.querySelector(`.reply-block[data-reply-id="${reply.ReplyID}"]`);
+            replyBlock.querySelector('.edit-reply-button').addEventListener('click', () => openEditReplyModal(item, reply));
+            replyBlock.querySelector('.delete-reply-button').addEventListener('click', () => deleteReply(reply.ReplyID));
+        });
 
         return box;
     }
@@ -197,10 +182,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     // Delete Reply
     // ============================================================
-    async function deleteReply(feedbackId) {
-        if (!confirm('Delete your reply to this feedback/complaint? The feedback itself will stay, and you can send a new reply afterwards.')) return;
+    async function deleteReply(replyId) {
+        if (!confirm('Delete this reply? The feedback itself and any other replies will stay.')) return;
         try {
-            await fetch(`${API_BASE}/feedback/${feedbackId}/reply`, { method: 'DELETE' });
+            await fetch(`${API_BASE}/feedback/replies/${replyId}`, { method: 'DELETE' });
             await loadFeedbackList();
             await loadSummary();
         } catch (err) {
@@ -210,14 +195,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Reply modal (Create the one reply, or edit it while it exists)
+    // Reply modal (Create a new reply OR edit one existing reply)
     // ============================================================
-    function openReplyModal(item) {
-        currentReplyFeedbackId = item.FeedbackID;
-        document.getElementById('modalTitle').textContent = item.VendorReply ? `Edit Reply to ${item.Type}` : `Reply to ${item.Type}`;
+    function openCreateReplyModal(item) {
+        currentMode = 'create';
+        currentFeedbackId = item.FeedbackID;
+        currentReplyId = null;
+        document.getElementById('modalTitle').textContent = `Reply to ${item.Type}`;
         document.getElementById('feedbackText').textContent = item.Content;
         document.getElementById('feedbackAuthor').textContent = `By: ${item.CustomerName}`;
-        document.getElementById('replyText').value = item.VendorReply || '';
+        document.getElementById('replyText').value = '';
+
+        replyModal.classList.add('show');
+        document.getElementById('replyText').focus();
+    }
+
+    function openEditReplyModal(item, reply) {
+        currentMode = 'edit';
+        currentFeedbackId = item.FeedbackID;
+        currentReplyId = reply.ReplyID;
+        document.getElementById('modalTitle').textContent = `Edit Reply to ${item.Type}`;
+        document.getElementById('feedbackText').textContent = item.Content;
+        document.getElementById('feedbackAuthor').textContent = `By: ${item.CustomerName}`;
+        document.getElementById('replyText').value = reply.Content;
 
         replyModal.classList.add('show');
         document.getElementById('replyText').focus();
@@ -225,7 +225,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function closeModal() {
         replyModal.classList.remove('show');
-        currentReplyFeedbackId = null;
+        currentMode = null;
+        currentFeedbackId = null;
+        currentReplyId = null;
     }
 
     async function submitReply() {
@@ -234,14 +236,22 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('Please enter a reply message.');
             return;
         }
-        if (!currentReplyFeedbackId) return;
+        if (!currentFeedbackId) return;
 
         try {
-            await fetch(`${API_BASE}/feedback/${currentReplyFeedbackId}/reply`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ replyMessage }),
-            });
+            if (currentMode === 'edit') {
+                await fetch(`${API_BASE}/feedback/replies/${currentReplyId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ replyMessage }),
+                });
+            } else {
+                await fetch(`${API_BASE}/feedback/${currentFeedbackId}/replies`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ replyMessage }),
+                });
+            }
 
             closeModal();
             successMessage.classList.add('show');
