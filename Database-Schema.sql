@@ -581,7 +581,6 @@ CREATE TABLE dbo.Feedback (
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
     Rating          INT NOT NULL,           -- 1-5 stars. Compulsory for both Feedback and Complaint
-    VendorReply     VARCHAR(1000) NULL,     -- One reply per feedback
     CONSTRAINT FK_Feedback_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
     CONSTRAINT CHK_Feedback_Rating CHECK (Rating BETWEEN 1 AND 5)
 );
@@ -604,4 +603,12 @@ INSERT INTO dbo.Feedback (StallID, Type, CustomerName, Content, Rating) VALUES
 (3, 'Feedback', 'ZhenZhenFan88', 'Seafood porridge is worth every cent, fresh prawns and generous portion.', 5),
 (3, 'Complaint', 'HealthConsciousAunty', 'Would appreciate a lower sodium option for the porridge broth.', 3),
 (3, 'Feedback', 'BreakfastClub', 'Quick service even during the morning rush, food came out hot and fresh.', 4);
+GO
+
+CREATE TABLE dbo.FeedbackReply (
+    ReplyID     INT IDENTITY(1,1) PRIMARY KEY,
+    FeedbackID  INT NOT NULL,
+    Content     VARCHAR(1000) NOT NULL,
+    CONSTRAINT FK_FeedbackReply_Feedback FOREIGN KEY (FeedbackID) REFERENCES dbo.Feedback(FeedbackID) ON DELETE CASCADE
+);
 GO
