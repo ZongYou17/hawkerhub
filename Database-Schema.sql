@@ -2,6 +2,7 @@ USE hawker_db;
 GO
 
 -- Drop all tables in reverse dependency order (for re-runnability)
+DROP TABLE IF EXISTS dbo.FeedbackReply;
 DROP TABLE IF EXISTS dbo.Feedback;
 DROP TABLE IF EXISTS dbo.HygieneGrade;
 DROP TABLE IF EXISTS dbo.Inspection;
