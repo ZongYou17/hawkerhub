@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatMoney(amount) {
-        return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
     }
 
     function daysUntil(dateStr) {
@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span class="detail-value">${formatDate(rental.EndDate)}</span>
             </li>
             <li>
-                <span class="detail-label">Monthly rental fee:</span>
+                <span class="detail-label">Rental fee:</span>
                 <span class="detail-value">${formatMoney(rental.RentalAmount)}</span>
             </li>
             <li>
