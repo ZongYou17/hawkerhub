@@ -493,40 +493,41 @@ GO
 -- Inspection
 
 CREATE TABLE dbo.Inspection (
-    InspectionID    INT IDENTITY(1,1) PRIMARY KEY,
+    InspectionID    INT PRIMARY KEY,       -- Random 5-digit IDs
     StallID         INT NOT NULL,
     InspectionDate  DATE NOT NULL,
     OfficerName     VARCHAR(100) NULL,
     Remarks         VARCHAR(500) NULL,
-    CONSTRAINT FK_Inspection_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID)
+    CONSTRAINT FK_Inspection_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
+    CONSTRAINT CHK_Inspection_InspectionID CHECK (InspectionID BETWEEN 10000 AND 99999)
 );
 GO
 
-INSERT INTO dbo.Inspection (StallID, InspectionDate, OfficerName, Remarks) VALUES
+INSERT INTO dbo.Inspection (InspectionID, StallID, InspectionDate, OfficerName, Remarks) VALUES
 
-(1, '2021-02-01', 'Officer Lee', 'Poor cleanliness standards found, several violations noted'),
-(1, '2022-02-01', 'Officer Chua', 'Some improvement seen, still lacking in food storage practices'),
-(1, '2023-06-16', 'Officer Wong', 'Very good standards observed, minor documentation gap'),
-(1, '2025-07-30', 'Officer Tan', 'Some cleanliness issues found near prep area'),
-(1, '2025-08-22', 'Officer Lim', 'Improved, minor issues with waste disposal'),
-(1, '2025-10-10', 'Officer Goh', 'Good hygiene practices observed'),
-(1, '2025-12-27', 'Officer Goh', 'Excellent standards maintained'),
-(1, '2026-06-28', 'Officer Tan', 'Satisfactory overall, some improvement needed in staff hygiene protocols'),
+(25613, 1, '2021-02-01', 'Officer Lee', 'Poor cleanliness standards found, several violations noted'),
+(51875, 1, '2022-02-01', 'Officer Chua', 'Some improvement seen, still lacking in food storage practices'),
+(75865, 1, '2023-06-16', 'Officer Wong', 'Very good standards observed, minor documentation gap'),
+(77085, 1, '2025-07-30', 'Officer Tan', 'Some cleanliness issues found near prep area'),
+(94829, 1, '2025-08-22', 'Officer Lim', 'Improved, minor issues with waste disposal'),
+(23452, 1, '2025-10-10', 'Officer Goh', 'Good hygiene practices observed'),
+(39266, 1, '2025-12-27', 'Officer Goh', 'Excellent standards maintained'),
+(88778, 1, '2026-06-28', 'Officer Tan', 'Satisfactory overall, some improvement needed in staff hygiene protocols'),
 
-(2, '2020-07-01', 'Officer Chua', 'Multiple hygiene violations, urgent improvement required'),
-(2, '2022-08-21', 'Officer Wong', 'Some improvements made, still below standard in some areas'),
-(2, '2024-01-11', 'Officer Lim', 'Adequate hygiene practices, room for improvement'),
-(2, '2025-02-10', 'Officer Wong', 'Grease build-up found near cooking area'),
-(2, '2025-05-18', 'Officer Lim', 'Some improvement, storage still cluttered'),
-(2, '2025-09-15', 'Officer Lim', 'Good hygiene standards'),
-(2, '2025-12-20', 'Officer Tan', 'Well maintained, minor ventilation issue noted'),
+(91459, 2, '2020-07-01', 'Officer Chua', 'Multiple hygiene violations, urgent improvement required'),
+(82949, 2, '2022-08-21', 'Officer Wong', 'Some improvements made, still below standard in some areas'),
+(65130, 2, '2024-01-11', 'Officer Lim', 'Adequate hygiene practices, room for improvement'),
+(85047, 2, '2025-02-10', 'Officer Wong', 'Grease build-up found near cooking area'),
+(81802, 2, '2025-05-18', 'Officer Lim', 'Some improvement, storage still cluttered'),
+(74343, 2, '2025-09-15', 'Officer Lim', 'Good hygiene standards'),
+(86876, 2, '2025-12-20', 'Officer Tan', 'Well maintained, minor ventilation issue noted'),
 
-(3, '2021-04-01', 'Officer Goh', 'Basic hygiene standards met, needs better organisation'),
-(3, '2022-09-16', 'Officer Tan', 'Good improvement in cleanliness practices'),
-(3, '2024-03-01', 'Officer Lim', 'Standards slipped slightly, storage area needs attention'),
-(3, '2025-01-12', 'Officer Goh', 'Adequate but needs better waste segregation'),
-(3, '2025-06-05', 'Officer Tan', 'Clean preparation surfaces, good practices'),
-(3, '2025-11-01', 'Officer Tan', 'Very clean food preparation area');
+(67815, 3, '2021-04-01', 'Officer Goh', 'Basic hygiene standards met, needs better organisation'),
+(41448, 3, '2022-09-16', 'Officer Tan', 'Good improvement in cleanliness practices'),
+(10332, 3, '2024-03-01', 'Officer Lim', 'Standards slipped slightly, storage area needs attention'),
+(90504, 3, '2025-01-12', 'Officer Goh', 'Adequate but needs better waste segregation'),
+(20580, 3, '2025-06-05', 'Officer Tan', 'Clean preparation surfaces, good practices'),
+(24514, 3, '2025-11-01', 'Officer Tan', 'Very clean food preparation area');
 GO
 
 -- HygieneGrade
@@ -546,29 +547,29 @@ GO
 
 INSERT INTO dbo.HygieneGrade (StallID, InspectionID, Grade, StartDate, EndDate) VALUES
 
-(1, 1, 'C', '2021-02-01', '2022-01-31'),
-(1, 2, 'B', '2022-02-01', '2023-06-15'),
-(1, 3, 'A', '2023-06-16', '2025-07-29'),
-(1, 4, 'C', '2025-07-30', '2025-08-21'),
-(1, 5, 'B', '2025-08-22', '2025-10-09'),
-(1, 6, 'A', '2025-10-10', '2025-12-26'),
-(1, 7, 'B', '2025-12-27', '2026-06-27'),
-(1, 8, 'A', '2026-06-28', '2026-11-14'),
+(1, 25613, 'C', '2021-02-01', '2022-01-31'),
+(1, 51875, 'B', '2022-02-01', '2023-06-15'),
+(1, 75865, 'A', '2023-06-16', '2025-07-29'),
+(1, 77085, 'C', '2025-07-30', '2025-08-21'),
+(1, 94829, 'B', '2025-08-22', '2025-10-09'),
+(1, 23452, 'A', '2025-10-10', '2025-12-26'),
+(1, 39266, 'B', '2025-12-27', '2026-06-27'),
+(1, 88778, 'A', '2026-06-28', '2026-11-14'),
 
-(2, 9, 'C', '2020-07-01', '2022-08-20'),
-(2, 10, 'B', '2022-08-21', '2024-01-10'),
-(2, 11, 'C', '2024-01-11', '2025-02-09'),
-(2, 12, 'D', '2025-02-10', '2025-05-17'),
-(2, 13, 'C', '2025-05-18', '2025-09-14'),
-(2, 14, 'B', '2025-09-15', '2025-12-19'),
-(2, 15, 'A', '2025-12-20', '2026-06-20'),
+(2, 91459, 'C', '2020-07-01', '2022-08-20'),
+(2, 82949, 'B', '2022-08-21', '2024-01-10'),
+(2, 65130, 'C', '2024-01-11', '2025-02-09'),
+(2, 85047, 'D', '2025-02-10', '2025-05-17'),
+(2, 81802, 'C', '2025-05-18', '2025-09-14'),
+(2, 74343, 'B', '2025-09-15', '2025-12-19'),
+(2, 86876, 'A', '2025-12-20', '2026-06-20'),
 
-(3, 16, 'B', '2021-04-01', '2022-09-15'),
-(3, 17, 'A', '2022-09-16', '2024-02-28'),
-(3, 18, 'B', '2024-03-01', '2025-01-11'),
-(3, 19, 'C', '2025-01-12', '2025-06-04'),
-(3, 20, 'B', '2025-06-05', '2025-10-31'),
-(3, 21, 'A', '2025-11-01', '2026-05-01');
+(3, 67815, 'B', '2021-04-01', '2022-09-15'),
+(3, 41448, 'A', '2022-09-16', '2024-02-28'),
+(3, 10332, 'B', '2024-03-01', '2025-01-11'),
+(3, 90504, 'C', '2025-01-12', '2025-06-04'),
+(3, 20580, 'B', '2025-06-05', '2025-10-31'),
+(3, 24514, 'A', '2025-11-01', '2026-05-01');
 GO
 
 -- Feedback (covers both "Feedback" and "Complaint")
