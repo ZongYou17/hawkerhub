@@ -157,6 +157,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="rental-col rental-col-number">Number</span>
                     <span class="rental-record-divider"></span>
                     <span class="rental-col rental-col-date">Date</span>
+                    <span class="rental-record-divider"></span>
+                    <span class="rental-col rental-col-price">Price</span>
                 </li>
                 ${history
                     .map((r, index) => `
@@ -164,6 +166,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             <span class="rental-col rental-col-number">${index + 1}.</span>
                             <span class="rental-record-divider"></span>
                             <span class="rental-col rental-col-date">${formatDate(r.StartDate)} - ${formatDate(r.EndDate)} <span class="status-unrenewed">(${r.Status})</span></span>
+                            <span class="rental-record-divider"></span>
+                            <span class="rental-col rental-col-price">${formatMoney(r.RentalAmount)}</span>
                         </li>
                     `)
                     .join('')}
