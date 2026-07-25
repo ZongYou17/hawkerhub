@@ -24,7 +24,7 @@ const VendorController = require("./controllers/VendorController");
 const { generateAccessToken } = require("./middlewares/LogInValidation");
 
 app.post("/Patrons/login", PatronController.LogInPatron);
-app.post("Vendors/login", VendorController.LogInVendor);
+app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/token", SessionRefresh);
 app.delete("/logout", LogOutUser);
 
