@@ -64,10 +64,10 @@ async function getSatisfactionSummary(stallId) {
                 ISNULL(AVG(CAST(f.Rating AS FLOAT)), 0) AS AverageRating,
                 COUNT(CASE WHEN f.Type = 'Feedback' THEN 1 END) AS FeedbackCount,
                 COUNT(CASE WHEN f.Type = 'Complaint' THEN 1 END) AS ComplaintCount,
-                COUNT(CASE WHEN NOT EXISTS (
-                    SELECT 1 FROM FeedbackReply fr WHERE fr.FeedbackID = f.FeedbackID
-                ) THEN 1 END) AS UnrepliedCount
+                COUNT(CASE WHEN fr.FeedbackID IS NULL THEN 1 END) AS UnrepliedCount
             FROM Feedback f
+            LEFT JOIN (SELECT DISTINCT FeedbackID FROM FeedbackReply) fr
+                ON fr.FeedbackID = f.FeedbackID
             WHERE f.StallID = @StallID
         `);
     return result.recordset[0];
