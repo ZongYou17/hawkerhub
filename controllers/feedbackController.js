@@ -36,6 +36,21 @@ async function submitFeedback(req, res, next) {
     }
 }
 
+// GET /feedback/replies/:replyId
+// Reads ONE specific reply by its own ReplyID - independent of which
+// feedback/stall it belongs to, since ReplyID is a globally unique key.
+async function getReply(req, res, next) {
+    try {
+        const reply = await feedbackModel.getReplyById(req.params.replyId);
+        if (!reply) {
+            return res.status(404).json({ success: false, message: "Reply not found" });
+        }
+        res.json({ success: true, data: reply });
+    } catch (err) {
+        next(err);
+    }
+}
+
 // POST /feedback/:id/replies  body: { replyMessage }
 // Always adds a NEW reply - a feedback item can have multiple replies over time.
 async function addReply(req, res, next) {
@@ -97,6 +112,7 @@ module.exports = {
     getFeedbackList,
     getSatisfactionSummary,
     submitFeedback,
+    getReply,
     addReply,
     updateReply,
     deleteReply,

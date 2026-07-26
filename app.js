@@ -110,6 +110,7 @@ app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), h
 app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackController.getFeedbackList);
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
+app.get("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.getReply);
 app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
 app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
 app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.deleteReply);
