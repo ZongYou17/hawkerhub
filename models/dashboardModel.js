@@ -42,31 +42,33 @@ async function getSalesSummary(stallId) {
     }
 }
 
-// Returns all 7 days of the CURRENT calendar week (Monday -> Sunday), including
-// days with zero orders, so the chart always shows a full week starting Monday.
+// Returns a rolling 7-day window ENDING TODAY (today back through exactly 6 days
+// ago) - NOT a fixed Monday-Sunday calendar week. So if today is Sunday, the
+// range starts last Monday; if today is Wednesday, it starts last Thursday.
+// This guarantees every day shown has already happened - never a future day.
 async function getDailySales(stallId) {
     const connection = await sql.connect(connectionConfig);
     const result = await connection.request()
         .input("StallID", sql.Int, stallId)
         .query(`
-            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+            DECLARE @RangeStart DATE = DATEADD(DAY, -6, CAST(GETDATE() AS DATE));
 
             ;WITH Days AS (
                 SELECT 0 AS N UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3
                 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6
             ),
-            WeekDates AS (
-                SELECT DATEADD(DAY, N, @WeekStart) AS SaleDate FROM Days
+            RangeDates AS (
+                SELECT DATEADD(DAY, N, @RangeStart) AS SaleDate FROM Days
             )
             SELECT
-                wd.SaleDate,
+                rd.SaleDate,
                 ISNULL(COUNT(o.OrderID), 0) AS OrderCount,
                 ISNULL(SUM(o.TotalAmount), 0) AS Revenue
-            FROM WeekDates wd
+            FROM RangeDates rd
             LEFT JOIN dbo.Orders o
-                ON CAST(o.OrderDateTime AS DATE) = wd.SaleDate AND o.StallID = @StallID
-            GROUP BY wd.SaleDate
-            ORDER BY wd.SaleDate ASC
+                ON CAST(o.OrderDateTime AS DATE) = rd.SaleDate AND o.StallID = @StallID
+            GROUP BY rd.SaleDate
+            ORDER BY rd.SaleDate ASC
         `);
     return result.recordset;
 }
@@ -113,14 +115,15 @@ async function getWeeklyPerformance(stallId) {
     }
 }
 
-// Analytics & Reporting: most popular menu items by quantity sold
+// Analytics & Reporting: most popular menu items by quantity sold, over the
+// same rolling 7-day window ending today (not a fixed Monday-Sunday week).
 async function getPopularItems(stallId, limit) {
     const connection = await sql.connect(connectionConfig);
     const result = await connection.request()
         .input("StallID", sql.Int, stallId)
         .input("Limit", sql.Int, limit)
         .query(`
-            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+            DECLARE @RangeStart DATE = DATEADD(DAY, -6, CAST(GETDATE() AS DATE));
 
             SELECT TOP (@Limit)
                 mi.MenuItemID,
@@ -132,22 +135,23 @@ async function getPopularItems(stallId, limit) {
             JOIN dbo.Orders o ON oi.OrderID = o.OrderID
             JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
             WHERE o.StallID = @StallID
-                AND o.OrderDateTime >= @WeekStart
-                AND o.OrderDateTime < DATEADD(DAY, 7, @WeekStart)
+                AND o.OrderDateTime >= @RangeStart
+                AND o.OrderDateTime < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
             GROUP BY mi.MenuItemID, mi.ItemName, mi.Price
             ORDER BY TotalQuantitySold DESC
         `);
     return result.recordset;
 }
 
-// Analytics & Reporting: order volume grouped by hour of day, to find peak hours
+// Analytics & Reporting: order volume grouped by hour of day, to find peak hours,
+// over the same rolling 7-day window ending today.
 async function getPeakHours(stallId, limit) {
     const connection = await sql.connect(connectionConfig);
     const result = await connection.request()
         .input("StallID", sql.Int, stallId)
         .input("Limit", sql.Int, limit)
         .query(`
-            DECLARE @WeekStart DATE = DATEADD(DAY, DATEDIFF(DAY, 0, GETDATE()) / 7 * 7, 0);
+            DECLARE @RangeStart DATE = DATEADD(DAY, -6, CAST(GETDATE() AS DATE));
 
             SELECT TOP (@Limit)
                 DATEPART(HOUR, OrderDateTime) AS HourOfDay,
@@ -155,8 +159,8 @@ async function getPeakHours(stallId, limit) {
                 SUM(TotalAmount) AS Revenue
             FROM dbo.Orders
             WHERE StallID = @StallID
-                AND OrderDateTime >= @WeekStart
-                AND OrderDateTime < DATEADD(DAY, 7, @WeekStart)
+                AND OrderDateTime >= @RangeStart
+                AND OrderDateTime < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
             GROUP BY DATEPART(HOUR, OrderDateTime)
             ORDER BY OrderCount DESC
         `);
