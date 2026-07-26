@@ -39,7 +39,9 @@ async function getHygieneAlert(stallId) {
     }
 }
 
-// Analytics & Reporting: count of feedback/complaints that haven't been replied to yet
+// Analytics & Reporting: count of feedback/complaints that haven't been replied to yet.
+// "Unreplied" means a feedback with ZERO rows in FeedbackReply (replies now live in
+// their own table, not a VendorReply column on Feedback).
 async function getUnrepliedFeedbackCount(stallId) {
     const connection = await sql.connect(connectionConfig);
     try {
@@ -47,8 +49,10 @@ async function getUnrepliedFeedbackCount(stallId) {
             .input("StallID", sql.Int, stallId)
             .query(`
                 SELECT COUNT(*) AS UnrepliedCount
-                FROM Feedback
-                WHERE StallID = @StallID AND VendorReply IS NULL
+                FROM Feedback f
+                LEFT JOIN (SELECT DISTINCT FeedbackID FROM FeedbackReply) fr
+                    ON fr.FeedbackID = f.FeedbackID
+                WHERE f.StallID = @StallID AND fr.FeedbackID IS NULL
             `);
         return result.recordset[0].UnrepliedCount;
     } finally {
