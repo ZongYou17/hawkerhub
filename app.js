@@ -28,6 +28,7 @@ const dashboardController = require("./controllers/dashboardController");
 const hygieneController = require("./controllers/hygieneController");
 const feedbackController = require("./controllers/feedbackController");
 const homeController = require("./controllers/homeController");
+const vendorOrderController = require("./controllers/vendorOrderController");
 
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
@@ -79,7 +80,7 @@ app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHi
 app.get("/orders/my-history", orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
-app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
 
 // Menu item CRUD (add/edit/delete + image upload + multi-select cuisine tagging) - Zong You
 app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);
@@ -117,6 +118,12 @@ app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackCon
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
+
+// Vendor Orders + Refunds (Vendor Management) - Zong You
+app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
+app.put("/orders/:id/status", validateIdParam("id"), vendorOrderController.updateOrderStatus);
+app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
+app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
