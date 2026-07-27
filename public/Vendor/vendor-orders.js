@@ -67,6 +67,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return div.innerHTML;
     }
 
+    // Renders an order's line items as "2x Steamed Chicken Rice, 1x Egg (Add-on)"
+    function formatItems(items) {
+        if (!items || items.length === 0) return '-';
+        return items.map(i => `${i.Quantity}x ${escapeHtml(i.ItemName)}`).join(', ');
+    }
+
     const STATUS_CLASS = {
         Pending: 'status-pending',
         Preparing: 'status-preparing',
@@ -95,6 +101,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="order-record-divider"></span>
                     <span class="order-col order-col-customer">Customer</span>
                     <span class="order-record-divider"></span>
+                    <span class="order-col order-col-items">Order</span>
+                    <span class="order-record-divider"></span>
                     <span class="order-col order-col-total">Total</span>
                     <span class="order-record-divider"></span>
                     <span class="order-col order-col-status">Status</span>
@@ -104,6 +112,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span class="order-col order-col-id">${o.OrderID}</span>
                         <span class="order-record-divider"></span>
                         <span class="order-col order-col-customer">${escapeHtml(o.CustomerName)}<br><small style="color:#888;">${formatDateTime(o.OrderDateTime)}</small></span>
+                        <span class="order-record-divider"></span>
+                        <span class="order-col order-col-items">${formatItems(o.Items)}</span>
                         <span class="order-record-divider"></span>
                         <span class="order-col order-col-total">${formatMoney(o.TotalAmount)}</span>
                         <span class="order-record-divider"></span>
