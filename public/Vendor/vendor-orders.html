@@ -54,7 +54,6 @@
             padding: 16px 10px;
             border-bottom: 2px solid #eee;
             text-align: left;
-            gap: 0;
         }
 
         .order-record:last-child {
@@ -62,12 +61,15 @@
         }
 
         .order-record-columns-header {
+            border-bottom: 2px solid #ddd;
+        }
+
+        .order-record-columns-header .order-col {
             font-weight: 700;
             color: #0066cc;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-size: 14px;
-            border-bottom: 2px solid #ddd;
         }
 
         .order-col {
@@ -94,13 +96,7 @@
         }
 
         .order-col-status {
-            flex: 1 0 0;
-            min-width: 0;
-            text-align: center;
-        }
-
-        .order-col-action {
-            flex: 1.2 0 0;
+            flex: 1.4 0 0;
             min-width: 0;
             text-align: center;
         }
@@ -112,6 +108,13 @@
             margin: 0 16px;
         }
 
+        .status-wrapper {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
         .status-badge {
             display: inline-block;
             padding: 5px 14px;
@@ -120,27 +123,35 @@
             font-weight: 700;
         }
 
-        .status-pending { background: #fff3cd; color: #856404; }
-        .status-preparing { background: #d1ecf1; color: #0c5460; }
-        .status-ready { background: #d4edda; color: #155724; }
-        .status-completed { background: #e2e3e5; color: #383d41; }
-        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .status-pending    { background: #e2e3e5; color: #383d41; }
+        .status-preparing  { background: #fff3cd; color: #856404; }
+        .status-ready       { background: #ffe0b2; color: #e65100; }
+        .status-completed  { background: #d4edda; color: #155724; }
+        .status-cancelled  { background: #f8d7da; color: #721c24; }
 
         .status-select {
-            padding: 6px 10px;
-            border-radius: 6px;
-            border: 2px solid #ddd;
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            border-radius: 12px;
+            padding: 5px 30px 5px 14px;
             font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 10px;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'><polygon points='0,0 10,0 5,6' fill='%23383d41'/></svg>");
         }
 
         .refund-button {
             background: #e74c3c;
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .refund-button:disabled {
@@ -151,7 +162,7 @@
         .refunded-label {
             color: #27ae60;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13px;
         }
     </style>
 </head>
@@ -185,7 +196,7 @@
         <!-- Incoming Orders -->
         <div class="dashboard-section">
             <div class="section-header">
-                <img src="images/chart.png" alt="Incoming Orders" class="section-icon">
+                <img src="images/order.png" alt="Incoming Orders" class="section-icon">
                 <h2>Incoming Orders</h2>
             </div>
             <ul class="order-list" id="ordersList" style="list-style:none; margin:0; padding:0;">
