@@ -67,10 +67,15 @@ document.addEventListener('DOMContentLoaded', function () {
         return div.innerHTML;
     }
 
-    // Renders an order's line items as "2x Steamed Chicken Rice, 1x Egg (Add-on)"
+    // Renders an order's line items as a bulleted list, one item per line,
+    // with the quantity bolded:
+    // • 3x Rice
+    // • 2x Soup
     function formatItems(items) {
         if (!items || items.length === 0) return '-';
-        return items.map(i => `${i.Quantity}x ${escapeHtml(i.ItemName)}`).join(', ');
+        return `<ul style="margin:0; padding-left:18px;">${items
+            .map(i => `<li><strong>${i.Quantity}x</strong> ${escapeHtml(i.ItemName)}</li>`)
+            .join('')}</ul>`;
     }
 
     const STATUS_CLASS = {
