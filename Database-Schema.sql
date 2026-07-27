@@ -230,19 +230,19 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Priya Nair', 'priya.nair@gmail.com', 'Completed', 8.00, DATEADD(HOUR, -4, GETDATE()));
+VALUES (1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 2, 7.00),
 (SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Jason Ong', 'jason.ong@gmail.com', 'Completed', 10.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00),
 (SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Completed', 9.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
@@ -306,21 +306,21 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 -- ===== StallID 2 (China Street Fritters) =====
 -- Today
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Completed', 5.70, DATEADD(HOUR, -3, GETDATE()));
+VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Pending', 5.70, DATEADD(HOUR, -3, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
 (SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.50),
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Completed', 6.60, DATEADD(HOUR, -2, GETDATE()));
+VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Preparing', 6.60, DATEADD(HOUR, -2, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 14, 'Bee Hoon (M)', 1.50, 2, 3.00),
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00),
 (SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 1, 0.60);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Faizal Rahman', 'faizal.rahman@gmail.com', 'Completed', 4.90, GETDATE());
+VALUES (2, 'Faizal Rahman', 'faizal.rahman@gmail.com', 'Ready', 4.90, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 15, 'Bee Hoon (L)', 1.50, 1, 1.50),
 (SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 1.20),
@@ -329,7 +329,7 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 
 -- This week
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Hui Ling Chua', 'huiling.chua@gmail.com', 'Completed', 7.80, DATEADD(DAY, -1, GETDATE()));
+VALUES (2, 'Hui Ling Chua', 'huiling.chua@gmail.com', 'Cancelled', 7.80, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 2, 6.00),
 (SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.80);
@@ -379,25 +379,25 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 -- ===== StallID 3 (Zhen Zhen Porridge) =====
 -- Today
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Completed', 9.50, DATEADD(HOUR, -5, GETDATE()));
+VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Pending', 9.50, DATEADD(HOUR, -5, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 1, 4.50),
 (SCOPE_IDENTITY(), 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Completed', 8.50, DATEADD(HOUR, -2, GETDATE()));
+VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Preparing', 8.50, DATEADD(HOUR, -2, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 28, 'Seafood Porridge', 8.50, 1, 8.50);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Wan Ting Foo', 'wanting.foo@gmail.com', 'Completed', 8.00, GETDATE());
+VALUES (3, 'Wan Ting Foo', 'wanting.foo@gmail.com', 'Ready', 8.00, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50),
 (SCOPE_IDENTITY(), 25, 'Fish Porridge', 6.00, 1, 6.00);
 
 -- This week
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Nabila Hassan', 'nabila.hassan@gmail.com', 'Completed', 8.50, DATEADD(DAY, -1, GETDATE()));
+VALUES (3, 'Nabila Hassan', 'nabila.hassan@gmail.com', 'Cancelled', 8.50, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 26, 'Mixed Pork Porridge', 5.50, 1, 5.50),
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50);
