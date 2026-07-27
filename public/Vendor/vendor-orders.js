@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
         Cancelled: 'status-cancelled',
     };
 
+    // Statuses a vendor is allowed to move an order INTO.
     const VENDOR_STATUSES = ['Preparing', 'Ready', 'Completed'];
 
     async function loadOrders() {
@@ -97,8 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="order-col order-col-total">Total</span>
                     <span class="order-record-divider"></span>
                     <span class="order-col order-col-status">Status</span>
-                    <span class="order-record-divider"></span>
-                    <span class="order-col order-col-action">Action</span>
                 </li>
                 ${orders.map(o => `
                     <li class="order-record" data-order-id="${o.OrderID}">
@@ -109,11 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span class="order-col order-col-total">${formatMoney(o.TotalAmount)}</span>
                         <span class="order-record-divider"></span>
                         <span class="order-col order-col-status">
-                            <span class="status-badge ${STATUS_CLASS[o.OrderStatus] || ''}">${o.OrderStatus}</span>
-                        </span>
-                        <span class="order-record-divider"></span>
-                        <span class="order-col order-col-action">
-                            ${buildActionHtml(o)}
+                            ${buildStatusHtml(o)}
                         </span>
                     </li>
                 `).join('')}
@@ -125,7 +120,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const select = li.querySelector('.status-select');
                 if (select) {
-                    select.addEventListener('change', () => updateStatus(o.OrderID, select.value));
+                    // Set initial badge colour to match the order's current status
+                    select.classList.add(STATUS_CLASS[o.OrderStatus] || '');
+                    select.addEventListener('change', () => {
+                        // Optimistic recolour immediately on selection
+                        Object.values(STATUS_CLASS).forEach(c => select.classList.remove(c));
+                        select.classList.add(STATUS_CLASS[select.value] || '');
+                        updateStatus(o.OrderID, select.value);
+                    });
                 }
 
                 const refundBtn = li.querySelector('.refund-button');
@@ -139,24 +141,41 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function buildActionHtml(order) {
+    // The Status column itself is now the control - no separate Action column.
+    // - Pending/Preparing/Ready: a dropdown styled as the coloured status badge,
+    //   letting the vendor pick the next stage directly from the status itself.
+    // - Completed: a plain static badge, nothing left to change.
+    // - Cancelled: a plain static badge, plus the Refund button (or "Refunded"
+    //   label) stacked underneath it, since there's no Action column anymore.
+    function buildStatusHtml(order) {
         if (order.OrderStatus === 'Cancelled') {
-            if (order.IsRefunded) {
-                return '<span class="refunded-label">Refunded</span>';
-            }
-            return '<button class="refund-button">Refund</button>';
+            const belowHtml = order.IsRefunded
+                ? '<span class="refunded-label">Refunded</span>'
+                : '<button class="refund-button">Refund</button>';
+            return `
+                <span class="status-wrapper">
+                    <span class="status-badge status-cancelled">Cancelled</span>
+                    ${belowHtml}
+                </span>
+            `;
         }
 
         if (order.OrderStatus === 'Completed') {
-            return '-';
+            return `<span class="status-badge status-completed">Completed</span>`;
         }
 
-        // Pending, Preparing, Ready - vendor can progress the status
-        const options = VENDOR_STATUSES.map(s =>
-            `<option value="${s}" ${s === order.OrderStatus ? 'selected' : ''}>${s}</option>`
-        ).join('');
+        // Pending, Preparing, Ready - vendor can progress the status directly
+        // from this dropdown. Current status is always shown as the first
+        // (selected) option, even if it's "Pending" which isn't itself a
+        // choice the vendor can move back into.
+        const allOptions = [order.OrderStatus, ...VENDOR_STATUSES.filter(s => s !== order.OrderStatus)];
+        const seen = new Set();
+        const optionsHtml = allOptions
+            .filter(s => (seen.has(s) ? false : seen.add(s)))
+            .map(s => `<option value="${s}" ${s === order.OrderStatus ? 'selected' : ''}>${s}</option>`)
+            .join('');
 
-        return `<select class="status-select"><option value="" disabled ${!VENDOR_STATUSES.includes(order.OrderStatus) ? 'selected' : ''}>Update status...</option>${options}</select>`;
+        return `<select class="status-select">${optionsHtml}</select>`;
     }
 
     async function updateStatus(orderId, status) {

@@ -2,6 +2,7 @@ USE hawker_db;
 GO
 
 -- Drop all tables in reverse dependency order (for re-runnability)
+DROP TABLE IF EXISTS dbo.Refund;
 DROP TABLE IF EXISTS dbo.FeedbackReply;
 DROP TABLE IF EXISTS dbo.Feedback;
 DROP TABLE IF EXISTS dbo.HygieneGrade;
@@ -611,5 +612,14 @@ CREATE TABLE dbo.FeedbackReply (
     FeedbackID  INT NOT NULL,
     Content     VARCHAR(1000) NOT NULL,
     CONSTRAINT FK_FeedbackReply_Feedback FOREIGN KEY (FeedbackID) REFERENCES dbo.Feedback(FeedbackID) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE dbo.Refund (
+    RefundID     INT IDENTITY(1,1) PRIMARY KEY,
+    OrderID      INT NOT NULL UNIQUE,   -- One order = one refund
+    Amount       DECIMAL(10,2) NOT NULL,
+    RefundDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_Refund_Order FOREIGN KEY (OrderID) REFERENCES dbo.Orders(OrderID)
 );
 GO
