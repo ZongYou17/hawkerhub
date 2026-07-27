@@ -46,7 +46,8 @@ const upload = require("./middlewares/upload");
 const {
     validateMenuItemBody,
     validateFeedbackSubmit,
-    validateFeedbackReply
+    validateFeedbackReply,
+    validateOrderStatus
 } = require("./middlewares/vendorValidation");
 
 // Routes Start Here vv
@@ -121,7 +122,7 @@ app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeControl
 
 // Vendor Orders + Refunds (Vendor Management) - Zong You
 app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
-app.put("/orders/:id/status", validateIdParam("id"), vendorOrderController.updateOrderStatus);
+app.put("/orders/:id/status", validateIdParam("id"), validateOrderStatus, vendorOrderController.updateOrderStatus);
 app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
 app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 
