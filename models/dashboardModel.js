@@ -7,6 +7,11 @@ const connectionConfig = { ...dbConfig, port: dbConfig.options.port };
 // column. The real schema (Database-Schema.sql) is:
 //   dbo.Orders (OrderID, PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 //   dbo.OrderItems (OrderItemID, OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal)
+//
+// ZY ADDED: every query below now excludes refunded orders (via NOT IN against
+// the Refund table), so sales figures automatically re-adjust downward the
+// moment a vendor processes a refund - no manual re-sync needed since these
+// are live queries.
 
 async function getSalesSummary(stallId) {
     const connection = await sql.connect(connectionConfig);
@@ -20,6 +25,7 @@ async function getSalesSummary(stallId) {
                     ISNULL(AVG(TotalAmount), 0) AS AverageOrderValue
                 FROM dbo.Orders
                 WHERE StallID = @StallID
+                    AND OrderID NOT IN (SELECT OrderID FROM Refund)
             `);
 
         const topItemResult = await connection.request()
@@ -30,6 +36,7 @@ async function getSalesSummary(stallId) {
                 JOIN dbo.Orders o ON oi.OrderID = o.OrderID
                 JOIN MenuItem mi ON oi.MenuItemID = mi.MenuItemID
                 WHERE o.StallID = @StallID
+                    AND o.OrderID NOT IN (SELECT OrderID FROM Refund)
                 GROUP BY mi.ItemName
                 ORDER BY TotalQuantitySold DESC
             `);
@@ -66,7 +73,9 @@ async function getDailySales(stallId) {
                 ISNULL(SUM(o.TotalAmount), 0) AS Revenue
             FROM RangeDates rd
             LEFT JOIN dbo.Orders o
-                ON CAST(o.OrderDateTime AS DATE) = rd.SaleDate AND o.StallID = @StallID
+                ON CAST(o.OrderDateTime AS DATE) = rd.SaleDate
+                AND o.StallID = @StallID
+                AND o.OrderID NOT IN (SELECT OrderID FROM Refund)
             GROUP BY rd.SaleDate
             ORDER BY rd.SaleDate ASC
         `);
@@ -81,7 +90,9 @@ async function getWeeklyPerformance(stallId) {
             .query(`
                 SELECT ISNULL(SUM(TotalAmount), 0) AS Revenue
                 FROM dbo.Orders
-                WHERE StallID = @StallID AND OrderDateTime >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                WHERE StallID = @StallID
+                    AND OrderDateTime >= DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                    AND OrderID NOT IN (SELECT OrderID FROM Refund)
             `);
 
         const lastWeekResult = await connection.request()
@@ -92,6 +103,7 @@ async function getWeeklyPerformance(stallId) {
                 WHERE StallID = @StallID
                     AND OrderDateTime >= DATEADD(DAY, -13, CAST(GETDATE() AS DATE))
                     AND OrderDateTime < DATEADD(DAY, -6, CAST(GETDATE() AS DATE))
+                    AND OrderID NOT IN (SELECT OrderID FROM Refund)
             `);
 
         const thisWeekRevenue = thisWeekResult.recordset[0].Revenue;
@@ -137,6 +149,7 @@ async function getPopularItems(stallId, limit) {
             WHERE o.StallID = @StallID
                 AND o.OrderDateTime >= @RangeStart
                 AND o.OrderDateTime < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+                AND o.OrderID NOT IN (SELECT OrderID FROM Refund)
             GROUP BY mi.MenuItemID, mi.ItemName, mi.Price
             ORDER BY TotalQuantitySold DESC
         `);
@@ -161,6 +174,7 @@ async function getPeakHours(stallId, limit) {
             WHERE StallID = @StallID
                 AND OrderDateTime >= @RangeStart
                 AND OrderDateTime < DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
+                AND OrderID NOT IN (SELECT OrderID FROM Refund)
             GROUP BY DATEPART(HOUR, OrderDateTime)
             ORDER BY OrderCount DESC
         `);
