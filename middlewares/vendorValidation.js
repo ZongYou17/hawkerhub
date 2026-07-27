@@ -51,6 +51,11 @@ function validateVendorSearch(req, res, next) {
     next();
 };
 
+// =====================================================================
+// Zong You (Vendor Management & Analytics/Reporting) - validation
+// functions below. Covers Menu Item, Feedback, and Order status routes.
+// =====================================================================
+
 function validateMenuItemBody(req, res, next) {
     const { itemName, price } = req.body;
 
@@ -103,10 +108,27 @@ function validateFeedbackReply(req, res, next) {
     next();
 }
 
+// Validates PUT /orders/:id/status - a vendor can only move an order into
+// Preparing, Ready, or Completed (never back to Pending, and never into
+// Cancelled - that's the patron's own action via Savion's cancelOrder route).
+const VALID_ORDER_STATUSES = ["Preparing", "Ready", "Completed"];
+
+function validateOrderStatus(req, res, next) {
+    const { status } = req.body;
+    if (!status || !VALID_ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: `status must be one of: ${VALID_ORDER_STATUSES.join(", ")}`,
+        });
+    }
+    next();
+}
+
 module.exports = {
     validateMenuItemBody,
     validateFeedbackSubmit,
     validateFeedbackReply,
+    validateOrderStatus,
     validateVendor,
     validateVendorSearch,
 };

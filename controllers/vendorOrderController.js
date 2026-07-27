@@ -11,15 +11,11 @@ async function getIncomingOrders(req, res, next) {
 }
 
 // PUT /orders/:id/status  body: { status }
+// validateOrderStatus middleware already confirmed status is one of
+// Preparing/Ready/Completed before this runs - no need to check again here.
 async function updateOrderStatus(req, res, next) {
     try {
         const { status } = req.body;
-        if (!vendorOrderModel.VALID_VENDOR_STATUSES.includes(status)) {
-            return res.status(400).json({
-                success: false,
-                message: `status must be one of: ${vendorOrderModel.VALID_VENDOR_STATUSES.join(", ")}`,
-            });
-        }
 
         const existing = await vendorOrderModel.getOrderById(req.params.id);
         if (!existing) {
