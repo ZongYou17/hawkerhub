@@ -5,10 +5,11 @@ const connectionConfig = { ...dbConfig, port: dbConfig.options.port };
 
 const VALID_VENDOR_STATUSES = ["Preparing", "Ready", "Completed"];
 
-// Read: vendor's incoming orders for their stall, with refund status attached
+// Read: vendor's incoming orders for their stall, with refund status and
+// each order's line items (for the "Order" column) attached
 async function getOrdersByStall(stallId) {
     const connection = await sql.connect(connectionConfig);
-    const result = await connection.request()
+    const ordersResult = await connection.request()
         .input("StallID", sql.Int, stallId)
         .query(`
             SELECT o.*,
@@ -18,7 +19,27 @@ async function getOrdersByStall(stallId) {
             WHERE o.StallID = @StallID
             ORDER BY o.OrderDateTime DESC
         `);
-    return result.recordset;
+
+    const itemsResult = await connection.request()
+        .input("StallID", sql.Int, stallId)
+        .query(`
+            SELECT oi.OrderID, oi.ItemName, oi.Quantity
+            FROM OrderItems oi
+            JOIN Orders o ON oi.OrderID = o.OrderID
+            WHERE o.StallID = @StallID
+            ORDER BY oi.OrderItemID ASC
+        `);
+
+    const itemsByOrderId = {};
+    for (const item of itemsResult.recordset) {
+        if (!itemsByOrderId[item.OrderID]) itemsByOrderId[item.OrderID] = [];
+        itemsByOrderId[item.OrderID].push(item);
+    }
+
+    return ordersResult.recordset.map(order => ({
+        ...order,
+        Items: itemsByOrderId[order.OrderID] || [],
+    }));
 }
 
 async function getOrderById(orderId) {
