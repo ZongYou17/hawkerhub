@@ -18,6 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const stallController = require("./controllers/stallController");
 const menuController = require("./controllers/menuController");
 const orderController = require("./controllers/orderController");
+const favoriteController = require("./controllers/favoriteController");
 // Controllers - Taylon
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
@@ -41,6 +42,7 @@ const {
     validateOrderHistoryQuery,
     validateUpdateOrder
 } = require("./middlewares/orderValidation");
+const { validateFavorite } = require("./middlewares/favoriteValidation");
 // Middlewares - Zong You
 const upload = require("./middlewares/upload");
 const {
@@ -78,10 +80,17 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
 //orders routes - Savion
 app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
-app.get("/orders/my-history", orderController.getMyOrderHistory);
+app.get("/orders/my-history", authenticateToken, orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
 app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+
+//favorites routes - Savion
+app.post("/favorites", authenticateToken, validateFavorite, favoriteController.addFavorite);
+app.get("/favorites", authenticateToken, favoriteController.getFavorites);
+app.delete("/favorites/:stallId", authenticateToken, validateIdParam("stallId"), favoriteController.removeFavorite);
+
+
 
 // Menu item CRUD (add/edit/delete + image upload + multi-select cuisine tagging) - Zong You
 app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);

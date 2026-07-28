@@ -276,14 +276,14 @@ async function getOrdersByPatronId(patronId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("patronId", sql.Int, patronId)
-            .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
+            .query(`SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
                            o.OrderStatus, o.TotalAmount, o.OrderDateTime
                     FROM Orders o
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
         
-        return result.recordset;
+        const orders =result.recordset;
         
         for (const order of orders) {
             const itemsResult = await connection.request()
