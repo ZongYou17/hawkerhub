@@ -42,9 +42,31 @@ let quantities = {};
 document.addEventListener('DOMContentLoaded', function () {
     loadMenu();
     updateCartCount();
+    updateFavoriteButton();
 });
 
-// NEW: fetches the real menu from the backend instead of relying on hardcoded HTML
+// checks whether this stall is already in the logged-in patron's
+// favorites, and sets the button's look accordingly. Guests (no
+// accessToken) just see the button in its default "not favorited" state,
+// since GET /favorites requires authenticateToken and would 401 for them.
+async function updateFavoriteButton() {
+    const btn = document.getElementById('favorite-btn');
+    if (!isLoggedIn()) {
+        btn.textContent = '🤍 Save';
+        return;
+    }
+
+    try {
+        const favorites = await getFavorites();
+        const isFavorited = favorites.some(f => f.StallID === STALL_ID);
+        btn.textContent = isFavorited ? '❤️ Saved' : '🤍 Save';
+        btn.dataset.favorited = isFavorited;
+    } catch (err) {
+        console.error('Error checking favorite status:', err);
+    }
+}
+
+// fetches the real menu from the backend instead of relying on hardcoded HTML
 async function loadMenu() {
     const menuGrid = document.getElementById('menu-grid');
     try {
