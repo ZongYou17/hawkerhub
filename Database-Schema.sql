@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
 DROP TABLE IF EXISTS dbo.Cuisine;
+DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.OrderItems;
 DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
@@ -113,6 +114,15 @@ CREATE TABLE dbo.OrderItems (
     UnitPrice DECIMAL(10,2) NOT NULL CHECK (UnitPrice >= 0),
     Quantity INT NOT NULL CHECK (Quantity > 0),
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
+);
+GO
+
+CREATE TABLE dbo.Favorite (
+    FavoriteID INT IDENTITY(1,1) PRIMARY KEY,
+    PatronID INT NOT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
+    StallID INT NOT NULL FOREIGN KEY REFERENCES dbo.Stall(StallID),
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT UQ_Favorite_Patron_Stall UNIQUE (PatronID, StallID)  -- can't favorite the same stall twice
 );
 GO
 

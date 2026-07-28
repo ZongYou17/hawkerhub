@@ -1,0 +1,140 @@
+.edit-order-container {
+  padding: 25px;
+  display: flex;
+  justify-content: center;
+}
+
+.edit-order-card {
+  background: white;
+  padding: 24px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 600px;
+}
+
+.edit-order-meta {
+  color: #555;
+  margin-top: -8px;
+  margin-bottom: 20px;
+}
+
+.menu-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.menu-item-row-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-item-row-name {
+  font-weight: bold;
+}
+
+.menu-item-row-price {
+  color: #555;
+  font-size: 0.9em;
+}
+
+.menu-item-row-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty-btn {
+  background-color: #1b5e20;
+  color: white;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.qty-btn:hover {
+  background-color: #164318;
+}
+
+.quantity {
+  min-width: 20px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.edit-order-summary {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 1.1em;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 2px solid #1b5e20;
+}
+
+.edit-order-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.save-order-btn {
+  background-color: #1b5e20;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  flex: 1;
+}
+
+.save-order-btn:hover {
+  background-color: #164318;
+}
+
+.cancel-edit-btn {
+  background-color: white;
+  color: #c62828;
+  border: 1.5px solid #c62828;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  flex: 1;
+}
+
+.cancel-edit-btn:hover {
+  background-color: #c62828;
+  color: white;
+}
+
+.back-to-history-btn {
+  background-color: #1b5e20;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 25px;
+}
+
+.loading-message,
+.error-message {
+  padding: 30px;
+  font-style: italic;
+  color: #555;
+}
