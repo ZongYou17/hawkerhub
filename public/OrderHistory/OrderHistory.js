@@ -213,9 +213,14 @@ function renderOrders() {
     const card = document.createElement("div");
     card.className = "order-card";
 
-    // Only show a Cancel button for orders still in "Pending" status.
+    // Only show a Cancel and Edit button for orders still in "Pending" status
     // Matches the backend rule in cancelOrder() (orderModel.js), which only
     // allows cancelling orders that haven't started preparation yet.
+
+    const editButtonHtml = order.status === "Pending"
+      ? `<button class="edit-order-btn" data-order-id="${order.id}">Edit Order</button>`
+      : "";
+
     const cancelButtonHtml = order.status === "Pending"
       ? `<button class="cancel-order-btn" data-order-id="${order.id}">Cancel Order</button>`
       : "";
@@ -232,11 +237,21 @@ function renderOrders() {
         </span>
       </p>
       <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
-      ${cancelButtonHtml}
+      ${cancelButtonHtml} 
+      ${editButtonHtml}
     `;
     container.appendChild(card);
   });
 }
+
+// Handles the Edit Order button click via event delegation, since order
+// cards are created dynamically each time renderOrders() runs. Navigates to
+// the edit page, which loads the order fresh via GET /orders/:id.
+container.addEventListener("click", (e) => {
+  if (!e.target.classList.contains("edit-order-btn")) return;
+  const orderId = e.target.dataset.orderId;
+  window.location.href = `EditOrder/EditOrder.html?orderId=${orderId}`;
+});
 
 // Handles the cancel button click via event delegation on the container,
 // since order cards are created dynamically each time renderOrders() runs.
