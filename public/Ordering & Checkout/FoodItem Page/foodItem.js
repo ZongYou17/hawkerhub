@@ -8,7 +8,48 @@ let quantities = {};       // { [MenuItemID]: currentQty } - built after menu lo
 document.addEventListener('DOMContentLoaded', () => {
     updateCartCount();
     loadStallAndMenu();
+    updateFavoriteButton();
 });
+
+async function updateFavoriteButton() {
+    const btn = document.getElementById('favorite-btn');
+    if (!isLoggedIn()) {
+        btn.textContent = 'Favourite';
+        return;
+    }
+
+    try {
+        const favorites = await getFavorites();
+        const isFavorited = favorites.some(f => f.StallID === Number(stallId));
+        btn.textContent = isFavorited ? 'Saved' : 'Favorite';
+        btn.dataset.favorited = isFavorited;
+    } catch (err) {
+        console.error('Error checking favorite status:', err);
+    }
+}
+
+// NEW: toggles this stall in/out of favorites
+async function toggleFavorite() {
+    if (!isLoggedIn()) {
+        alert('Please log in to save your favorite stalls.');
+        return;
+    }
+
+    const btn = document.getElementById('favorite-btn');
+    const isFavorited = btn.dataset.favorited === 'true';
+
+    try {
+        if (isFavorited) {
+            await removeFavorite(Number(stallId));
+        } else {
+            await addFavorite(Number(stallId));
+        }
+        updateFavoriteButton();
+    } catch (err) {
+        console.error('Error toggling favorite:', err);
+        alert(err.message || 'Something went wrong. Please try again.');
+    }
+}
  
 async function loadStallAndMenu() {
     try {
