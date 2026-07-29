@@ -37,7 +37,6 @@ Loginform.addEventListener("submit", async (event) => {
         PatronEmail : Email.value.trim(),
         PatronPassword : password.value
     };
-    console.log(LogInDetails);
 
     try {
         const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
@@ -48,28 +47,36 @@ Loginform.addEventListener("submit", async (event) => {
             body : JSON.stringify(LogInDetails),
         });
 
-        const responseBody = response.headers
-        .get("content-type")
-        ?.includes("application/json")
-        ? await response.json()
-        : { message : response.statusText };
+        if (!response.ok) {
+            const responseBody = response.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await response.json()
+                : { message : response.statusText };
 
-        if (response.status === 200) {
-            alert(`Logged In Successfully!`);
-            // cookies or tokens go here
-            console.log(responseBody.message);
-            // window.location.href = "../../Main-Page/MainPage.html"; 
-        } else if (response.status === 404) {
-            console.log(responseBody.message);
-            alert(`Validation Error: ${responseBody.message}`);
-        } else if (response.status === 500) {
-            console.log(responseBody.message);
-            alert(`Internal Server Error!`)
-        } else {
-            throw new Error(
-                `API Error! status: ${response.status}, message : ${responseBody.message}`
-            );
-        }
+            if (response.status === 404) {
+                console.log(responseBody.message);
+                alert(`Validation Error: ${responseBody.message}`);
+            } else if (response.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                );
+            }
+        } 
+        
+
+        const accessToken = await response.json();
+        console.log("accesstoken : ", accessToken);
+        alert(`Logged In Successfully!`);
+
+        // cookies or tokens go here
+        localStorage.setItem("accessToken", accessToken);
+        
+        window.location.href = "../../Main-Page/MainPage.html"; 
+
     } catch (error) {
         console.log(error);
         console.error("Error Logging Patron In:", error);
@@ -77,9 +84,7 @@ Loginform.addEventListener("submit", async (event) => {
     }
 });
 
-const guestBtn = document.querySelector(".Guest-Continue-button");
-
-guestBtn.addEventListener("click", async () => {
+async function guestContinue() {
     try {
         await signInAnonymously(auth);
         alert("✅ Continuing as Guest!");
@@ -87,4 +92,4 @@ guestBtn.addEventListener("click", async () => {
     } catch (err) {
         alert("❌ " + err.message);
     }
-});
+} 

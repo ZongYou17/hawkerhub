@@ -30,10 +30,12 @@ async function getPatronbyId(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Select * From Patrons Where patronID = @id;`;
+        const query = `Select * From Patrons Where PatronID = @id;`;
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
+
+        console.log(result);
 
         return result.recordset[0];
     } catch (error) {
@@ -49,14 +51,15 @@ async function getPatronbyId(id) {
         }
     }
 }
+
 async function searchPatrons(searchTerm) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
         const request = connection.request();
         const query = `SELECT * From Patrons 
-            Where patronName LIKE '%' + @searchTerm + '%'
-            OR patronEmail LIKE '%' + @searchTerm + '%';`;
+            Where PatronName LIKE '%' + @searchTerm + '%'
+            OR PatronEmail LIKE '%' + @searchTerm + '%';`;
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
@@ -79,17 +82,16 @@ async function createPatron(Patron) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Patrons(patronName, patronContactNo, patronEmail, patronPassword)
-            Values(@patronName, @patronContactNo, @patronEmail, @password); Select Scope_Identity() as patronID`;
+        const query = `INSERT INTO Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
+            Values(@patronName, @patronContactNo, @patronEmail, @password); Select Scope_Identity() as PatronID`;
         const request = connection.request();
-        request.input("patronName", Patron.patronName);
-        request.input("patronContactNo", Patron.patronContactNo);
-        request.input("patronEmail", Patron.patronEmail);
-        const hashedPassword = await bcrypt.hash(Patron.patronPassword, 10);
+        request.input("patronName", Patron.PatronName);
+        request.input("patronContactNo", Patron.PatronContactNo);
+        request.input("patronEmail", Patron.PatronEmail);
+        const hashedPassword = await bcrypt.hash(Patron.PatronPassword, 10);
         request.input("password", hashedPassword);
         const result = await request.query(query);
-
-        const patronId = result.recordset[0].patronID;
+        const patronId = result.recordset[0].PatronID;
 
         return await getPatronbyId(patronId);
     } catch (error) {
@@ -111,13 +113,13 @@ async function updatePatron(id, updatedPatron) {
     try {
         connection = await sql.connect(dbConfig);
         const query = `Update Patrons 
-            Set patronName = @name, patronContactNo = @number, patronEmail = @email, patronPassword = @password 
-            Where patronID = @id;`;
+            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password 
+            Where PatronID = @id;`;
         const request = connection.request();
-        const hashedPassword = await bcrypt.hash(updatedPatron.patronPassword, 10);
-        request.input("name", updatedPatron.patronName);
-        request.input("number", updatedPatron.patronContactNo);
-        request.input("email", updatedPatron.patronEmail);
+        const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+        request.input("name", updatedPatron.PatronName);
+        request.input("number", updatedPatron.PatronContactNo);
+        request.input("email", updatedPatron.PatronEmail);
         request.input("password", hashedPassword);
         request.input("id", id);
         const result = await request.query(query);
@@ -141,7 +143,7 @@ async function deletePatron(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `DELETE Patrons Where patronId = @id;`;
+        const query = `DELETE Patrons Where PatronId = @id;`;
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
@@ -163,11 +165,11 @@ async function deletePatron(id) {
 const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
 
 async function LogInPatron(Patron) {
-    const patronEmail = Patron.patronEmail;
+    const patronEmail = Patron.PatronEmail;
     try {
         const patron = await searchPatrons(patronEmail);
-        const patronObject = { userID : patron.patronID };
-        if (await bcrypt.compare(Patron.patronPassword, patron.patronPassword)) {
+        const patronObject = { userID : patron.PatronID , role : "Patron" };
+        if (await bcrypt.compare(Patron.PatronPassword, patron.PatronPassword)) {
             const accessToken = generateAccessToken(patronObject);
             const refreshToken = generateRefreshToken(patronObject);
             await createToken(refreshToken);
@@ -185,9 +187,19 @@ async function createToken(token) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Tokens(RefreshToken) Values(@token);`;
+        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token);`;
         const request = connection.request();
-        request.input("token", token);
+        const temp = token;
+        jswt.verify(token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
+            if (err) {
+                throw err;
+                console.log("error: ", err);
+            } else {
+                request.input("token", token);
+                request.input("id", user.userID);
+                request.input("role", user.role);
+            }
+        })
         const result = await request.query(query);
         console.log("Refresh Token Created Successfully");
     } catch (error) {

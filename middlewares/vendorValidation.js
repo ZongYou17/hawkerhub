@@ -1,27 +1,27 @@
 const Joi = require("joi");
 
 const vendorSchema = Joi.object({
-    vendorName : Joi.string().min(1).max(100).required().messages({
-        "string.base": "vendorName must be a string",
-        "string.empty": "vendorName cannot be empty",
-        "string.min": "vendorName must be at least 1 character long",
-        "string.max": "vendorName cannot exceed 100 characters",
-        "any.required": "vendorName is required",
+    VendorName : Joi.string().min(1).max(100).required().messages({
+        "string.base": "VendorName must be a string",
+        "string.empty": "VendorName cannot be empty",
+        "string.min": "VendorName must be at least 1 character long",
+        "string.max": "VendorName cannot exceed 100 characters",
+        "any.required": "VendorName is required",
     }),
-    vendorContactNo : Joi.string().min(8).max(8).messages({
-        "string.base": "vendorContactNo must be a string",
-        "string.min": "vendorContactNo must be 8 digits",
-        "string.max": "vendorConatctNo must be 8 digits",
+    VendorContactNo : Joi.string().min(8).max(8).messages({
+        "string.base": "VendorContactNo must be a string",
+        "string.min": "VendorContactNo must be 8 digits",
+        "string.max": "VendorConatctNo must be 8 digits",
     }),
-    vendorEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
-        "string.empty": "vendorEmail cannot be empty",
-        "string.base": "vendorEmail must be a string",
-        "string.min": "vendorEmail must be at least 11 characters long",
-        "string.max": "vendorEmail must not exceed 50 characters",
-        "string.pattern.base": "vendorEmail must include @ and .",
-        "any.required": "vendorEmail is required",
+    VendorEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
+        "string.empty": "VendorEmail cannot be empty",
+        "string.base": "VendorEmail must be a string",
+        "string.min": "VendorEmail must be at least 11 characters long",
+        "string.max": "VendorEmail must not exceed 50 characters",
+        "string.pattern.base": "VendorEmail must include @ and .",
+        "any.required": "VendorEmail is required",
     }),
-    vendorPassword : Joi.string().min(8).max(100).required()
+    VendorPassword : Joi.string().min(8).max(100).required()
 });
 
 function validateVendor(req, res, next) {
