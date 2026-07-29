@@ -1,3 +1,6 @@
+-- DO NOT USE
+-- DBCC CheckIdent ('Users',  RESEED, 0);
+
 USE hawker_db;
 GO
 
@@ -66,7 +69,10 @@ Create Table VendorSettings (
 
 Create Table Tokens (
     TokenId int identity(1,1) PRIMARY KEY,
+    UserId int Not Null,
+    UserRole varchar(50) Not Null,
     RefreshToken varchar(255) Not Null,
+    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Admin'))
 );
 GO
 

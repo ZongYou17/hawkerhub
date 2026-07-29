@@ -3,6 +3,7 @@ const sql = require("mssql");
 require("dotenv").config();
 const jswt = require("jsonwebtoken");
 const dbConfig = require("./dbConfig");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.authport || 4000;
@@ -18,15 +19,21 @@ app.use((req, res, next) => {
     }
     next();
 });
-
+app.use(cookieParser());
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
-const { generateAccessToken } = require("./middlewares/LogInValidation");
+const { generateAccessToken, checkRole } = require("./middlewares/LogInValidation");
 
+app.get("/", cookieParser(), (req, res) => {
+    console.log(req.cookies);
+    console.log(req.cookie);
+    res.json(req.cookies);
+});
 app.post("/Patrons/login", PatronController.LogInPatron);
 app.post("Vendors/login", VendorController.LogInVendor);
 app.post("/token", SessionRefresh);
 app.delete("/logout", LogOutUser);
+app.get("/UserRole", checkRole);
 
 async function SessionRefresh(req, res) {
     let connection;

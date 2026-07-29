@@ -72,7 +72,7 @@ async function deleteVendor(req, res) {
 };
 
 async function LogInVendor(req, res) {
-    const Vendor = { vendorEmail : req.body.vendorEmail, vendorPassword : req.body.vendorPassword };
+    const Vendor = { VendorEmail : req.body.VendorEmail, VendorPassword : req.body.VendorPassword };
     try {
         const Tokens = await VendorModel.LogInVendor(Vendor)
         if (Tokens == null) {

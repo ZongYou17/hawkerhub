@@ -23,37 +23,63 @@ function CreateAccount() {
     window.location.href = "../Account-Creation/Account-Create.html"
 }
 
-document.querySelector(".Forgot-User-button").addEventListener("click", ResetUser)
-document.querySelector(".Forgot-Pass-button").addEventListener("click", ResetPass)
-document.querySelector(".Account-Create-button").addEventListener("click", CreateAccount)
+const Loginform = document.getElementById("loginForm");
+const apiBaseUrl = "http://localhost:4000";
 
-const form = document.getElementById("loginForm");
+Loginform.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+    let Errormessage;
 
-    const userID = document.getElementById("userID").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
+    const Email = document.getElementById("userEmail");
+    const password = document.getElementById("password");
+    const LogInDetails = {
+        VendorEmail : Email.value.trim(),
+        VendorPassword : password.value
+    };
 
     try {
-        // 1) Find userID record
-        const userRef = doc(db, "usernames", userID);
-        const snap = await getDoc(userRef);
+        const response = await fetch(`${apiBaseUrl}/vendors/login`, {
+            method : "POST",
+            headers : {
+                "Content-Type" : "application/json",
+            },
+            body : JSON.stringify(LogInDetails),
+        });
 
-        if (!snap.exists()) {
-            throw new Error("Invalid UserID or password.");
-        }
+        if (!response.ok) {
+            const responseBody = response.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await response.json()
+                : { message : response.statusText };
 
-        const { email } = snap.data();
-        if (!email) throw new Error("No email linked to this user.");
+            if (response.status === 404) {
+                console.log(responseBody.message);
+                alert(`Validation Error: ${responseBody.message}`);
+            } else if (response.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                );
+            }
+        } 
+        
 
-        // 2) Login with email behind the scenes
-        await signInWithEmailAndPassword(auth, email, password);
+        const { accessToken, refreshToken } = await response.json();
 
-        alert("✅ Logged in successfully!");
-        window.location.href = "../../Main-Page/MainPage.html";
+        alert(`status : ${response.status} Logged In Successfully!`);
 
-    } catch (err) {
-        alert("❌ " + err.message);
+        // cookies or tokens go here
+        console.log(accessToken, refreshToken);
+        localStorage.setItem("accessToken", accessToken);
+        // window.location.href = "../../Main-Page/MainPage.html"; 
+
+    } catch (error) {
+        console.log(error);
+        console.error("Error Logging Patron In:", error);
+        alert(`Failed to Log-In Patron: ${error.message}`);
     }
 });
