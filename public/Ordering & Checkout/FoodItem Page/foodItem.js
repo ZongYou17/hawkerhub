@@ -123,11 +123,22 @@ function showCartNotification() {
     notification.classList.add('show');
     setTimeout(() => notification.classList.remove('show'), 2000);
 }
- 
+
+function orderHistory() {
+    window.location.href = '../../OrderHistory/OrderHistory.html';
+}
+
+function showFavorites() {
+    window.location.href = '../Favorite/Favorite.html';
+}
+
 function showCart() {
     window.location.href = '../Cart/Cart.html';
 }
- 
+
+function feedback() {
+    window.location.href = '../../Feedback/feedback.html';
+}
 function goBack() {
     window.history.back();
 }
