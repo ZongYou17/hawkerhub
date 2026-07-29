@@ -21,16 +21,20 @@ async function getRentalHistory(req, res, next) {
     }
 }
 
-// POST /stalls/:stallId/rentals/renew  body: { months, monthlyAmount }
-async function renewRental(req, res, next) {
+// GET /rentals/:id
+// Read-only lookup so a vendor can track/check another rental agreement's
+// details for their own records. Vendors cannot create or renew agreements
+// themselves - that stays with the operator - this is tracking only.
+async function trackRental(req, res, next) {
     try {
-        const { months, monthlyAmount } = req.body;
-        const newRentalId = await rentalModel.renew(req.params.stallId, Number(months), Number(monthlyAmount));
-        const newRental = await rentalModel.getById(newRentalId);
-        res.status(201).json({ success: true, message: "Rental agreement renewed", data: newRental });
+        const rental = await rentalModel.getById(req.params.id);
+        if (!rental) {
+            return res.status(404).json({ success: false, message: "No rental agreement found with that ID" });
+        }
+        res.json({ success: true, data: rental });
     } catch (err) {
         next(err);
     }
 }
 
-module.exports = { getActiveRental, getRentalHistory, renewRental };
+module.exports = { getActiveRental, getRentalHistory, trackRental };

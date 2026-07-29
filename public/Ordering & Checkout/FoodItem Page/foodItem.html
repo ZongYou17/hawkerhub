@@ -14,9 +14,10 @@
             <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'">Hawker Hub</button>
             <button class="Normal-login">Login</button>
             <button class="vendor-login">Vendor Login</button>
-            <button class="Order-history">Order History</button>
+            <button class="Order-history" onclick="orderHistory()">Order History</button>
+            <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
             <button class="Cart" onclick="showCart()"> Cart (<span id="cart-count">0</span>) </button>
-            <button class="Feedback"> Feedback </button>
+            <button class="Feedback" onclick="feedback()"> Feedback </button>
         </div>
     </header>
 
@@ -24,6 +25,7 @@
     <section class="stall-header">
         <div class="stall-header-content">
             <button class="back-button" onclick="goBack()">← Back to Stalls</button>
+            <button class="favorite-btn" id="favorite-btn" onclick="toggleFavorite()">Favorite</button>
             <h1 id="stall-name">Loading...</h1>
             <p id="stall-address" class="address"></p>
         </div>

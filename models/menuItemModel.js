@@ -6,6 +6,11 @@ const dbConfig = require("../dbConfig");
 // dbConfig.js itself (as requested) - we just copy it up here before connecting.
 const connectionConfig = { ...dbConfig, port: dbConfig.options.port };
 
+// FIXED: previously selected mi.Description, mi.Category, mi.Likes, mi.CreatedAt,
+// mi.UpdatedAt - none of those columns exist on MenuItem in Database-Schema.sql.
+// MenuItem only has: MenuItemID, StallID, ItemName, Price, IsAvailable, ImagePath.
+// Every query below now matches the real table exactly.
+
 async function getMenuItemsByStall(stallId) {
     const connection = await sql.connect(connectionConfig);
     try {
@@ -19,8 +24,8 @@ async function getMenuItemsByStall(stallId) {
                 LEFT JOIN MenuItemCuisine mic ON mi.MenuItemID = mic.MenuItemID
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.StallID = @StallID
-                GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
+                GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Price,
+                         mi.IsAvailable, mi.ImagePath
                 ORDER BY mi.MenuItemID DESC
             `);
         return result.recordset;
@@ -28,7 +33,6 @@ async function getMenuItemsByStall(stallId) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -45,19 +49,19 @@ async function getMenuItemById(menuItemId) {
                 LEFT JOIN MenuItemCuisine mic ON mi.MenuItemID = mic.MenuItemID
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
                 WHERE mi.MenuItemID = @MenuItemID
-                GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Description, mi.Price,
-                         mi.Category, mi.ImagePath, mi.Likes, mi.IsAvailable, mi.CreatedAt, mi.UpdatedAt
+                GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Price,
+                         mi.IsAvailable, mi.ImagePath
             `);
         return result.recordset[0];
     } catch (err) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
-async function createMenuItem({ stallId, itemName, description, price, category, imagePath, cuisineIds }) {
+// POST /menu-items: stallId, itemName, price, imagePath, cuisineIds
+async function createMenuItem({ stallId, itemName, price, imagePath, cuisineIds }) {
     const connection = await sql.connect(connectionConfig);
     const transaction = new sql.Transaction(connection);
     await transaction.begin();
@@ -66,14 +70,12 @@ async function createMenuItem({ stallId, itemName, description, price, category,
         const insertResult = await new sql.Request(transaction)
             .input("StallID", sql.Int, stallId)
             .input("ItemName", sql.VarChar, itemName)
-            .input("Description", sql.VarChar, description || null)
             .input("Price", sql.Decimal(10, 2), price)
-            .input("Category", sql.VarChar, category || null)
             .input("ImagePath", sql.VarChar, imagePath || null)
             .query(`
-                INSERT INTO MenuItem (StallID, ItemName, Description, Price, Category, ImagePath)
+                INSERT INTO MenuItem (StallID, ItemName, Price, ImagePath)
                 OUTPUT INSERTED.MenuItemID
-                VALUES (@StallID, @ItemName, @Description, @Price, @Category, @ImagePath)
+                VALUES (@StallID, @ItemName, @Price, @ImagePath)
             `);
 
         const newMenuItemId = insertResult.recordset[0].MenuItemID;
@@ -93,11 +95,11 @@ async function createMenuItem({ stallId, itemName, description, price, category,
         await transaction.rollback();
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
-async function updateMenuItem(menuItemId, { itemName, description, price, category, imagePath, isAvailable, cuisineIds }) {
+// PUT /menu-items/:id: itemName, price, imagePath, isAvailable, cuisineIds
+async function updateMenuItem(menuItemId, { itemName, price, imagePath, isAvailable, cuisineIds }) {
     const connection = await sql.connect(connectionConfig);
     const transaction = new sql.Transaction(connection);
     await transaction.begin();
@@ -106,20 +108,15 @@ async function updateMenuItem(menuItemId, { itemName, description, price, catego
         await new sql.Request(transaction)
             .input("MenuItemID", sql.Int, menuItemId)
             .input("ItemName", sql.VarChar, itemName)
-            .input("Description", sql.VarChar, description || null)
             .input("Price", sql.Decimal(10, 2), price)
-            .input("Category", sql.VarChar, category || null)
             .input("ImagePath", sql.VarChar, imagePath)
             .input("IsAvailable", sql.Bit, isAvailable)
             .query(`
                 UPDATE MenuItem
                 SET ItemName = @ItemName,
-                    Description = @Description,
                     Price = @Price,
-                    Category = @Category,
                     ImagePath = COALESCE(@ImagePath, ImagePath),
-                    IsAvailable = @IsAvailable,
-                    UpdatedAt = GETDATE()
+                    IsAvailable = @IsAvailable
                 WHERE MenuItemID = @MenuItemID
             `);
 
@@ -141,7 +138,6 @@ async function updateMenuItem(menuItemId, { itemName, description, price, catego
         await transaction.rollback();
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -161,7 +157,6 @@ async function deleteMenuItem(menuItemId) {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 
@@ -174,7 +169,6 @@ async function getAllCuisines() {
         console.error("Database Error:", err);
         throw err;
     } finally {
-        await connection.close();
     }
 }
 

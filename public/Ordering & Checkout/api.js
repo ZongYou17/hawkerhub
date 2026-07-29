@@ -2,8 +2,13 @@
 // e.g. <script src="../api.js"></script> then <script src="SelectStall.js"></script>
  
 async function apiRequest(url, options = {}) {
+    const authToken = localStorage.getItem('accessToken');
+
     const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {})
+        },
         ...options
     });
  
@@ -14,6 +19,30 @@ async function apiRequest(url, options = {}) {
     }
  
     return data;
+}
+
+// quick check used to decide whether to show favorite/login-gated UI.
+function isLoggedIn() {
+    return !!localStorage.getItem('accessToken');
+}
+
+// shared Favorites helpers — one place for every stall/menu page and
+// the Favorites list page to call, matching POST/GET/DELETE /favorites.
+async function addFavorite(stallId) {
+    return apiRequest('/favorites', {
+        method: 'POST',
+        body: JSON.stringify({ stallId })
+    });
+}
+
+async function removeFavorite(stallId) {
+    return apiRequest(`/favorites/${stallId}`, {
+        method: 'DELETE'
+    });
+}
+
+async function getFavorites() {
+    return apiRequest('/favorites');
 }
 
 // Shared checkout call - used by every payment method's confirm handler.
@@ -39,8 +68,11 @@ async function submitOrder(customerName, email) {
         method: 'POST',
         body: JSON.stringify(payload)
     });
- 
-    localStorage.setItem('lastOrderIds', JSON.stringify(result.orders.map(o => o.OrderID)));
+
+    const newOrderIds = result.orders.map(o => o.orderId);
+    const existingIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
+
+    sessionStorage.setItem('myOrderIds', JSON.stringify([...existingIds, ...newOrderIds]));
     localStorage.removeItem('hawkerCart');
  
     return result;

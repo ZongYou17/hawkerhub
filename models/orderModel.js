@@ -1,7 +1,7 @@
 const sql = require("mssql");
 const dbConfig = require("../dbConfig");
 
-// ordersData: array of { stallId, customerName, Email, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
+// ordersData: array of { stallId, partonId, customerName, Email, totalAmount, items: [{menuItemId, itemName, unitPrice, quantity, subtotal}] }
 // Creates one order per stall, all within a single atomic transaction.
 async function createOrders(ordersData) {
     let connection;
@@ -17,12 +17,13 @@ async function createOrders(ordersData) {
             const orderRequest = new sql.Request(transaction);
             const orderResult = await orderRequest
                 .input("stallId", sql.Int, order.stallId)
+                .input("patronId", sql.Int, order.patronId || null)
                 .input("customerName", sql.NVarChar, order.customerName)
                 .input("customerEmail", sql.NVarChar, order.customerEmail)
                 .input("totalAmount", sql.Decimal(10, 2), order.totalAmount)
-                .query(`INSERT INTO Orders (StallID, CustomerName, Email, TotalAmount)
+                .query(`INSERT INTO Orders (StallID, PatronID, CustomerName, Email, TotalAmount)
                         OUTPUT INSERTED.OrderID, INSERTED.OrderDateTime, INSERTED.OrderStatus
-                        VALUES (@stallId, @customerName, @customerEmail, @totalAmount)`);
+                        VALUES (@stallId, @patronId, @customerName, @customerEmail, @totalAmount)`);
 
             const newOrderId = orderResult.recordset[0].OrderID;
 
@@ -116,7 +117,7 @@ async function getOrdersByIds(orderIds) {
         });
 
         const result = await request.query(`
-            SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
+            SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
                    o.OrderStatus, o.TotalAmount, o.OrderDateTime
             FROM Orders o
             JOIN Stall s ON o.StallID = s.StallID
@@ -124,7 +125,16 @@ async function getOrdersByIds(orderIds) {
             ORDER BY o.OrderDateTime DESC
         `);
 
-        return result.recordset;
+        const orders = result.recordset;
+
+        for (const order of orders) {
+            const itemsResult = await connection.request()
+                .input("orderId", sql.Int, order.OrderID)
+                .query(`SELECT ItemName, Quantity FROM OrderItems WHERE OrderID = @orderId`);
+            order.items = itemsResult.recordset;
+        }
+        
+        return orders;
     } catch (err) {
         console.error("Error in getOrdersByIds:", err);
         throw err;
@@ -258,7 +268,40 @@ async function updateOrderItems(orderId, newItems) {
         }
     }
 }
-    */
+*/
+
+async function getOrdersByPatronId(patronId) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const result = await connection.request()
+            .input("patronId", sql.Int, patronId)
+            .query(`SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
+                           o.OrderStatus, o.TotalAmount, o.OrderDateTime
+                    FROM Orders o
+                    JOIN Stall s ON o.StallID = s.StallID
+                    WHERE o.PatronID = @patronId
+                    ORDER BY o.OrderDateTime DESC`);
+        
+        const orders =result.recordset;
+        
+        for (const order of orders) {
+            const itemsResult = await connection.request()
+                .input("orderId", sql.Int, order.OrderID)
+                .query(`SELECT ItemName, Quantity FROM OrderItems WHERE OrderID = @orderId`);
+            order.items = itemsResult.recordset;
+        }
+
+        return orders;
+    } catch (err) {
+        console.error("Error in getOrdersByPatronId:", err);
+        throw err;
+    } finally {
+        if (connection) {
+            connection.close();
+        }
+    }
+}
 
 
 module.exports = {
@@ -266,5 +309,7 @@ module.exports = {
     getOrderById,
     getOrdersByIds,
     cancelOrder,
-    updateOrderItems
+    updateOrderItems,
+    getOrdersByPatronId
+    // deleteOrder
 };

@@ -42,19 +42,17 @@
                 </div>
             </div>
 
+            <!-- CHANGED: added ids to the summary values so Success.js can
+                 populate them with the real order totals instead of $0.00 -->
             <div class="order-summary success-summary">
                 <h3>Payment Summary</h3>
                 <div class="summary-row">
                     <span>Subtotal</span>
-                    <span>$0.00</span>
-                </div>
-                <div class="summary-row">
-                    <span>Service Fee</span>
-                    <span>$0.00</span>
+                    <span id="successSubtotal">$0.00</span>
                 </div>
                 <div class="summary-row total">
                     <span>Total Paid</span>
-                    <span>$0.00</span>
+                    <span id="successTotal">$0.00</span>
                 </div>
             </div>
 
@@ -74,6 +72,9 @@
         </div>
     </div>
 
-    <script src="Success-Firebase.js"></script>
+    <!-- CHANGED: removed Success-Firebase.js (leftover from an earlier,
+         unrelated semester project) - replaced with Success.js, which
+         reads real order data from this project's own backend/localStorage -->
+    <script src="Success.js"></script>
 </body>
 </html>

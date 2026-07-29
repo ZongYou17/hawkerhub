@@ -38,6 +38,10 @@ function showOrderHistory() {
     window.location.href = "../OrderHistory/OrderHistory.html";
 }
 
+function showFavorites() {
+    window.location.href = "../Ordering & Checkout/Favorite/Favorite.html";
+}
+
 // Simulated cart (only for demo)
 function viewCart() {
     const cart = [

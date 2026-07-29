@@ -30,7 +30,7 @@ app.get("/", cookieParser(), (req, res) => {
     res.json(req.cookies);
 });
 app.post("/Patrons/login", PatronController.LogInPatron);
-app.post("Vendors/login", VendorController.LogInVendor);
+app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/token", SessionRefresh);
 app.delete("/logout", LogOutUser);
 app.get("/UserRole", checkRole);

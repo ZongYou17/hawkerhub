@@ -62,21 +62,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     const currentRentalDetails = document.getElementById('currentRentalDetails');
     const pastRentalsList = document.getElementById('pastRentalsList');
-    const renewAgreementBtn = document.getElementById('renewAgreement');
-
-    const renewModal = document.getElementById('renewModal');
-    const closeRenewModalBtn = document.querySelector('.close-renew-modal');
-    const cancelRenewBtn = document.getElementById('cancelRenew');
-    const confirmRenewBtn = document.getElementById('confirmRenew');
-    const renewSuccess = document.getElementById('renewSuccess');
-    const closeRenewSuccessBtn = document.getElementById('closeRenewSuccess');
-
-    const modalCurrentEndDate = document.getElementById('modalCurrentEndDate');
-    const modalCurrentFee = document.getElementById('modalCurrentFee');
-    const modalCurrentStatus = document.getElementById('modalCurrentStatus');
-    const totalAmountEl = document.getElementById('totalAmount');
-    const newEndDateEl = document.getElementById('newEndDate');
-    const amountPaidEl = document.getElementById('amountPaid');
 
     let activeRental = null; // holds the currently loaded active rental agreement
 
@@ -89,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function formatMoney(amount) {
-        return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        return `$${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
     }
 
     function daysUntil(dateStr) {
@@ -126,9 +111,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (remaining < 0) {
             statusHtml = `<span class="status-unrenewed">Expired</span>`;
         } else if (remaining <= 14) {
-            statusHtml = `<span class="status-expiring">Expiring <span class="days-left"><b>(${remaining} days left)</b></span></span>`;
+            statusHtml = `<span class="status-expiring">Expiring <span class="days-left"><b>(${remaining}</b> days left<b>)</b></span></span>`;
         } else {
-            statusHtml = `<span class="status-active">Active <span class="days-left">(${remaining} days left)</span></span>`;
+            statusHtml = `<span class="status-active">Active <span class="days-left"><b>(${remaining}</b> days left<b>)</b></span></span>`;
         }
 
         currentRentalDetails.innerHTML = `
@@ -141,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span class="detail-value">${formatDate(rental.EndDate)}</span>
             </li>
             <li>
-                <span class="detail-label">Monthly rental fee:</span>
+                <span class="detail-label">Rental fee:</span>
                 <span class="detail-value">${formatMoney(rental.RentalAmount)}</span>
             </li>
             <li>
@@ -152,12 +137,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ============================================================
-    // Load + render rental history
+    // Load + render rental history (most recent to oldest, numbered)
     // ============================================================
     async function loadRentalHistory() {
         try {
             const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/history`);
             const json = await res.json();
+            // Backend already orders by StartDate DESC (most recent first);
+            // keep only the ones that aren't the current active agreement.
             const history = (json.data || []).filter(r => r.Status !== 'Active');
 
             if (history.length === 0) {
@@ -165,108 +152,31 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            pastRentalsList.innerHTML = history
-                .map(r => `<li class="past-rental-item">${formatDate(r.StartDate)} - ${formatDate(r.EndDate)}</li>`)
-                .join('');
+            pastRentalsList.innerHTML = `
+                <li class="rental-record rental-record-columns-header">
+                    <span class="rental-col rental-col-number">Number</span>
+                    <span class="rental-record-divider"></span>
+                    <span class="rental-col rental-col-date">Date</span>
+                    <span class="rental-record-divider"></span>
+                    <span class="rental-col rental-col-price">Price</span>
+                </li>
+                ${history
+                    .map((r, index) => `
+                        <li class="rental-record">
+                            <span class="rental-col rental-col-number">${index + 1}.</span>
+                            <span class="rental-record-divider"></span>
+                            <span class="rental-col rental-col-date">${formatDate(r.StartDate)} - ${formatDate(r.EndDate)} <span class="status-unrenewed">(${r.Status})</span></span>
+                            <span class="rental-record-divider"></span>
+                            <span class="rental-col rental-col-price">${formatMoney(r.RentalAmount)}</span>
+                        </li>
+                    `)
+                    .join('')}
+            `;
         } catch (err) {
             pastRentalsList.innerHTML = `<li class="past-rental-item">Failed to load rental history.</li>`;
             console.error(err);
         }
     }
-
-    // ============================================================
-    // Renew modal
-    // ============================================================
-    function updateRenewOptionAmounts() {
-        if (!activeRental) return;
-        const monthlyRate = Number(activeRental.RentalAmount);
-
-        document.querySelectorAll('.option-amount').forEach(el => {
-            const months = Number(el.getAttribute('data-months'));
-            el.textContent = formatMoney(monthlyRate * months);
-        });
-
-        updateTotalAmount();
-    }
-
-    function updateTotalAmount() {
-        if (!activeRental) return;
-        const selectedMonths = Number(document.querySelector('input[name="renewOption"]:checked').value);
-        const monthlyRate = Number(activeRental.RentalAmount);
-        totalAmountEl.textContent = formatMoney(monthlyRate * selectedMonths);
-    }
-
-    function openRenewModal() {
-        if (!activeRental) {
-            alert('No active rental agreement to renew.');
-            return;
-        }
-        modalCurrentEndDate.textContent = formatDate(activeRental.EndDate);
-        modalCurrentFee.textContent = formatMoney(activeRental.RentalAmount);
-
-        const remaining = daysUntil(activeRental.EndDate);
-        modalCurrentStatus.textContent = remaining < 0 ? 'Expired' : `Expiring in ${remaining} days`;
-
-        updateRenewOptionAmounts();
-        renewModal.classList.add('show');
-    }
-
-    function closeRenewModal() {
-        renewModal.classList.remove('show');
-    }
-
-    function closeRenewSuccessModal() {
-        renewSuccess.classList.remove('show');
-    }
-
-    renewAgreementBtn.addEventListener('click', openRenewModal);
-    closeRenewModalBtn.addEventListener('click', closeRenewModal);
-    cancelRenewBtn.addEventListener('click', closeRenewModal);
-    closeRenewSuccessBtn.addEventListener('click', closeRenewSuccessModal);
-
-    document.querySelectorAll('input[name="renewOption"]').forEach(radio => {
-        radio.addEventListener('change', updateTotalAmount);
-    });
-
-    confirmRenewBtn.addEventListener('click', async function () {
-        if (!activeRental) return;
-
-        const months = Number(document.querySelector('input[name="renewOption"]:checked').value);
-        const monthlyAmount = Number(activeRental.RentalAmount);
-
-        confirmRenewBtn.textContent = 'Renewing...';
-        confirmRenewBtn.disabled = true;
-
-        try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/renew`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ months, monthlyAmount }),
-            });
-
-            if (!res.ok) throw new Error('Renewal request failed');
-            const json = await res.json();
-            const newRental = json.data;
-
-            newEndDateEl.textContent = formatDate(newRental.EndDate);
-            amountPaidEl.textContent = formatMoney(monthlyAmount * months);
-
-            closeRenewModal();
-            renewSuccess.classList.add('show');
-
-            await loadActiveRental();
-            await loadRentalHistory();
-        } catch (err) {
-            alert('Failed to renew rental agreement. Please try again.');
-            console.error(err);
-        } finally {
-            confirmRenewBtn.textContent = 'Confirm Renewal';
-            confirmRenewBtn.disabled = false;
-        }
-    });
-
-    renewModal.addEventListener('click', e => { if (e.target === renewModal) closeRenewModal(); });
-    renewSuccess.addEventListener('click', e => { if (e.target === renewSuccess) closeRenewSuccessModal(); });
 
     // ============================================================
     // Init

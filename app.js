@@ -18,6 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const stallController = require("./controllers/stallController");
 const menuController = require("./controllers/menuController");
 const orderController = require("./controllers/orderController");
+const favoriteController = require("./controllers/favoriteController");
 // Controllers - Taylon
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
@@ -25,8 +26,10 @@ const VendorController = require("./controllers/VendorController");
 const menuItemController = require("./controllers/menuItemController");
 const rentalController = require("./controllers/rentalController");
 const dashboardController = require("./controllers/dashboardController");
-const inspectionController = require("./controllers/inspectionController");
+const hygieneController = require("./controllers/hygieneController");
 const feedbackController = require("./controllers/feedbackController");
+const homeController = require("./controllers/homeController");
+const vendorOrderController = require("./controllers/vendorOrderController");
 
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
@@ -39,13 +42,14 @@ const {
     validateOrderHistoryQuery,
     validateUpdateOrder
 } = require("./middlewares/orderValidation");
+const { validateFavorite } = require("./middlewares/favoriteValidation");
 // Middlewares - Zong You
 const upload = require("./middlewares/upload");
 const {
     validateMenuItemBody,
-    validateRentalRenew,
     validateFeedbackSubmit,
-    validateFeedbackReply
+    validateFeedbackReply,
+    validateOrderStatus
 } = require("./middlewares/vendorValidation");
 
 // Routes Start Here vv
@@ -76,9 +80,17 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
 //orders routes - Savion
 app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
+app.get("/orders/my-history", authenticateToken, orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
-app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+
+//favorites routes - Savion
+app.post("/favorites", authenticateToken, validateFavorite, favoriteController.addFavorite);
+app.get("/favorites", authenticateToken, favoriteController.getFavorites);
+app.delete("/favorites/:stallId", authenticateToken, validateIdParam("stallId"), favoriteController.removeFavorite);
+
+
 
 // Menu item CRUD (add/edit/delete + image upload + multi-select cuisine tagging) - Zong You
 app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);
@@ -91,7 +103,7 @@ app.delete("/menu-items/:id", validateIdParam("id"), menuItemController.deleteMe
 // Rental agreements (active details + history + renew) - Zong You
 app.get("/stalls/:stallId/rentals/active", validateIdParam("stallId"), rentalController.getActiveRental);
 app.get("/stalls/:stallId/rentals/history", validateIdParam("stallId"), rentalController.getRentalHistory);
-app.post("/stalls/:stallId/rentals/renew", validateIdParam("stallId"), validateRentalRenew, rentalController.renewRental);
+app.get("/rentals/:id", validateIdParam("id"), rentalController.trackRental);
 
 // Dashboard: sales summary, daily chart, popular items, peak hours - Zong You
 app.get("/stalls/:stallId/dashboard/summary", validateIdParam("stallId"), dashboardController.getSummary);
@@ -101,16 +113,27 @@ app.get("/stalls/:stallId/dashboard/popular-items", validateIdParam("stallId"), 
 app.get("/stalls/:stallId/dashboard/peak-hours", validateIdParam("stallId"), dashboardController.getPeakHours);
 
 // Inspection history + hygiene grade trends - Zong You
-app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), inspectionController.getInspectionHistory);
-app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), inspectionController.getHygieneGradeHistory);
-app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), inspectionController.getCurrentHygieneGrade);
+app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneController.getInspectionHistory);
+app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
+app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
 
-// Satisfaction dashboard: ratings, complaints, feedback submission + vendor reply - Zong You
+// Satisfaction dashboard: ratings, complaints, feedback submission + multiple vendor replies - Zong You
 app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackController.getFeedbackList);
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
-app.put("/feedback/:id/reply", validateIdParam("id"), validateFeedbackReply, feedbackController.replyToFeedback);
-app.delete("/feedback/:id", validateIdParam("id"), feedbackController.deleteFeedback);
+app.get("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.getReply);
+app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
+app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
+app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.deleteReply);
+
+// Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
+app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
+
+// Vendor Orders + Refunds (Vendor Management) - Zong You
+app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
+app.put("/orders/:id/status", validateIdParam("id"), validateOrderStatus, vendorOrderController.updateOrderStatus);
+app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
+app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);

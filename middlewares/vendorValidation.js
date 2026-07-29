@@ -51,6 +51,11 @@ function validateVendorSearch(req, res, next) {
     next();
 };
 
+// =====================================================================
+// Zong You (Vendor Management & Analytics/Reporting) - validation
+// functions below. Covers Menu Item, Feedback, and Order status routes.
+// =====================================================================
+
 function validateMenuItemBody(req, res, next) {
     const { itemName, price } = req.body;
 
@@ -61,22 +66,6 @@ function validateMenuItemBody(req, res, next) {
     const priceNum = Number(price);
     if (price === undefined || isNaN(priceNum) || priceNum <= 0) {
         return res.status(400).json({ success: false, message: "price must be a positive number" });
-    }
-
-    next();
-}
-
-function validateRentalRenew(req, res, next) {
-    const { months, monthlyAmount } = req.body;
-    const monthsNum = Number(months);
-    const amountNum = Number(monthlyAmount);
-
-    if (!months || isNaN(monthsNum) || ![1, 3, 6].includes(monthsNum)) {
-        return res.status(400).json({ success: false, message: "months must be 1, 3, or 6" });
-    }
-
-    if (!monthlyAmount || isNaN(amountNum) || amountNum <= 0) {
-        return res.status(400).json({ success: false, message: "monthlyAmount must be a positive number" });
     }
 
     next();
@@ -97,11 +86,13 @@ function validateFeedbackSubmit(req, res, next) {
         return res.status(400).json({ success: false, message: "content is required" });
     }
 
-    if (rating !== undefined && rating !== null && rating !== "") {
-        const ratingNum = Number(rating);
-        if (isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
-            return res.status(400).json({ success: false, message: "rating must be between 1 and 5" });
-        }
+    // Rating is compulsory for both Feedback and Complaint
+    if (rating === undefined || rating === null || rating === "") {
+        return res.status(400).json({ success: false, message: "rating is required" });
+    }
+    const ratingNum = Number(rating);
+    if (isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+        return res.status(400).json({ success: false, message: "rating must be between 1 and 5" });
     }
 
     next();
@@ -117,11 +108,27 @@ function validateFeedbackReply(req, res, next) {
     next();
 }
 
+// Validates PUT /orders/:id/status - a vendor can only move an order into
+// Preparing, Ready, or Completed (never back to Pending, and never into
+// Cancelled - that's the patron's own action via Savion's cancelOrder route).
+const VALID_ORDER_STATUSES = ["Preparing", "Ready", "Completed"];
+
+function validateOrderStatus(req, res, next) {
+    const { status } = req.body;
+    if (!status || !VALID_ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: `status must be one of: ${VALID_ORDER_STATUSES.join(", ")}`,
+        });
+    }
+    next();
+}
+
 module.exports = {
     validateMenuItemBody,
-    validateRentalRenew,
     validateFeedbackSubmit,
     validateFeedbackReply,
+    validateOrderStatus,
     validateVendor,
     validateVendorSearch,
 };

@@ -90,6 +90,11 @@
             color: #f39c12;
             font-weight: 600;
         }
+        .status-active {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
         
         .status-unrenewed {
             color: #e74c3c;
@@ -117,6 +122,64 @@
         
         .past-rental-item:last-child {
             border-bottom: none;
+        }
+
+        .rental-record {
+            display: flex;
+            align-items: center;
+            padding: 18px 10px;
+            border-bottom: 2px solid #eee;
+            text-align: left;
+        }
+
+        .rental-record:last-child {
+            border-bottom: none;
+        }
+
+        .rental-record-columns-header {
+            border-bottom: 2px solid #ddd;
+        }
+
+        .rental-record-columns-header .rental-col {
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #0066cc;
+        }
+
+        .rental-col {
+            font-size: 18px;
+        }
+
+        .rental-col-number {
+            flex: 0 0 80px;
+            min-width: 0;
+            color: #222;
+            text-align: center;
+        }
+
+        .rental-col-date {
+            flex: 1 0 0;
+            min-width: 0;
+            font-weight: 700;
+            color: #222;
+            text-align: center;
+        }
+
+        .rental-col-price {
+            flex: 0 0 100px;
+            min-width: 0;
+            font-weight: 700;
+            color: #222;
+            text-align: left;
+        }
+
+        .rental-record-divider {
+            width: 2px;
+            align-self: stretch;
+            background: #ddd;
+            margin: 0 20px;
         }
         
         .renew-button-container {
@@ -588,18 +651,17 @@
             <h1 id="stallNameHeader">Loading...</h1>
             <p id="stallLocationHeader"></p>
         </div>
-        
-        <div class="unit" id="stallUnitHeader"></div>
     </header>
     
     <!-- Navigation -->
     <nav class="nav">
-        <a href="index.html" class="nav-link">Home</a>
+        <a href="vendor-home.html" class="nav-link">Home</a>
+        <a href="vendor-orders.html" class="nav-link">Orders</a>
         <a href="vendor-menu.html" class="nav-link">Menu</a>
-        <a href="vendor-rental.html" class="nav-link active">Rental</a>
         <a href="vendor-dashboard.html" class="nav-link">Dashboard</a>
+        <a href="vendor-hygiene.html" class="nav-link">Hygiene</a>
         <a href="vendor-feedback.html" class="nav-link">Feedback</a>
-        <a href="vendor-inspection.html" class="nav-link">Inspection</a>
+        <a href="vendor-rental.html" class="nav-link active">Rental</a>
     </nav>
     
     <!-- Main Content -->
@@ -626,76 +688,12 @@
                     <h2>Past Rental Agreements</h2>
                 </div>
                 
-                <ul class="past-rentals-list" id="pastRentalsList">
+                <ol class="past-rentals-list" id="pastRentalsList">
                     <li class="past-rental-item">Loading rental history...</li>
-                </ul>
-            </div>
-            
-            <!-- Renew Button -->
-            <div class="renew-button-container">
-                <button id="renewAgreement" class="renew-button">Renew Agreement</button>
+                </ol>
             </div>
         </div>
     </main>
-    
-    <!-- Renew Modal -->
-    <div id="renewModal" class="renew-modal">
-        <div class="renew-modal-content">
-            <div class="renew-modal-header">
-                <h3>Renew Rental Agreement</h3>
-                <button class="close-renew-modal">&times;</button>
-            </div>
-            <div class="renew-modal-body">
-                <div class="agreement-details">
-                    <h4>Current Agreement Details:</h4>
-                    <p><strong>End Date:</strong> <span id="modalCurrentEndDate">-</span></p>
-                    <p><strong>Monthly Fee:</strong> <span id="modalCurrentFee">-</span></p>
-                    <p><strong>Status:</strong> <span id="modalCurrentStatus" class="status-expiring">-</span></p>
-                </div>
-                
-                <div class="renew-options">
-                    <h4>Renewal Options:</h4>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="1" checked>
-                            <strong>1 Month Extension</strong> - <span class="option-amount" data-months="1">$0</span>
-                        </label>
-                    </div>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="3">
-                            <strong>3 Months Extension</strong> - <span class="option-amount" data-months="3">$0</span>
-                        </label>
-                    </div>
-                    <div class="option">
-                        <label>
-                            <input type="radio" name="renewOption" value="6">
-                            <strong>6 Months Extension</strong> - <span class="option-amount" data-months="6">$0</span>
-                        </label>
-                    </div>
-                </div>
-                
-                <div class="total-section">
-                    <p><strong>Total Amount:</strong> <span id="totalAmount">$0</span></p>
-                </div>
-            </div>
-            <div class="renew-modal-footer">
-                <button id="cancelRenew" class="renew-modal-btn cancel-btn">Cancel</button>
-                <button id="confirmRenew" class="renew-modal-btn confirm-btn">Confirm Renewal</button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Success Message -->
-    <div id="renewSuccess" class="renew-success">
-        <div class="renew-success-content">
-            <h3>✓ Agreement Renewed!</h3>
-            <p>Your rental agreement has been renewed successfully.</p>
-            <p>New end date: <span id="newEndDate" class="success-value">-</span></p>
-            <p>Amount paid: <span id="amountPaid" class="success-value">-</span></p>
-            <button id="closeRenewSuccess" class="renew-success-btn">OK</button>
-        </div>
-    </div>
 
     <script src="vendor-rental.js"></script>
 </body>
