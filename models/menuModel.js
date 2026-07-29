@@ -7,7 +7,7 @@ async function getMenuByStall(stallId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("stallId", sql.Int, stallId)
-            .query(`SELECT MenuItemID, StallID, ItemName, Description, Price
+            .query(`SELECT MenuItemID, StallID, ItemName, Price, ImagePath
                     FROM MenuItem
                     WHERE StallID = @stallId AND IsAvailable = 1`);
         return result.recordset;
@@ -27,7 +27,7 @@ async function getMenuItemById(menuItemId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("menuItemId", sql.Int, menuItemId)
-            .query(`SELECT MenuItemID, StallID, ItemName, Description, Price
+            .query(`SELECT MenuItemID, StallID, ItemName, Price, ImagePath
                     FROM MenuItem
                     WHERE MenuItemID = @menuItemId AND IsAvailable = 1`);
         return result.recordset[0];

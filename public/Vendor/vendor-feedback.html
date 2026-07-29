@@ -72,9 +72,8 @@
             font-style: italic;
             color: #666;
             font-size: 16px;
-            position: absolute;
-            bottom: 25px;
-            left: 25px;
+            margin-top: 10px;
+            margin-bottom: 10px;
         }
         
         .reply-button {
@@ -407,8 +406,7 @@
             }
             
             .feedback-author {
-                bottom: 20px;
-                left: 20px;
+                margin-top: 8px;
             }
             
             .reply-button {
@@ -467,8 +465,7 @@
             
             .feedback-author {
                 font-size: 14px;
-                bottom: 18px;
-                left: 18px;
+                margin-top: 6px;
             }
             
             .reply-button {
@@ -524,18 +521,17 @@
             <h1 id="stallNameHeader">Loading...</h1>
             <p id="stallLocationHeader"></p>
         </div>
-        
-        <div class="unit" id="stallUnitHeader"></div>
     </header>
     
     <!-- Navigation -->
     <nav class="nav">
-        <a href="index.html" class="nav-link">Home</a>
+        <a href="vendor-home.html" class="nav-link">Home</a>
+        <a href="vendor-orders.html" class="nav-link">Orders</a>
         <a href="vendor-menu.html" class="nav-link">Menu</a>
-        <a href="vendor-rental.html" class="nav-link">Rental</a>
         <a href="vendor-dashboard.html" class="nav-link">Dashboard</a>
+        <a href="vendor-hygiene.html" class="nav-link">Hygiene</a>
         <a href="vendor-feedback.html" class="nav-link active">Feedback</a>
-        <a href="vendor-inspection.html" class="nav-link">Inspection</a>
+        <a href="vendor-rental.html" class="nav-link">Rental</a>
     </nav>
     
     <!-- Main content -->
@@ -544,7 +540,7 @@
         
         <!-- ZY ADDED: satisfaction summary (Analytics & Reporting scope) -->
         <div class="dashboard-section" style="margin-bottom: 30px; border: 2px solid #ddd; border-radius: 12px; padding: 20px; background: #f9f9f9;">
-            <div style="display:flex; gap: 40px; flex-wrap: wrap; justify-content: center; text-align:center;">
+            <div style="display:flex; flex-wrap: wrap; justify-content: space-between; text-align:center;">
                 <div>
                     <div style="font-size:32px; font-weight:bold; color:#222;" id="avgRatingValue">-</div>
                     <div style="color:#666;">Average Rating</div>
@@ -564,48 +560,10 @@
             </div>
         </div>
 
-        <div style="text-align:center; margin-bottom: 25px;">
-            <button id="openSubmitFeedback" class="text-link" style="border:none; cursor:pointer; font-size:18px;">+ Submit Test Feedback/Complaint</button>
-        </div>
-        
         <div class="feedback-container" id="feedbackContainer">
             <p style="text-align:center; color:#888;">Loading feedback...</p>
         </div>
     </main>
-    
-    <!-- ZY ADDED: Submit Feedback/Complaint Modal (Create) -->
-    <div id="submitModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Submit Test Feedback / Complaint</h3>
-                <button class="close-submit-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div style="margin-bottom: 12px;">
-                    <label style="display:block; margin-bottom:5px; font-weight:bold;">Type:</label>
-                    <select id="submitType" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:4px;">
-                        <option value="Feedback">Feedback</option>
-                        <option value="Complaint">Complaint</option>
-                    </select>
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <label style="display:block; margin-bottom:5px; font-weight:bold;">Customer Name:</label>
-                    <input type="text" id="submitCustomerName" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:4px;" placeholder="e.g., JohnDoe123">
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <label style="display:block; margin-bottom:5px; font-weight:bold;">Rating (1-5, optional):</label>
-                    <input type="number" id="submitRating" min="1" max="5" style="width:100%; padding:8px; border:2px solid #ddd; border-radius:4px;">
-                </div>
-                <div class="feedback-preview">
-                    <textarea id="submitContent" placeholder="Type the feedback/complaint content..." rows="4" style="width:100%; padding:8px;"></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button id="cancelSubmit" class="modal-btn cancel-btn">Cancel</button>
-                <button id="confirmSubmit" class="modal-btn submit-btn">Submit</button>
-            </div>
-        </div>
-    </div>
     
     <!-- Reply Modal -->
     <div id="replyModal" class="modal">

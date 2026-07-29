@@ -14,15 +14,16 @@
             <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'">Hawker Hub</button>
             <button class="Normal-login">Login</button>
             <button class="vendor-login">Vendor Login</button>
-            <button class="Order-history">Order History</button>
+            <button class="Order-history" onclick="orderHistory()">Order History</button>
+            <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
             <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-            <button class="Feedback"> Feedback </button>
+            <button class="Feedback" onclick="feedback()"> Feedback </button>
         </div>
     </header>
 
     <!-- Hawker Centre Header -->
     <section class="hawker-header">
-        <img src="../images/placeholder-hawker.jpg" alt="Hawker Centre" class="stall-image">
+        <img src="images/maxwell/placeholder-hawker.jpg" alt="Hawker Centre" class="stall-image">
         <div class="hawker-header-content">
             <h1 id="hawker-centre-name">Loading...</h1>
             <p class="location" id="hawker-centre-location"></p>
