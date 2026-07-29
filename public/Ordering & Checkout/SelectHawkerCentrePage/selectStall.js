@@ -113,3 +113,15 @@ function updateCartCount() {
 function viewCart() {
     window.location.href = '../Cart/Cart.html';
 }
+
+function orderHistory() {
+    window.location.href = '../../OrderHistory/OrderHistory.html';
+}
+
+function showFavorites() {
+    window.location.href = '../Favorite/Favorite.html';
+}
+
+function feedback() {
+    window.location.href = '../../Feedback/feedback.html';
+}
