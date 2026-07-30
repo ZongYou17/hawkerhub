@@ -4,7 +4,7 @@ const stallModel = require("../models/stallModel");
 // POST /favorites
 async function addFavorite(req, res) {
     try {
-        const patronId = req.user?.patronId;
+        const patronId = req.user.userID;
         if (!patronId) {
             return res.status(401).json({ error: "Authentication required" });
         }
@@ -31,7 +31,7 @@ async function addFavorite(req, res) {
 // GET /favorites
 async function getFavorites(req, res) {
     try {
-        const patronId = req.user?.patronId;
+        const patronId = req.user.userID;
         if (!patronId) {
             return res.status(401).json({ error: "Authentication required" });
         }
@@ -47,7 +47,7 @@ async function getFavorites(req, res) {
 // DELETE /favorites/:stallId
 async function removeFavorite(req, res) {
     try {
-        const patronId = req.user?.patronId;
+        const patronId = req.user.userID;
         if (!patronId) {
             return res.status(401).json({ error: "Authentication required" });
         }

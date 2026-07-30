@@ -23,6 +23,7 @@ function authenticateToken(req, res, next) {
     const token = authHeader && authHeader.split(' ')[1]
     if (token == null) {
         return res.status(401).send("Unauthorized");
+        console.log("Token is null");
     }
     jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
         if (err) {
@@ -32,9 +33,9 @@ function authenticateToken(req, res, next) {
             "GET /Patrons": ["Patron", "Vendor", "Admin"], 
             "PUT /Patrons/[0-9]+": ["Patron"], 
             "GET /orders/my-history": ["Patron"],
-            "GET /favourites":["Patron", "Vendor"],
-            "POST /favourites":["Patron", "Vendor"],
-            "DELETE /favourites/[0-9]+":["Patron", "Vendor"],
+            "GET /favorites":["Patron", "Vendor"],
+            "POST /favorites":["Patron", "Vendor"],
+            "DELETE /favorites/[0-9]+":["Patron", "Vendor"],
         };
 
         const requestedEndpoint = `${req.method} ${req.url}`; // Include method in endpointl;
