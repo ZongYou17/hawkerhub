@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback</title>
+  <link rel="stylesheet" href="feedback.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <h1 data-i18n="feedback.title">Feedback</h1>
+    <button class="back-btn" onclick="goBack()">← Back to Main Page</button>
+  </header>
+
+  <main class="feedback-page">
+    <section class="feedback-form-card">
+      <h2 data-i18n="feedback.formTitle">Leave Feedback</h2>
+      <p class="form-subtitle" data-i18n="feedback.formSubtitle">Rate a dish and let the stall know what you think</p>
+
+      <form id="feedbackForm">
+        <div class="field">
+          <label for="hawkerSelect" data-i18n="feedback.hawkerCentre">Hawker Centre</label>
+          <select id="hawkerSelect" required></select>
+        </div>
+
+        <div class="field">
+          <label for="stallSelect" data-i18n="feedback.stall">Stall</label>
+          <select id="stallSelect" required disabled></select>
+        </div>
+
+        <div class="field">
+          <label for="menuItemSelect" data-i18n="feedback.dish">Dish</label>
+          <select id="menuItemSelect" required disabled></select>
+        </div>
+
+        <div class="field">
+          <label data-i18n="feedback.rating">Rating</label>
+          <div class="star-rating" id="starRating">
+            <button type="button" class="star" data-value="1">★</button>
+            <button type="button" class="star" data-value="2">★</button>
+            <button type="button" class="star" data-value="3">★</button>
+            <button type="button" class="star" data-value="4">★</button>
+          </div>
+          <input type="hidden" id="ratingInput" required>
+        </div>
+
+        <div class="field">
+          <label for="nameInput" data-i18n="feedback.yourName">Your Name</label>
+          <input type="text" id="nameInput" maxlength="100" required>
+        </div>
+
+        <div class="field">
+          <label for="commentInput" data-i18n="feedback.comment">Comment</label>
+          <textarea id="commentInput" maxlength="1000" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" data-i18n="feedback.submit">Submit Feedback</button>
+
+        <div class="form-message" id="formMessage"></div>
+      </form>
+    </section>
+
+    <section class="feedback-list-card">
+      <h2 data-i18n="feedback.recentTitle">Recent Feedback</h2>
+      <div class="rating-summary" id="ratingSummary"></div>
+      <div class="feedback-list" id="feedbackList">
+        <p class="empty" data-i18n="feedback.selectDishPrompt">Select a dish above to see its feedback.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../i18n/translations.js"></script>
+  <script src="../i18n/i18n.js"></script>
+  <script src="feedback.js"></script>
+</body>
+</html>
