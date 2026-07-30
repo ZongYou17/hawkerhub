@@ -150,12 +150,14 @@ document.addEventListener('DOMContentLoaded', async function() {
                     <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
                 </button>
             </div>`;
+        } else if (role === "Guest") {
+            console.log("Guest");
         }
         await checkCookie();
         
     } else {
         alert("Please Log In Or choose to continue as a guest!");
-        window.location.href = `../User-LogIn/Patron`;
+        window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
     }
     updateCartCount();
 });
