@@ -82,11 +82,12 @@ async function createPatron(Patron) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
-            Values(@patronName, @patronContactNo, @patronEmail, @password); Select Scope_Identity() as PatronID`;
+        const query = `INSERT INTO Patrons(PatronName, PatronContactNo, DOB, PatronEmail, PatronPassword)
+            Values(@patronName, @patronContactNo, @Date, @patronEmail, @password); Select Scope_Identity() as PatronID`;
         const request = connection.request();
         request.input("patronName", Patron.PatronName);
         request.input("patronContactNo", Patron.PatronContactNo);
+        request.input("Date", Patron.DOB);
         request.input("patronEmail", Patron.PatronEmail);
         const hashedPassword = await bcrypt.hash(Patron.PatronPassword, 10);
         request.input("password", hashedPassword);

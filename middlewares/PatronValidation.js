@@ -13,6 +13,12 @@ const patronSchema = Joi.object({
         "string.min": "PatronContactNo must be 8 digits",
         "string.max": "PatronConatctNo must be 8 digits",
     }),
+    DOB : Joi.date().iso().raw().min('1-1-1926').max('now').messages({
+        "date.base": "Date of Birth must be a date",
+        "date.format": "Date of Birth must be in a YYYY-MM-DD format",
+        "date.min": "Date of Birth must past 1-1-1926",
+        "date.max": "Date of Birth must be before the current date",
+    }),
     PatronEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
         "string.empty": "PatronEmail cannot be empty",
         "string.base": "PatronEmail must be a string",
@@ -28,6 +34,7 @@ function validatePatron(req, res, next) {
     const { error } = patronSchema.validate(req.body, { abortEarly : false });
     
     if (error) {
+        console.log(error);
         const errorMessage = error.details
         .map((details) => details.message)
         .join(", ");

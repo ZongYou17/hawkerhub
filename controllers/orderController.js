@@ -210,7 +210,7 @@ async function deleteOrder(req, res) {
 async function getMyOrderHistory(req, res) {
     try {
         //req.user = { patronId: 1 };   // TEMPORARY (Testing)
-        const patronId = req.user?.patronId;
+        const patronId = req.user.userID;
         if (!patronId) {
             return res.status(401).json({ error: "Authentication required" });
         }

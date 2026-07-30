@@ -31,6 +31,7 @@ function authenticateToken(req, res, next) {
         const authorizedRoles = {
             "GET /Patrons": ["Patron", "Vendor", "Admin"], 
             "PUT /Patrons/[0-9]+": ["Patron"], 
+            "GET /orders/my-history": ["Patron"],
         };
 
         const requestedEndpoint = `${req.method} ${req.url}`; // Include method in endpointl;

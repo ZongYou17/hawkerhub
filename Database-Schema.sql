@@ -32,6 +32,7 @@ CREATE TABLE Patrons
     PatronName    varchar(100)  not NULL,
     PatronContactNo  char(8)    NULL,
     PatronEmail    varchar(50)    not NULL,
+    DOB DateTime2 Null,
     PatronPassword  varchar(100) Not Null,
     CONSTRAINT PK_Patrons PRIMARY KEY (PatronID),
     CONSTRAINT CHK_Patrons_PatronsEmail Check (PatronEmail Like '%@%'),
@@ -49,6 +50,7 @@ CREATE TABLE Vendors
     VendorName    varchar(100)  not NULL,
     VendorContactNo  char(8)    not NULL,
     VendorEmail    varchar(50)    not NULL,
+    DOB DateTime2 not Null,
     VendorPassword  varchar(100) Not Null,
     CONSTRAINT PK_Vendors PRIMARY KEY (VendorID),
     CONSTRAINT CHK_Vendors_VendorEmail Check (VendorEmail Like '%@%'),
@@ -206,15 +208,19 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALU
 (3, 'Pork Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/porkPorridge.jpg');
 GO
 
--- Passwords may not work because they are not hashed here so u can try the route manually 
+
 INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
 Values
-('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
-('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
-('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
-('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412);
+('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
+('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
+('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
+('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
+('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
+('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
+('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
+('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
+-- Passwords may not work because they are not hashed here so u can try the route manually 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
 Values
 ('Lorem Ipsum1',NULL,'testing123@email.com',12134412),

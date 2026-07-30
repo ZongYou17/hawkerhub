@@ -78,8 +78,15 @@ async function LogInVendor(req, res) {
         if (Tokens == null) {
             return res.status(404).send("Log-In Failed")
         }
+        const access = Tokens.accessToken;
+        const refresh = Tokens.refreshToken;
+
+        res.cookie("refreshToken", refresh, {
+            httpOnly: true,
+            sameSite: "strict",
+            maxAge: 24 * 60 * 60 * 1000,
+        }).status(20).json(access);
         
-        res.status(205).json(Tokens);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Logging User In" });
