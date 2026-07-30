@@ -283,7 +283,7 @@ async function getOrdersByPatronId(patronId) {
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
         
-        const orders =result.recordset;
+        const orders = result.recordset;
         
         for (const order of orders) {
             const itemsResult = await connection.request()

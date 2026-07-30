@@ -57,7 +57,7 @@ const {
 //Patron routes - Taylon
 app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons);
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
-app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
+app.get("/Patrons", PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
 app.put("/Patrons/:id", validatePatronSearch, validatePatron, PatronController.updatePatron);
 app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);
