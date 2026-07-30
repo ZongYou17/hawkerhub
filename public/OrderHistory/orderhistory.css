@@ -1,0 +1,180 @@
+/*
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+}
+
+.navbar {
+  background-color: #1b5e20;
+  color: white;
+  padding: 15px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.controls {
+  background: white;
+  padding: 20px 25px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.orders {
+  padding: 25px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.order-card {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.status.completed {
+  color: green;
+  font-weight: bold;
+}
+
+.status.preparing {
+  color: orange;
+  font-weight: bold;
+}
+
+.clear-btn {
+  background-color: #c62828;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.empty {
+  padding: 30px;
+  font-style: italic;
+  color: #555;
+}
+*/
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+}
+
+.navbar {
+  background-color: #1b5e20;
+  color: white;
+  padding: 15px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.controls {
+  background: white;
+  padding: 20px 25px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.orders {
+  padding: 25px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.order-card {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.status.completed {
+  color: green;
+  font-weight: bold;
+}
+
+.status.preparing {
+  color: orange;
+  font-weight: bold;
+}
+
+/* CHANGED: added color rules for the 3 statuses that were previously unstyled.
+   The Orders table allows 5 statuses total (Pending, Preparing, Ready,
+   Completed, Cancelled), but only Completed/Preparing had colors before. */
+.status.pending {
+  color: #757575; /* grey - order placed but not yet started */
+  font-weight: bold;
+}
+
+.status.ready {
+  color: #1565c0; /* blue - ready for pickup/collection */
+  font-weight: bold;
+}
+
+.status.cancelled {
+  color: #c62828; /* red - matches the existing clear-btn red for a "stop/negative" cue */
+  font-weight: bold;
+}
+
+.clear-btn {
+  background-color: #c62828;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* CHANGED: styling for the per-order "Cancel Order" button added to Pending orders.
+   Kept visually distinct from .clear-btn (which wipes the whole history) so users
+   don't confuse "cancel one order" with "clear all history". */
+.cancel-order-btn {
+  background-color: white;
+  color: #c62828;
+  border: 1.5px solid #c62828;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.cancel-order-btn:hover {
+  background-color: #c62828;
+  color: white;
+}
+
+.empty {
+  padding: 30px;
+  font-style: italic;
+  color: #555;
+}

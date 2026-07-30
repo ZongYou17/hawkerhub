@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawker App Main Page</title>
+    <link rel="stylesheet" href="MainPage.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>   
+            <button class="Normal-login" onclick="showLogin()" data-i18n="nav.login"> Login </button>
+            <button class="vendor-login" onclick="showVendorLogin()" data-i18n="nav.vendorLogin"> Vendor Login </button> 
+
+            
+            <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
+            <button class="Favourites" onclick="showFavourites()" data-i18n="nav.favourites"> ♥ Favourites </button>
+
+            <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+            <span id="lang-switcher-slot"></span>
+        </div>
+    </header>
+
+    <section class="hawker-background-image">
+        <div class="content"></div>
+    </section>
+
+    <!-- Hawker Centres Section -->
+    <section class="hawker-centres-section">
+        <h2 data-i18n="main.browseTitle">Browse Hawker Centres</h2>
+        <p class="section-subtitle" data-i18n="main.browseSubtitle">Select a hawker centre to explore food stalls and order</p>
+        
+        <div class="hawker-grid">
+            <div class="hawker-card" onclick="goToHawkerCentre('maxwell')">
+                <img src="Images/maxwell.jpg" alt="Maxwell Food Centre" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Maxwell Food Centre</h3>
+                    <p class="location">📍 1 Kadayanallur Street</p>
+                    <p class="stall-count">50+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+
+            <div class="hawker-card" onclick="goToHawkerCentre('Lau-Pa-Sat')">
+                <img src="Images/lau-pa-sat.jpg" alt="Lau Pa Sat" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Lau Pa Sat</h3>
+                    <p class="location">📍 18 Raffles Quay</p>
+                    <p class="stall-count">60+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+
+            <div class="hawker-card" onclick="goToHawkerCentre('Chinatown Complex')">
+                <img src="Images/chinatown.jpg" alt="Chinatown Complex" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Chinatown Complex</h3>
+                    <p class="location">📍 335 Smith Street</p>
+                    <p class="stall-count">70+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+
+            <div class="hawker-card" onclick="goToHawkerCentre('tekka')">
+                <img src="Images/tekka.jpg" alt="Tekka Centre" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Tekka Centre</h3>
+                    <p class="location">📍 665 Buffalo Road</p>
+                    <p class="stall-count">45+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+
+            <div class="hawker-card" onclick="goToHawkerCentre('old-airport')">
+                <img src="Images/old-airport.jpg" alt="Old Airport Road" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Old Airport Road</h3>
+                    <p class="location">📍 51 Old Airport Road</p>
+                    <p class="stall-count">100+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+
+            <div class="hawker-card" onclick="goToHawkerCentre('tiong-bahru')">
+                <img src="Images/tiong-bahru.jpg" alt="Tiong Bahru Market" class="hawker-image">
+                <div class="hawker-info">
+                    <h3>Tiong Bahru Market</h3>
+                    <p class="location">📍 30 Seng Poh Road</p>
+                    <p class="stall-count">40+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
+                    <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about">
+        <h2 data-i18n="main.aboutTitle">About the web application</h2>
+        <p data-i18n="main.aboutText">
+            This web application is a Singapore Hawker Centre Management System designed to support customers, 
+            stall owners, operators, and NEA officers through a single digital platform...
+        </p>
+    </section>
+
+    <footer class="footer">
+        <p>HawkerHub 2026</p>
+        <p data-i18n="main.footerTerms">Terms and services</p>
+    </footer>
+
+    <script src="../i18n/translations.js"></script>
+    <script src="../i18n/i18n.js"></script>
+    <script src="../notifications.js"></script>
+    <script src="MainPage.js"></script>
+</body>
+</html>
