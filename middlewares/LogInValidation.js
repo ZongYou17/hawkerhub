@@ -32,6 +32,9 @@ function authenticateToken(req, res, next) {
             "GET /Patrons": ["Patron", "Vendor", "Admin"], 
             "PUT /Patrons/[0-9]+": ["Patron"], 
             "GET /orders/my-history": ["Patron"],
+            "GET /favourites":["Patron", "Vendor"],
+            "POST /favourites":["Patron", "Vendor"],
+            "DELETE /favourites/[0-9]+":["Patron", "Vendor"],
         };
 
         const requestedEndpoint = `${req.method} ${req.url}`; // Include method in endpointl;
