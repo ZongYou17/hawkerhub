@@ -125,7 +125,11 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="menu-item-header">
                 <h3 class="menu-item-title">${escapeHtml(item.ItemName)}</h3>
                 <span class="menu-item-divider"></span>
-                <div class="menu-item-price">$${Number(item.Price).toFixed(2)}</div>
+                <div class="menu-item-price">
+                    <span class="price-display">$${Number(item.Price).toFixed(2)}</span>
+                    <input type="number" class="item-price-input" step="0.01" min="0" value="${Number(item.Price).toFixed(2)}" style="display:none;">
+                    <button type="button" class="edit-price-btn" title="Edit price">&#9998;</button>
+                </div>
             </div>
 
             <div class="menu-item-image">
@@ -228,6 +232,78 @@ document.addEventListener('DOMContentLoaded', function () {
         // Cuisine dropdown -> open/close toggle
         setupCuisineDropdown(card.querySelector('.cuisine-dropdown'));
         renderSelectedCuisineTags(card);
+
+        // Price edit button -> toggles between showing the price and an
+        // editable input; second click (now a checkmark) saves via PUT.
+        const priceDisplay = card.querySelector('.price-display');
+        const priceInput = card.querySelector('.item-price-input');
+        const editPriceBtn = card.querySelector('.edit-price-btn');
+
+        function enterEditMode() {
+            priceDisplay.style.display = 'none';
+            priceInput.style.display = 'inline-block';
+            priceInput.value = Number(item.Price).toFixed(2);
+            priceInput.focus();
+            priceInput.select();
+            editPriceBtn.innerHTML = '&#10003;'; // checkmark
+            editPriceBtn.title = 'Save price';
+        }
+
+        function exitEditMode() {
+            priceInput.style.display = 'none';
+            priceDisplay.style.display = 'inline';
+            editPriceBtn.innerHTML = '&#9998;'; // pencil
+            editPriceBtn.title = 'Edit price';
+        }
+
+        async function savePrice() {
+            const newPrice = parseFloat(priceInput.value);
+            if (isNaN(newPrice) || newPrice <= 0) {
+                alert('Please enter a valid price.');
+                return;
+            }
+
+            const selected = Array.from(card.querySelectorAll('.cuisine-cb:checked')).map(el => el.value);
+
+            try {
+                const formData = new FormData();
+                formData.append('itemName', item.ItemName);
+                formData.append('price', newPrice);
+                formData.append('cuisineIds', JSON.stringify(selected));
+
+                const res = await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
+                    method: 'PUT',
+                    body: formData,
+                });
+                if (!res.ok) throw new Error('Request failed');
+
+                item.Price = newPrice; // keep in sync so cuisine/image updates below send the latest price
+                priceDisplay.textContent = `$${newPrice.toFixed(2)}`;
+                card.querySelector('.remove-item-btn').setAttribute('data-item-price', `$${newPrice.toFixed(2)}`);
+                exitEditMode();
+            } catch (err) {
+                alert('Failed to update price. Please try again.');
+                console.error(err);
+            }
+        }
+
+        editPriceBtn.addEventListener('click', function () {
+            const isEditing = priceInput.style.display !== 'none';
+            if (isEditing) {
+                savePrice();
+            } else {
+                enterEditMode();
+            }
+        });
+
+        priceInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                savePrice();
+            } else if (e.key === 'Escape') {
+                exitEditMode();
+            }
+        });
 
         // Remove button -> open confirm modal
         card.querySelector('.remove-item-btn').addEventListener('click', function () {

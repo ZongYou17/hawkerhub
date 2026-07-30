@@ -91,6 +91,60 @@
             color: #0066cc;
             margin-top: 8px;
             margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .item-price-input {
+            width: 90px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #0066cc;
+            border: 2px solid #cfe2f7;
+            border-radius: 4px;
+            background: #f5f9ff;
+            font-family: inherit;
+            padding: 2px 4px 2px 6px;
+        }
+
+        .item-price-input:focus {
+            border-color: #0066cc;
+            outline: none;
+        }
+
+        .edit-price-btn {
+            background: #0066cc;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            transform: scaleX(-1);
+        }
+
+        .edit-price-btn:hover {
+            background: #0052a3;
+        }
+
+        /* Hide the default number input spin arrows for a cleaner look */
+        .item-price-input::-webkit-outer-spin-button,
+        .item-price-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+        .item-price-input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
         
         .menu-item-image {
