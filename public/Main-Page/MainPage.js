@@ -73,7 +73,7 @@ function viewCart() {
 
 async function getTokenRole(accessToken) {
     try {
-        const roleRequest = await fetch("http://localhost:3000/UserRole", {
+        const roleRequest = await fetch("http://localhost:4000/UserRole", {
         headers : {
             "authorization" : "Bearer " + accessToken
         }});
@@ -109,7 +109,7 @@ async function getTokenRole(accessToken) {
 
 async function checkCookie() {
     try {
-        const cookie = await fetch("http://localhost:3000/");
+        const cookie = await fetch("http://localhost:4000/");
         console.log(cookie.json());
     } catch (error) {
         console.log(error);
