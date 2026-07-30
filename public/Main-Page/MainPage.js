@@ -73,7 +73,7 @@ function viewCart() {
 
 async function getTokenRole(accessToken) {
     try {
-        const roleRequest = await fetch("http://localhost:000/UserRole", {
+        const roleRequest = await fetch("http://localhost:3000/UserRole", {
         headers : {
             "authorization" : "Bearer " + accessToken
         }});
