@@ -76,7 +76,7 @@ async function LogInVendor(req, res) {
     try {
         const Tokens = await VendorModel.LogInVendor(Vendor)
         if (Tokens == null) {
-            return res.status(404).send("Log-In Failed")
+            return res.status(404).json({ message: "Invalid email or password" });
         }
         const access = Tokens.accessToken;
         const refresh = Tokens.refreshToken;
