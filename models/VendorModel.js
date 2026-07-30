@@ -167,6 +167,10 @@ async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
         const vendor = await searchVendors(vendorEmail);
+        if (!vendor) {
+            return null;
+        }
+        const vendor = await searchVendors(vendorEmail);
         const vendorObject = { userID : vendor.VendorID , role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = generateAccessToken(vendorObject);
