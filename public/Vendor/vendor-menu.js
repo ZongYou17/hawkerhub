@@ -137,17 +137,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
             <div class="menu-item-details">
                 <div class="cuisine-types">
-                    <h4>Cuisine type:</h4>
-                    <div class="cuisine-checkboxes">
-                        ${allCuisines.map(c => `
-                            <div class="cuisine-option">
-                                <input type="checkbox" class="cuisine-cb" value="${c.CuisineID}"
-                                    id="item${item.MenuItemID}-cuisine${c.CuisineID}"
-                                    ${selectedCuisineIds.includes(c.CuisineID) ? 'checked' : ''}>
-                                <label for="item${item.MenuItemID}-cuisine${c.CuisineID}">${escapeHtml(c.CuisineName)}</label>
-                            </div>
-                        `).join('')}
+                    <div class="cuisine-dropdown">
+                        <button type="button" class="cuisine-dropdown-toggle">
+                            <span class="cuisine-dropdown-label">Cuisine type</span>
+                            <span class="cuisine-dropdown-arrow">&#9662;</span>
+                        </button>
+                        <div class="cuisine-checkboxes">
+                            ${allCuisines.map(c => `
+                                <div class="cuisine-option">
+                                    <input type="checkbox" class="cuisine-cb" value="${c.CuisineID}"
+                                        id="item${item.MenuItemID}-cuisine${c.CuisineID}"
+                                        ${selectedCuisineIds.includes(c.CuisineID) ? 'checked' : ''}>
+                                    <label for="item${item.MenuItemID}-cuisine${c.CuisineID}">${escapeHtml(c.CuisineName)}</label>
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
+                    <div class="cuisine-selected-list"></div>
                 </div>
             </div>
 
@@ -176,6 +182,39 @@ document.addEventListener('DOMContentLoaded', function () {
         return addCard;
     }
 
+    // Renders the currently checked cuisines as tags in the space below the
+    // dropdown box, so vendors can see them without opening it.
+    function renderSelectedCuisineTags(card) {
+        const listEl = card.querySelector('.cuisine-selected-list');
+        const checked = Array.from(card.querySelectorAll('.cuisine-cb:checked'));
+
+        if (checked.length === 0) {
+            listEl.innerHTML = '<span class="cuisine-selected-empty">No cuisines selected</span>';
+            return;
+        }
+
+        listEl.innerHTML = checked
+            .map(cb => `<span class="cuisine-tag">${cb.nextElementSibling.textContent}</span>`)
+            .join('');
+    }
+
+    // Wires up open/close behavior for a .cuisine-dropdown element.
+    function setupCuisineDropdown(dropdownEl) {
+        const toggleBtn = dropdownEl.querySelector('.cuisine-dropdown-toggle');
+
+        toggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            dropdownEl.classList.toggle('open');
+        });
+
+        // Close the dropdown when clicking anywhere outside it
+        document.addEventListener('click', function (e) {
+            if (!dropdownEl.contains(e.target)) {
+                dropdownEl.classList.remove('open');
+            }
+        });
+    }
+
     function escapeHtml(str) {
         const div = document.createElement('div');
         div.textContent = str;
@@ -186,6 +225,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // Per-card event wiring
     // ============================================================
     function setupCardEvents(card, item) {
+        // Cuisine dropdown -> open/close toggle
+        setupCuisineDropdown(card.querySelector('.cuisine-dropdown'));
+        renderSelectedCuisineTags(card);
+
         // Remove button -> open confirm modal
         card.querySelector('.remove-item-btn').addEventListener('click', function () {
             currentItemIdToRemove = this.getAttribute('data-item-id');
@@ -197,6 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Cuisine checkboxes -> PUT updated cuisine tags immediately
         card.querySelectorAll('.cuisine-cb').forEach(cb => {
             cb.addEventListener('change', async function () {
+                renderSelectedCuisineTags(card);
                 const selected = Array.from(card.querySelectorAll('.cuisine-cb:checked')).map(el => el.value);
                 try {
                     const formData = new FormData();
@@ -273,7 +317,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!currentItemIdToRemove) return;
 
         try {
-            await fetch(`${API_BASE}/menu-items/${currentItemIdToRemove}`, { method: 'DELETE' });
+            const res = await fetch(`${API_BASE}/menu-items/${currentItemIdToRemove}`, { method: 'DELETE' });
+            if (!res.ok) {
+                const body = await res.json().catch(() => ({}));
+                throw new Error(body.message || 'Failed to remove item');
+            }
             removedItemNameDisplay.textContent = itemNameDisplay.textContent;
             removeModal.classList.remove('show');
             removeSuccess.classList.add('show');
@@ -319,10 +367,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             <input type="number" id="newItemPrice" step="0.01" min="0" style="width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 4px; font-size: 14px;" placeholder="e.g., 7.50">
                         </div>
                         <div style="margin-bottom: 15px;">
-                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Category:</label>
-                            <input type="text" id="newItemCategory" style="width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 4px; font-size: 14px;" placeholder="Main / Drink / Dessert">
-                        </div>
-                        <div style="margin-bottom: 15px;">
                             <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Item Image:</label>
                             <div style="border: 2px dashed #ddd; border-radius: 6px; padding: 15px; text-align: center; background: #f9f9f9;">
                                 <div id="imagePreview" style="margin-bottom: 10px; min-height: 80px; display: flex; align-items: center; justify-content: center;">
@@ -340,9 +384,14 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </div>
                         <div>
-                            <label style="display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px;">Cuisine type:</label>
-                            <div class="cuisine-checkboxes">
-                                ${cuisineCheckboxesHtml}
+                            <div class="cuisine-dropdown">
+                                <button type="button" class="cuisine-dropdown-toggle">
+                                    <span class="cuisine-dropdown-label">Cuisine type</span>
+                                    <span class="cuisine-dropdown-arrow">&#9662;</span>
+                                </button>
+                                <div class="cuisine-checkboxes">
+                                    ${cuisineCheckboxesHtml}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -364,6 +413,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const removeImageBtn = document.getElementById('removeImageBtn');
         const imageUpload = document.getElementById('imageUpload');
         const imagePreview = document.getElementById('imagePreview');
+
+        setupCuisineDropdown(addModal.querySelector('.cuisine-dropdown'));
 
         selectedImageFile = null;
 
@@ -411,7 +462,6 @@ document.addEventListener('DOMContentLoaded', function () {
         saveNewItemBtn.addEventListener('click', async function () {
             const name = document.getElementById('newItemName').value.trim();
             const price = parseFloat(document.getElementById('newItemPrice').value);
-            const category = document.getElementById('newItemCategory').value.trim();
 
             if (!name || isNaN(price) || price <= 0) {
                 alert('Please enter a valid name and price.');
@@ -432,7 +482,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 formData.append('stallId', STALL_ID);
                 formData.append('itemName', name);
                 formData.append('price', price);
-                formData.append('category', category);
                 formData.append('cuisineIds', JSON.stringify(selectedCuisineIds));
                 if (selectedImageFile) formData.append('image', selectedImageFile);
 

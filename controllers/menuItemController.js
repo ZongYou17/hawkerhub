@@ -99,13 +99,11 @@ async function deleteMenuItem(req, res) {
             return res.status(404).json({ success: false, message: "Menu item not found" });
         }
 
-        const deleted = await menuItemModel.deleteMenuItem(req.params.id);
+        await menuItemModel.deleteMenuItem(req.params.id);
 
-        if (deleted && existing.ImagePath) {
-            const imagePath = path.join(__dirname, "..", "public", existing.ImagePath);
-            fs.unlink(imagePath, () => {});
-        }
-
+        // Soft delete: the row (and its image) stays in the database since past
+        // orders may still reference this MenuItemID - we only flip IsAvailable
+        // off so it drops out of the vendor's active menu list.
         res.json({ success: true, message: "Menu item deleted" });
     } catch (err) {
         console.log("Controller Error:", err);
