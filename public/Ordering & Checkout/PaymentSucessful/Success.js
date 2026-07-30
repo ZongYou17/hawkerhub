@@ -5,7 +5,10 @@
 // - myOrderIds (set by api.js's submitOrder, after a successful checkout)
 document.addEventListener('DOMContentLoaded', function () {
     displayOrderDetails();
+<<<<<<< HEAD
     startOrderCountdown();
+=======
+>>>>>>> main
 });
 
 function displayOrderDetails() {
@@ -37,6 +40,7 @@ function displayOrderDetails() {
     if (orderTotals) {
         document.getElementById('successSubtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
         document.getElementById('successTotal').textContent = `$${orderTotals.total.toFixed(2)}`;
+<<<<<<< HEAD
 
         if (orderTotals.discount > 0) {
             document.getElementById('successDiscount').textContent = `-$${orderTotals.discount.toFixed(2)}`;
@@ -79,4 +83,7 @@ function startOrderCountdown() {
 
     tick();
     const intervalId = setInterval(tick, 1000);
+=======
+    }
+>>>>>>> main
 }

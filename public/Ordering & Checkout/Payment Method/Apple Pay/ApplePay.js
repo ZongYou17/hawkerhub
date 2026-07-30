@@ -9,7 +9,10 @@ function loadOrderTotals() {
 
     if (orderTotals) {
         document.getElementById('subtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
+<<<<<<< HEAD
         document.getElementById('serviceFee').textContent = `$${orderTotals.serviceFee.toFixed(2)}`;
+=======
+>>>>>>> main
         document.getElementById('totalAmount').textContent = `$${orderTotals.total.toFixed(2)}`;
     } else {
         alert('No order found. Please add items to your cart first.');

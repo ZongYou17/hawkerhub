@@ -8,7 +8,52 @@ let quantities = {};       // { [MenuItemID]: currentQty } - built after menu lo
 document.addEventListener('DOMContentLoaded', () => {
     updateCartCount();
     loadStallAndMenu();
+<<<<<<< HEAD
 });
+=======
+    updateFavoriteButton();
+});
+
+async function updateFavoriteButton() {
+    const btn = document.getElementById('favorite-btn');
+    if (!isLoggedIn()) {
+        btn.textContent = 'Favourite';
+        return;
+    }
+
+    try {
+        const favorites = await getFavorites();
+        const isFavorited = favorites.some(f => f.StallID === Number(stallId));
+        btn.textContent = isFavorited ? 'Saved' : 'Favorite';
+        btn.dataset.favorited = isFavorited;
+    } catch (err) {
+        console.error('Error checking favorite status:', err);
+    }
+}
+
+// NEW: toggles this stall in/out of favorites
+async function toggleFavorite() {
+    if (!isLoggedIn()) {
+        alert('Please log in to save your favorite stalls.');
+        return;
+    }
+
+    const btn = document.getElementById('favorite-btn');
+    const isFavorited = btn.dataset.favorited === 'true';
+
+    try {
+        if (isFavorited) {
+            await removeFavorite(Number(stallId));
+        } else {
+            await addFavorite(Number(stallId));
+        }
+        updateFavoriteButton();
+    } catch (err) {
+        console.error('Error toggling favorite:', err);
+        alert(err.message || 'Something went wrong. Please try again.');
+    }
+}
+>>>>>>> main
  
 async function loadStallAndMenu() {
     try {
@@ -47,9 +92,13 @@ function renderMenu(menuItems) {
         <div class="menu-item">
             <img src="${item.ImagePath || 'images/placeholder-food.jpg'}" alt="${item.ItemName}" class="menu-item-image">
             <div class="menu-item-info">
+<<<<<<< HEAD
                 <div class="menu-item-title-row">
                     <h3>${item.ItemName}</h3>
                 </div>
+=======
+                <h3>${item.ItemName}</h3>
+>>>>>>> main
                 <p class="menu-item-description">${item.Description || ''}</p>
                 <p class="menu-item-price">$${Number(item.Price).toFixed(2)}</p>
                 <div class="add-to-cart-section">
@@ -66,7 +115,11 @@ function renderMenu(menuItems) {
         </div>
     `).join('');
 }
+<<<<<<< HEAD
 
+=======
+ 
+>>>>>>> main
 function escapeQuotes(str) {
     return String(str).replace(/'/g, "\\'");
 }
@@ -125,11 +178,30 @@ function showCartNotification() {
     notification.classList.add('show');
     setTimeout(() => notification.classList.remove('show'), 2000);
 }
+<<<<<<< HEAD
  
 function showCart() {
     window.location.href = '../Cart/Cart.html';
 }
  
+=======
+
+function orderHistory() {
+    window.location.href = '../../OrderHistory/OrderHistory.html';
+}
+
+function showFavorites() {
+    window.location.href = '../Favorite/Favorite.html';
+}
+
+function showCart() {
+    window.location.href = '../Cart/Cart.html';
+}
+
+function feedback() {
+    window.location.href = '../../Feedback/feedback.html';
+}
+>>>>>>> main
 function goBack() {
     window.history.back();
 }

@@ -10,6 +10,7 @@
 <body>
     <header class="navbar">
         <div class="Logo">
+<<<<<<< HEAD
             <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>   
             <button class="Normal-login" onclick="showLogin()" data-i18n="nav.login"> Login </button>
             <button class="vendor-login" onclick="showVendorLogin()" data-i18n="nav.vendorLogin"> Vendor Login </button> 
@@ -21,6 +22,16 @@
             <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
             <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
             <span id="lang-switcher-slot"></span>
+=======
+            <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+            <button class="Normal-login" onclick="showLogin()"> Login </button>
+            <button class="vendor-login" onclick="showVendorLogin()"> Vendor Login </button> 
+
+            <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+            <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
+            <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()"> Feedback </button>
+>>>>>>> main
         </div>
     </header>
 
@@ -30,8 +41,13 @@
 
     <!-- Hawker Centres Section -->
     <section class="hawker-centres-section">
+<<<<<<< HEAD
         <h2 data-i18n="main.browseTitle">Browse Hawker Centres</h2>
         <p class="section-subtitle" data-i18n="main.browseSubtitle">Select a hawker centre to explore food stalls and order</p>
+=======
+        <h2>Browse Hawker Centres</h2>
+        <p class="section-subtitle">Select a hawker centre to explore food stalls and order</p>
+>>>>>>> main
         
         <div class="hawker-grid">
             <div class="hawker-card" onclick="goToHawkerCentre('maxwell')">
@@ -39,8 +55,13 @@
                 <div class="hawker-info">
                     <h3>Maxwell Food Centre</h3>
                     <p class="location">📍 1 Kadayanallur Street</p>
+<<<<<<< HEAD
                     <p class="stall-count">50+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">50+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
 
@@ -49,8 +70,13 @@
                 <div class="hawker-info">
                     <h3>Lau Pa Sat</h3>
                     <p class="location">📍 18 Raffles Quay</p>
+<<<<<<< HEAD
                     <p class="stall-count">60+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">60+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
 
@@ -59,8 +85,13 @@
                 <div class="hawker-info">
                     <h3>Chinatown Complex</h3>
                     <p class="location">📍 335 Smith Street</p>
+<<<<<<< HEAD
                     <p class="stall-count">70+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">70+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
 
@@ -69,8 +100,13 @@
                 <div class="hawker-info">
                     <h3>Tekka Centre</h3>
                     <p class="location">📍 665 Buffalo Road</p>
+<<<<<<< HEAD
                     <p class="stall-count">45+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">45+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
 
@@ -79,8 +115,13 @@
                 <div class="hawker-info">
                     <h3>Old Airport Road</h3>
                     <p class="location">📍 51 Old Airport Road</p>
+<<<<<<< HEAD
                     <p class="stall-count">100+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">100+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
 
@@ -89,8 +130,13 @@
                 <div class="hawker-info">
                     <h3>Tiong Bahru Market</h3>
                     <p class="location">📍 30 Seng Poh Road</p>
+<<<<<<< HEAD
                     <p class="stall-count">40+ <span data-i18n="main.foodStalls">Food Stalls</span></p>
                     <button class="browse-button" data-i18n="main.browseStalls">BROWSE STALLS</button>
+=======
+                    <p class="stall-count">40+ Food Stalls</p>
+                    <button class="browse-button">BROWSE STALLS</button>
+>>>>>>> main
                 </div>
             </div>
         </div>
@@ -98,8 +144,13 @@
 
     <!-- About Section -->
     <section class="about">
+<<<<<<< HEAD
         <h2 data-i18n="main.aboutTitle">About the web application</h2>
         <p data-i18n="main.aboutText">
+=======
+        <h2>About the web application</h2>
+        <p>
+>>>>>>> main
             This web application is a Singapore Hawker Centre Management System designed to support customers, 
             stall owners, operators, and NEA officers through a single digital platform...
         </p>
@@ -107,12 +158,18 @@
 
     <footer class="footer">
         <p>HawkerHub 2026</p>
+<<<<<<< HEAD
         <p data-i18n="main.footerTerms">Terms and services</p>
     </footer>
 
     <script src="../i18n/translations.js"></script>
     <script src="../i18n/i18n.js"></script>
     <script src="../notifications.js"></script>
+=======
+        <p>Terms and services</p>
+    </footer>
+
+>>>>>>> main
     <script src="MainPage.js"></script>
 </body>
 </html>

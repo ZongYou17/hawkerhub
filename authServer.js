@@ -3,6 +3,7 @@ const sql = require("mssql");
 require("dotenv").config();
 const jswt = require("jsonwebtoken");
 const dbConfig = require("./dbConfig");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.authport || 4000;
@@ -18,27 +19,34 @@ app.use((req, res, next) => {
     }
     next();
 });
+app.use(cookieParser());
 
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
-const { generateAccessToken } = require("./middlewares/LogInValidation");
+const { generateAccessToken, checkRole } = require("./middlewares/LogInValidation");
 
+app.get("/", cookieParser(), (req, res) => {
+    console.log(req.cookies);
+    console.log(req.cookie);
+    res.json(req.cookies);
+});
 app.post("/Patrons/login", PatronController.LogInPatron);
 app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/token", SessionRefresh);
 app.delete("/logout", LogOutUser);
+app.get("/UserRole", checkRole);
 
 async function SessionRefresh(req, res) {
     let connection;
     try {
-        if (req.body.Token == null) {
+        if (req.cookies.refreshToken == null) {
             return res.status(404).send();
         }
 
         connection = await sql.connect(dbConfig);
         const query = `Select * From Tokens Where RefreshToken = @token;`;
         const request = await connection.request();
-        request.input("token", req.body.Token);
+        request.input("token", req.cookies.refreshToken);
         const result = await request.query(query);
 
         if (result.recordset.length === 0) {

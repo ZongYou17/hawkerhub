@@ -1,6 +1,7 @@
 const Joi = require("joi");
 
 const vendorSchema = Joi.object({
+<<<<<<< HEAD
     vendorName : Joi.string().min(1).max(100).required().messages({
         "string.base": "vendorName must be a string",
         "string.empty": "vendorName cannot be empty",
@@ -22,6 +23,35 @@ const vendorSchema = Joi.object({
         "any.required": "vendorEmail is required",
     }),
     vendorPassword : Joi.string().min(8).max(100).required()
+=======
+    VendorName : Joi.string().min(1).max(100).required().messages({
+        "string.base": "VendorName must be a string",
+        "string.empty": "VendorName cannot be empty",
+        "string.min": "VendorName must be at least 1 character long",
+        "string.max": "VendorName cannot exceed 100 characters",
+        "any.required": "VendorName is required",
+    }),
+    VendorContactNo : Joi.string().min(8).max(8).messages({
+        "string.base": "VendorContactNo must be a string",
+        "string.min": "VendorContactNo must be 8 digits",
+        "string.max": "VendorConatctNo must be 8 digits",
+    }),
+    DOB : Joi.date().iso().raw().min('1-1-1926').max('now').messages({
+            "date.base": "Date of Birth must be a date",
+            "date.format": "Date of Birth must be in a YYYY-MM-DD format",
+            "date.min": "Date of Birth must past 1-1-1926",
+            "date.max": "Date of Birth must be before the current date",
+    }),
+    VendorEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
+        "string.empty": "VendorEmail cannot be empty",
+        "string.base": "VendorEmail must be a string",
+        "string.min": "VendorEmail must be at least 11 characters long",
+        "string.max": "VendorEmail must not exceed 50 characters",
+        "string.pattern.base": "VendorEmail must include @ and .",
+        "any.required": "VendorEmail is required",
+    }),
+    VendorPassword : Joi.string().min(8).max(100).required()
+>>>>>>> main
 });
 
 function validateVendor(req, res, next) {
@@ -51,6 +81,14 @@ function validateVendorSearch(req, res, next) {
     next();
 };
 
+<<<<<<< HEAD
+=======
+// =====================================================================
+// Zong You (Vendor Management & Analytics/Reporting) - validation
+// functions below. Covers Menu Item, Feedback, and Order status routes.
+// =====================================================================
+
+>>>>>>> main
 function validateMenuItemBody(req, res, next) {
     const { itemName, price } = req.body;
 
@@ -103,6 +141,7 @@ function validateFeedbackReply(req, res, next) {
     next();
 }
 
+<<<<<<< HEAD
 const PROMO_TYPES = ["1FOR1", "10PCT", "20PCT"];
 
 function validatePromotionBody(req, res, next) {
@@ -133,6 +172,20 @@ function validatePromotionUpdate(req, res, next) {
     const { isActive } = req.body;
     if (typeof isActive !== "boolean") {
         return res.status(400).json({ success: false, message: "isActive must be a boolean" });
+=======
+// Validates PUT /orders/:id/status - a vendor can only move an order into
+// Preparing, Ready, or Completed (never back to Pending, and never into
+// Cancelled - that's the patron's own action via Savion's cancelOrder route).
+const VALID_ORDER_STATUSES = ["Preparing", "Ready", "Completed"];
+
+function validateOrderStatus(req, res, next) {
+    const { status } = req.body;
+    if (!status || !VALID_ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: `status must be one of: ${VALID_ORDER_STATUSES.join(", ")}`,
+        });
+>>>>>>> main
     }
     next();
 }
@@ -141,8 +194,14 @@ module.exports = {
     validateMenuItemBody,
     validateFeedbackSubmit,
     validateFeedbackReply,
+<<<<<<< HEAD
     validateVendor,
     validateVendorSearch,
     validatePromotionBody,
     validatePromotionUpdate,
+=======
+    validateOrderStatus,
+    validateVendor,
+    validateVendorSearch,
+>>>>>>> main
 };
