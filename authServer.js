@@ -6,7 +6,7 @@ const dbConfig = require("./dbConfig");
 const cookieParser = require("cookie-parser");
 
 const app = express();
-const port = process.env.authport || 4000;
+const port = process.env.authport || 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
