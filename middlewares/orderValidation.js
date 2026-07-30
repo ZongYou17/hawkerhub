@@ -80,6 +80,7 @@ function validateUpdateOrder(req, res, next) {
     next();
 }
 
+<<<<<<< HEAD
 // Kyran/Jeffy
 // Validates the request body for PUT /orders/:id/status
 const orderStatusSchema = Joi.object({
@@ -98,10 +99,16 @@ function validateOrderStatus(req, res, next) {
     next();
 }
 
+=======
+>>>>>>> main
 module.exports = {
     validateCheckout,
     validateIdParam,
     validateOrderHistoryQuery,
+<<<<<<< HEAD
     validateUpdateOrder,
     validateOrderStatus
+=======
+    validateUpdateOrder
+>>>>>>> main
 };

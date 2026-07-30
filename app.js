@@ -18,6 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const stallController = require("./controllers/stallController");
 const menuController = require("./controllers/menuController");
 const orderController = require("./controllers/orderController");
+const favoriteController = require("./controllers/favoriteController");
 // Controllers - Taylon
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
@@ -33,6 +34,7 @@ const promotionController = require("./controllers/promotionController");
 const notificationController = require("./controllers/notificationController");
 const menuItemFeedbackController = require("./controllers/menuItemFeedbackController");
 
+const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
@@ -52,7 +54,8 @@ const {
     validateFeedbackSubmit,
     validateFeedbackReply,
     validatePromotionBody,
-    validatePromotionUpdate
+    validatePromotionUpdate,
+    validateOrderStatus,
 } = require("./middlewares/vendorValidation");
 const { validateFeedbackBody } = require("./middlewares/menuItemFeedbackValidation");
 
@@ -91,10 +94,10 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
 //orders routes - Savion
 app.post("/orders/checkout", validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
-app.get("/orders/my-history", orderController.getMyOrderHistory);
+app.get("/orders/my-history", authenticateToken, orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
-app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
 
 // Multi-order tracking (real-time status, polled by the frontend) - Kyran/Jeffy
 app.get("/patrons/:patronId/orders/tracking", validateIdParam("patronId"), orderController.trackOrders);
@@ -105,6 +108,13 @@ app.get("/stalls/:stallId/orders/active", validateIdParam("stallId"), orderContr
 app.post("/feedback", validateFeedbackBody, menuItemFeedbackController.createFeedback);
 app.get("/menu-items/:id/feedback", validateIdParam("id"), menuItemFeedbackController.getFeedbackByMenuItem);
 app.get("/stalls/:stallId/feedback/items", validateIdParam("stallId"), menuItemFeedbackController.getFeedbackByStall);
+
+//favorites routes - Savion
+app.post("/favorites", authenticateToken, validateFavorite, favoriteController.addFavorite);
+app.get("/favorites", authenticateToken, favoriteController.getFavorites);
+app.delete("/favorites/:stallId", authenticateToken, validateIdParam("stallId"), favoriteController.removeFavorite);
+
+
 
 // Menu item CRUD (add/edit/delete + image upload + multi-select cuisine tagging) - Zong You
 app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);
@@ -154,6 +164,11 @@ app.delete("/promotions/:id", authenticateToken, validateIdParam("id"), promotio
 app.get("/notifications/broadcast", notificationController.getBroadcastNotifications);
 app.get("/patrons/:patronId/notifications", validateIdParam("patronId"), notificationController.getNotifications);
 app.put("/notifications/:id/read", validateIdParam("id"), notificationController.markRead);
+// Vendor Orders + Refunds (Vendor Management) - Zong You
+app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
+app.put("/orders/:id/status", validateIdParam("id"), validateOrderStatus, vendorOrderController.updateOrderStatus);
+app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
+app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);

@@ -1,7 +1,10 @@
+<<<<<<< HEAD
 import { auth, db } from "/Main-Page/Firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
+=======
+>>>>>>> main
 const avatar = document.getElementById("avatar");
 const userIDText = document.getElementById("userIDText");
 const emailText = document.getElementById("emailText");
@@ -10,6 +13,7 @@ const avatarUrlInput = document.getElementById("avatarUrl");
 const form = document.getElementById("profileForm");
 const logoutBtn = document.getElementById("logoutBtn");
 
+<<<<<<< HEAD
 function fallbackAvatar(letter) {
     // simple default icon using a free initials service
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(letter)}&background=random`;
@@ -67,11 +71,14 @@ form.addEventListener("submit", async (e) => {
     avatar.src = avatarUrlInput.value.trim() || avatar.src;
 });
 
+=======
+>>>>>>> main
 logoutBtn.addEventListener("click", async () => {
     await signOut(auth);
     window.location.href = "/Main-Page/MainPage.html";
 });
 
+<<<<<<< HEAD
 // Home button - go back to main page
 function goHome() {
     console.log("Home Button was pressed");
@@ -88,10 +95,24 @@ function showLogin() {
 function showVendorLogin() {
     console.log("Vendor Button was pressed");
     window.location.href = '../vendor-management/vendor-home.html';
+=======
+function goHome() {
+    window.location.href = 'MainPage.html';
+}
+
+// Vendor login button functionality
+function showVendor() {
+    window.location.href = '../vendor-management/vendor-home.html';
+}
+
+function showVendorLogin() {
+    window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
+>>>>>>> main
 }
 
 // Order history button functionality
 function showOrderHistory() {
+<<<<<<< HEAD
     console.log("Order History Button was pressed");
     window.location.href = "../OrderHistory/OrderHistory.html";
 }
@@ -100,12 +121,25 @@ function showOrderHistory() {
 function feedback() {
     window.location.href = '../Feedback/feedback.html';
     
+=======
+    window.location.href = "../OrderHistory/OrderHistory.html";
+}
+
+function showFavorites() {
+    window.location.href = "../Ordering & Checkout/Favorite/Favorite.html";
+}
+
+// Feedback button functionality
+function feedback() {
+    window.location.href = '../Feedback/feedback.html';
+>>>>>>> main
 }
 // Cart button functionality
 function viewCart() {
     window.location.href = '../Ordering & Checkout/Cart/cart.html';
 }
 
+<<<<<<< HEAD
 const homebutton = document.querySelector(".home-button")
 const loginbutton = document.querySelector(".Normal-login")
 const vendorbutton = document.querySelector(".vendor-login")
@@ -120,6 +154,8 @@ cartbutton.addEventListener("click", viewCart)
 feedbackbutton.addEventListener("click", feedback)
 homebutton.addEventListener("click", goHome)
 
+=======
+>>>>>>> main
 function updateCartCount() {
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -135,7 +171,11 @@ function updateCartCount() {
     }
 }
 
+<<<<<<< HEAD
 const content = document.querySelector(".content")
+=======
+const content = document.querySelector(".content");
+>>>>>>> main
 
 function changeContent() {
     content.classList.replace('content', 'changedcontent');
@@ -145,3 +185,72 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCartCount();
     changeContent();
 });
+<<<<<<< HEAD
+=======
+
+let role;
+document.addEventListener("DOMContentLoaded", async function() {
+    const token = LocalStorage.getItem("accessToken");
+    if (!token) {
+        Alert("Unauthorised, please Log In");
+        window.location.href = `../Patron/Patron-LogIn.html`;
+    };
+    role = await checkRole(token);
+}); 
+
+Form.addEventListener("submit", async (event) => {
+    event.preventdefault() 
+
+    if (!editUser.value) {
+        const finalUser = User;
+    } else {
+        const finalUser = editUser.value;
+    };
+    if (!editNo.value) {
+        const finalNo = Number;
+    } else {
+        const finalNo = editNo.value;
+    };
+    if (!editDOB.value) {
+        const finalDOB = DOB;
+    } else {
+        const finalDOB = editDOB.value;
+    };
+    if (!editEmail.value) {
+        const finalEmail = Email;
+    } else {
+        const finalEmail = editEmail.value;
+    };
+    if (!editPass.value) {
+        const finalPass = Pass;
+    } else {
+        const finalPass = editPass.value;
+    }; 
+
+    if (role === "Patron") {
+        const UpdateDetails = {
+        PatronName : finalName,
+        PatronContactNo : finalNo,
+        DOB : finalDOB,
+        PatronEmail : finalEmail,
+        PatronPassword : finalPassword,
+        }; 
+
+        await updatePatronDetails(UpdateDetails)
+    } else if (role === "Vendor") {
+        const UpdateDetails = {
+        VendorName : finalName,
+        VendorContactNo : finalNo,
+        DOB : finalDOB,
+        VendorEmail : finalEmail,
+        VendorPassword : finalPassword, 
+        };
+        await updateVendorDetails(UpdateDetails)
+    } else if (role === "Guest") {
+        alert("Account Settings are only for registered Users!");
+        window.location.href = `../Patron/Patron-Login`;
+    } else {
+    window.location.href = `../Patron/Patron-Login`;
+    } 
+});
+>>>>>>> main

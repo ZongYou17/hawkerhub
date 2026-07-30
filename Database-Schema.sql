@@ -1,3 +1,6 @@
+-- DO NOT USE
+-- DBCC CheckIdent ('Users',  RESEED, 0);
+
 USE hawker_db;
 GO
 
@@ -5,12 +8,13 @@ GO
 DROP TABLE IF EXISTS dbo.FeedbackReply;
 DROP TABLE IF EXISTS dbo.Feedback;
 DROP TABLE IF EXISTS dbo.MenuItemFeedback;
+DROP TABLE IF EXISTS dbo.Refund;
 DROP TABLE IF EXISTS dbo.HygieneGrade;
 DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
 DROP TABLE IF EXISTS dbo.Cuisine;
-DROP TABLE IF EXISTS dbo.Favourite;
+DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.Notifications;
 DROP TABLE IF EXISTS dbo.Promotion;
 DROP TABLE IF EXISTS dbo.OrderItems;
@@ -31,6 +35,7 @@ CREATE TABLE Patrons
     PatronName    varchar(100)  not NULL,
     PatronContactNo  char(8)    NULL,
     PatronEmail    varchar(50)    not NULL,
+    DOB DateTime2 Null,
     PatronPassword  varchar(100) Not Null,
     CONSTRAINT PK_Patrons PRIMARY KEY (PatronID),
     CONSTRAINT CHK_Patrons_PatronsEmail Check (PatronEmail Like '%@%'),
@@ -48,6 +53,7 @@ CREATE TABLE Vendors
     VendorName    varchar(100)  not NULL,
     VendorContactNo  char(8)    not NULL,
     VendorEmail    varchar(50)    not NULL,
+    DOB DateTime2 not Null,
     VendorPassword  varchar(100) Not Null,
     CONSTRAINT PK_Vendors PRIMARY KEY (VendorID),
     CONSTRAINT CHK_Vendors_VendorEmail Check (VendorEmail Like '%@%'),
@@ -71,7 +77,10 @@ Create Table VendorSettings (
 
 Create Table Tokens (
     TokenId int identity(1,1) PRIMARY KEY,
+    UserId int Not Null,
+    UserRole varchar(50) Not Null,
     RefreshToken varchar(255) Not Null,
+    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Admin'))
 );
 GO
 
@@ -169,19 +178,6 @@ CREATE TABLE dbo.Notifications (
 );
 GO
 
--- Favourite: a patron liking a menu item, so they can find it again later.
--- No patron login is actually wired up on the frontend yet (see PatronID
--- NULL on Orders too), so the frontend mostly drives this off a
--- localStorage-based guest list and only calls this table once a real
--- PatronID exists.
-CREATE TABLE dbo.Favourite (
-    PatronID INT NOT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
-    MenuItemID INT NOT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
-    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT PK_Favourite PRIMARY KEY (PatronID, MenuItemID)
-);
-GO
-
 -- Order tracking: a 15-min countdown starts the moment the order is placed.
 -- Server-authoritative (not just a client-side timer) so it survives a
 -- refresh and can't be spoofed by the browser clock. This is a lightweight
@@ -190,6 +186,19 @@ GO
 -- and patrons poll for near real-time multi-order tracking.
 ALTER TABLE dbo.Orders
 ADD ReadyBy AS DATEADD(MINUTE, 15, OrderDateTime);
+GO
+
+    Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
+);
+GO
+
+CREATE TABLE dbo.Favorite (
+    FavoriteID INT IDENTITY(1,1) PRIMARY KEY,
+    PatronID INT NOT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
+    StallID INT NOT NULL FOREIGN KEY REFERENCES dbo.Stall(StallID),
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT UQ_Favorite_Patron_Stall UNIQUE (PatronID, StallID)  -- can't favorite the same stall twice
+);
 GO
 
 -- Populating the tables with data
@@ -266,14 +275,17 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALU
 (3, 'Pork Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/porkPorridge.jpg');
 GO
 
--- Passwords may not work because they are not hashed here so u can try the route manually 
+
 INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
 Values
-('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
-('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
-('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
-('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412);
+('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
+('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
+('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
+('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
+('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
+('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
+('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
+('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
 -- FIXED (Jeffy): this INSERT previously used NULL for VendorContactNo on
 -- 3 rows, but that column is NOT NULL - the whole INSERT failed silently
@@ -331,7 +343,7 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Completed', 9.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
@@ -402,14 +414,14 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Completed', 6.60, DATEADD(HOUR, -2, GETDATE()));
+VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Preparing', 6.60, DATEADD(HOUR, -2, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 14, 'Bee Hoon (M)', 1.50, 2, 3.00),
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00),
 (SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 1, 0.60);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Faizal Rahman', 'faizal.rahman@gmail.com', 'Completed', 4.90, GETDATE());
+VALUES (2, 'Faizal Rahman', 'faizal.rahman@gmail.com', 'Ready', 4.90, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 15, 'Bee Hoon (L)', 1.50, 1, 1.50),
 (SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 1.20),
@@ -418,7 +430,7 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 
 -- This week
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Hui Ling Chua', 'huiling.chua@gmail.com', 'Completed', 7.80, DATEADD(DAY, -1, GETDATE()));
+VALUES (2, 'Hui Ling Chua', 'huiling.chua@gmail.com', 'Cancelled', 7.80, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 2, 6.00),
 (SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.80);
@@ -468,25 +480,25 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 -- ===== StallID 3 (Zhen Zhen Porridge) =====
 -- Today
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Completed', 9.50, DATEADD(HOUR, -5, GETDATE()));
+VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Pending', 9.50, DATEADD(HOUR, -5, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 1, 4.50),
 (SCOPE_IDENTITY(), 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Completed', 8.50, DATEADD(HOUR, -2, GETDATE()));
+VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Preparing', 8.50, DATEADD(HOUR, -2, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 28, 'Seafood Porridge', 8.50, 1, 8.50);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Wan Ting Foo', 'wanting.foo@gmail.com', 'Completed', 8.00, GETDATE());
+VALUES (3, 'Wan Ting Foo', 'wanting.foo@gmail.com', 'Ready', 8.00, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50),
 (SCOPE_IDENTITY(), 25, 'Fish Porridge', 6.00, 1, 6.00);
 
 -- This week
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Nabila Hassan', 'nabila.hassan@gmail.com', 'Completed', 8.50, DATEADD(DAY, -1, GETDATE()));
+VALUES (3, 'Nabila Hassan', 'nabila.hassan@gmail.com', 'Cancelled', 8.50, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 26, 'Mixed Pork Porridge', 5.50, 1, 5.50),
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50);
@@ -725,4 +737,12 @@ INSERT INTO dbo.MenuItemFeedback (MenuItemID, CustomerName, Comment, Rating) VAL
 (1, 'HungryHawker', 'Chicken rice was fragrant and the chicken was very tender!', 4),
 (1, 'LunchtimeRegular', 'Good but a bit too oily for my liking today.', 3),
 (13, 'BeeHoonFan22', 'Loved the 1-for-1 promo, will definitely order again.', 4);
+GO
+CREATE TABLE dbo.Refund (
+    RefundID     INT IDENTITY(1,1) PRIMARY KEY,
+    OrderID      INT NOT NULL UNIQUE,   -- One order = one refund
+    Amount       DECIMAL(10,2) NOT NULL,
+    RefundDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_Refund_Order FOREIGN KEY (OrderID) REFERENCES dbo.Orders(OrderID)
+);
 GO

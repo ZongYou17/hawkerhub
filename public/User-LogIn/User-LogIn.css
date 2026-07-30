@@ -201,6 +201,11 @@ input:focus::placeholder {
 }
 .Notregistered-area {
     align-self:center;
+<<<<<<< HEAD
+=======
+    justify-content: center;
+    align-items: center;
+>>>>>>> main
     display:flex;
     flex-direction: column;
     width:310px;
@@ -463,6 +468,24 @@ select{
     text-align: left;
     color: #000000;
 }
+<<<<<<< HEAD
+=======
+
+.Back2 {
+    height:40px;
+    font-size: 32px;
+    font-weight: bold;
+    text-align: left;
+    color: #000000;
+    background: transparent;
+    border: transparent;
+}
+.Back2:hover {
+    background-color: #737373;
+    border-radius: 5px;
+}
+
+>>>>>>> main
 .space-between-titleandtext {
     width:400px;
     height:6px;
@@ -506,7 +529,13 @@ select{
     border-radius: 50px;
     border: none;
     color: #FFFFFF;
+<<<<<<< HEAD
 }
+=======
+    margin-bottom: 12px;
+}
+
+>>>>>>> main
 .Sign-Up-text {
     width:100px;
     height:30px;
@@ -536,6 +565,7 @@ select{
     height: 67px;
     display:flex;
 }
+<<<<<<< HEAD
 .Go-Back-button {
     width:30px;
     height:30px;
@@ -550,6 +580,35 @@ select{
 .Go-Back-button:hover {
     background-color: #cfcfcf;
 }
+=======
+.Go-Back-btn {
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height:40px;
+    width:250px;
+    border-radius: 50px;
+    background-color: white;
+    border:transparent;
+    align-self:center;
+    justify-self: center;
+}
+.Go-Back-btn:hover {
+    border: solid 2px;
+    border-color: #737373;
+}
+.Go-Back-btn:active {
+    filter: brightness(0.8);
+}
+.Back-btn-text {
+    width:55px;
+    height:29px;
+    color:black;
+    font-weight:bold;
+    font-size: 24px;
+}
+
+>>>>>>> main
 .Forgot-area {
     width:400px;
     height:400px;
@@ -640,4 +699,30 @@ select{
     width: 100%;
     align-items: flex-start;
     padding:50px;
+<<<<<<< HEAD
+=======
+}
+.ContactNEAspace {
+    display: flex; 
+    flex-wrap: wrap;
+    outline: 1px;
+    color:#000000;
+    height: 40px;
+    width: 350px;
+    background-color: #D9D9D9;
+    border-radius: 2px;
+    justify-content: center;
+    align-items: center;
+}
+.ContactNEAtext {
+    font-size: 24px;
+    font-style: italic;
+    text-decoration: none;
+    color:#000000;
+}
+.NEA {
+    color: #2B0BDC;
+    font-size: 24px;
+    font-style: normal;
+>>>>>>> main
 }

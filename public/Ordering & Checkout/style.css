@@ -503,6 +503,7 @@ body {
     padding: 20px;
 }
 
+<<<<<<< HEAD
 .menu-item-title-row {
     display: flex;
     align-items: center;
@@ -520,6 +521,8 @@ body {
     flex-shrink: 0;
 }
 
+=======
+>>>>>>> main
 .menu-item-info h3 {
     font-size: 18px;
     margin-bottom: 8px;
@@ -1744,3 +1747,28 @@ body {
         font-size: 13px;
     }
 }
+<<<<<<< HEAD
+=======
+
+.back-button:hover {
+    text-decoration: underline;
+}
+
+/* NEW: heart/save toggle button on stall pages (TianTianChickenRice, etc.) */
+.favorite-btn {
+    background: white;
+    border: 1.5px solid #237023;
+    color: #237023;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    float: right;
+}
+
+.favorite-btn:hover {
+    background: #237023;
+    color: white;
+}
+>>>>>>> main
