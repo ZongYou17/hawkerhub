@@ -50,7 +50,7 @@ CREATE TABLE Vendors
     VendorName    varchar(100)  not NULL,
     VendorContactNo  char(8)    not NULL,
     VendorEmail    varchar(50)    not NULL,
-    DOB DateTime2 not Null,
+    DOB DateTime2 Null,
     VendorPassword  varchar(100) Not Null,
     CONSTRAINT PK_Vendors PRIMARY KEY (VendorID),
     CONSTRAINT CHK_Vendors_VendorEmail Check (VendorEmail Like '%@%'),
@@ -84,11 +84,12 @@ GO
 -- Savion
 CREATE TABLE dbo.Stall (
     StallID INT IDENTITY(1,1) PRIMARY KEY,
-    VendorID INT NOT NULL FOREIGN KEY REFERENCES dbo.Vendors(VendorID),
+    VendorID INT NOT NULL, 
     StallName NVARCHAR(100) NOT NULL,
     Location NVARCHAR(255) NULL,
     ImageURL NVARCHAR(255) NULL,
-    IsActive BIT NOT NULL DEFAULT 1
+    IsActive BIT NOT NULL DEFAULT 1,
+    Constraint FK_Stall_Vendor FOREIGN KEY (VendorID) REFERENCES dbo.Vendors(VendorID)
 );
 GO
 
@@ -137,27 +138,49 @@ GO
 
 -- Passwords may not work because they are not hashed here so u can try the route manually 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, DOB, VendorPassword)
-Values
-('Testing123',00011000,'Testing@testmail.com', NULL, '$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
-('Testing223',00011000,'Testin@testmail.com', NULL, '$2b$10$kHmvrsLWwXxYxJFzAICBm.zxP6jXcgNRetd72nxSFe8J65qmU67oW'),
-('Testing323',00011000,'Testi@testmail.com', NULL, '$2b$10$wOpk8vRfBXNuEgLHIr6PCeVI4AAT9A0ODzwoPGy67hHpI3eASitQy'),
-('Testing423',00011000,'Test@testmail.com', NULL, '$2b$10$3wXFR7DM97iWnVktl91KTu78lXrgrPE9WLVAqePzFZZaiYWqMy/Y2'),
-('Testing423',00011000,'Test@testimail.com', NULL, '$2b$10$iml8yoNw3ryojUmJ0fHkxeol8hYW7VHzdZx5o5KJT1.oG1z0BaHcu'),
-('Testing423',00011000,'Test@testinmail.com', NULL, '$2b$10$b8zraoeCGOjW3oXLm6O9.eWEN.LnLImCtwbTHHoph3R2HbrVU9xWW'),
-('Testing523',00011000,'Test@testingmail.com', NULL, '$2b$10$/4WQhbY4EiMjmwMHfLwPneP7uGA1820biCRwoss3rZVOGTWL6CafO');
+VALUES
+('testing1', 91234561, 'tiantian@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing2', 91234562, 'chinastreetfritters@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing3', 91234563, 'zhenzhen@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing4', 91234564, 'friedkwayteow@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing5', 91234565, 'selerarasa@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing6', 91234566, 'maxwellindianmuslim@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing7', 91234567, 'freshsugarcane@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing8', 91234568, 'hotandcolddesserts@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing9', 91234569, 'roasteddelights@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing10', 91234570, 'sataystreet@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing11', 91234571, 'thunderteari@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing12', 91234572, 'butterandcream@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing13', 91234573, 'goldenshoehokkienmee@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing14', 91234574, 'ipohhainanese@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing15', 91234575, 'swatowbaile@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing16', 91234576, 'tehtarik@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing17', 91234577, 'parteaexpress@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing18', 91234578, 'briyanipoint@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing19', 91234579, 'liaofanhawkerchan@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing20', 91234580, 'lianhebenji@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing21', 91234581, 'azizjaffar@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing22', 91234582, 'oldamoychendol@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing23', 91234583, 'the1950scoffee@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing24', 91234584, 'youfufried@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing25', 91234585, 'shanghaifried@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing26', 91234586, 'annchinpopiah@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('testing27', 91234587, 'jiakali@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi');
+GO
+
 
 -- Populating the tables with data
 INSERT INTO dbo.Stall (VendorID, StallName, Location, ImageURL, IsActive) VALUES
 --Maxwell Food Centre--
 (1,'Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
 (2,'China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
-(3'Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
-(4'Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
-(5'Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
-(6'Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
-(7'Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
-(8'Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
-(9'Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
+(3,'Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
+(4,'Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
+(5,'Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
+(6,'Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
+(7,'Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
+(8,'Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
+(9,'Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
 
 --Lau Pa Sat--
 (10,'Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
@@ -566,7 +589,7 @@ CREATE TABLE dbo.HygieneGrade (
     InspectionID    INT NULL,
     Grade           CHAR(1) NOT NULL,      -- A, B, C, D
     StartDate       DATE NOT NULL,
-    EndDate         DATE NOT NULL,`
+    EndDate         DATE NOT NULL,
     CONSTRAINT FK_Hygiene_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
     CONSTRAINT FK_Hygiene_Inspection FOREIGN KEY (InspectionID) REFERENCES dbo.Inspection(InspectionID),
     CONSTRAINT CHK_HygieneGrade_Grade CHECK (Grade IN ('A', 'B', 'C', 'D'))
