@@ -84,6 +84,7 @@ GO
 -- Savion
 CREATE TABLE dbo.Stall (
     StallID INT IDENTITY(1,1) PRIMARY KEY,
+    VendorID INT NOT NULL FOREIGN KEY REFERENCES dbo.Vendors(VendorID),
     StallName NVARCHAR(100) NOT NULL,
     Location NVARCHAR(255) NULL,
     ImageURL NVARCHAR(255) NULL,
@@ -134,40 +135,51 @@ CREATE TABLE dbo.Favorite (
 );
 GO
 
+-- Passwords may not work because they are not hashed here so u can try the route manually 
+INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, DOB, VendorPassword)
+Values
+('Testing123',00011000,'Testing@testmail.com', NULL, '$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
+('Testing223',00011000,'Testin@testmail.com', NULL, '$2b$10$kHmvrsLWwXxYxJFzAICBm.zxP6jXcgNRetd72nxSFe8J65qmU67oW'),
+('Testing323',00011000,'Testi@testmail.com', NULL, '$2b$10$wOpk8vRfBXNuEgLHIr6PCeVI4AAT9A0ODzwoPGy67hHpI3eASitQy'),
+('Testing423',00011000,'Test@testmail.com', NULL, '$2b$10$3wXFR7DM97iWnVktl91KTu78lXrgrPE9WLVAqePzFZZaiYWqMy/Y2'),
+('Testing423',00011000,'Test@testimail.com', NULL, '$2b$10$iml8yoNw3ryojUmJ0fHkxeol8hYW7VHzdZx5o5KJT1.oG1z0BaHcu'),
+('Testing423',00011000,'Test@testinmail.com', NULL, '$2b$10$b8zraoeCGOjW3oXLm6O9.eWEN.LnLImCtwbTHHoph3R2HbrVU9xWW'),
+('Testing523',00011000,'Test@testingmail.com', NULL, '$2b$10$/4WQhbY4EiMjmwMHfLwPneP7uGA1820biCRwoss3rZVOGTWL6CafO');
+
 -- Populating the tables with data
-INSERT INTO dbo.Stall (StallName, Location, ImageURL, IsActive) VALUES
+INSERT INTO dbo.Stall (VendorID, StallName, Location, ImageURL, IsActive) VALUES
 --Maxwell Food Centre--
-('Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
-('China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
-('Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
-('Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
-('Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
-('Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
-('Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
-('Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
-('Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
+(1,'Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
+(2,'China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
+(3'Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
+(4'Fried Kway Teow', 'Maxwell Food Centre', 'Images/maxwell/FriedKwayTeow.jpg', 1),
+(5'Selera Rasa Nasi Lemak', 'Maxwell Food Centre', 'Images/maxwell/SeleraRasaNasiLemak.jpg', 1),
+(6'Maxwell Indian Muslim Food', 'Maxwell Food Centre', 'Images/maxwell/MaxwellIndianMuslimFood.jpg', 1),
+(7'Fresh Sugar Cane Juice', 'Maxwell Food Centre', 'Images/maxwell/FreshSugarCaneJuice.jpg', 1),
+(8'Hot and Cold Desserts', 'Maxwell Food Centre', 'Images/maxwell/HotAndColdDesserts.jpg', 1),
+(9'Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
 
 --Lau Pa Sat--
-('Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
-('Thunder Tea Rice', 'Lau Pa Sat', 'Images/LauPaSat/ThunderTeaRice.jpg', 1),
-('Butter & Cream', 'Lau Pa Sat', 'Images/LauPaSat/Butter&Cream.jpg', 1),
-('Golden Shoe Hokkien Mee', 'Lau Pa Sat', 'Images/LauPaSat/GoldenShoeHokkienMee.jpg', 1),
-('Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 'Images/LauPaSat/IpohHainaneseChickenRice.jpg', 1),
-('Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 'Images/LauPaSat/SwatowBaiLeTeochewBraisedDuck.jpg', 1),
-('Teh Tarik', 'Lau Pa Sat', 'Images/LauPaSat/TehTarik.jpg', 1),
-('Partea Express', 'Lau Pa Sat', 'Images/LauPaSat/ParteaExpress.jpg', 1),
-('Briyani Point Indian Food', 'Lau Pa Sat', 'Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
+(10,'Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
+(11,'Thunder Tea Rice', 'Lau Pa Sat', 'Images/LauPaSat/ThunderTeaRice.jpg', 1),
+(12,'Butter & Cream', 'Lau Pa Sat', 'Images/LauPaSat/Butter&Cream.jpg', 1),
+(13,'Golden Shoe Hokkien Mee', 'Lau Pa Sat', 'Images/LauPaSat/GoldenShoeHokkienMee.jpg', 1),
+(14,'Ipoh Hainanese Chicken Rice', 'Lau Pa Sat', 'Images/LauPaSat/IpohHainaneseChickenRice.jpg', 1),
+(15,'Swatow Bai Le Teochew Braised Duck', 'Lau Pa Sat', 'Images/LauPaSat/SwatowBaiLeTeochewBraisedDuck.jpg', 1),
+(16,'Teh Tarik', 'Lau Pa Sat', 'Images/LauPaSat/TehTarik.jpg', 1),
+(17,'Partea Express', 'Lau Pa Sat', 'Images/LauPaSat/ParteaExpress.jpg', 1),
+(18,'Briyani Point Indian Food', 'Lau Pa Sat', 'Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
 
 -- Chinatown Complex
-('Liao Fan Hawker Chan', 'Chinatown Complex', 'Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
-('Lian He Ben Ji Claypot', 'Chinatown Complex', 'Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
-('Aziz Jaffar Muslim Food', 'Chinatown Complex', 'Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
-('Old Amoy Chendol', 'Chinatown Complex', 'Images/chinatownComplex/OldAmoyChendol.jpg', 1),
-('The 1950s Coffee', 'Chinatown Complex', 'Images/chinatownComplex/The1950sCoffee.jpg', 1),
-('You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 'Images/chinatownComplex/YouFuFriedHokkienPrawnNoodle.jpg', 1),
-('Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 'Images/chinatownComplex/ShanghaiFriedXiaoLongBao.jpg', 1),
-('Ann Chin Popiah', 'Chinatown Complex', 'Images/chinatownComplex/AnnChinPopiah.jpg', 1),
-('Jiakali', 'Chinatown Complex', 'Images/chinatownComplex/Jiakali.jpg', 1);
+(19,'Liao Fan Hawker Chan', 'Chinatown Complex', 'Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
+(20,'Lian He Ben Ji Claypot', 'Chinatown Complex', 'Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
+(21,'Aziz Jaffar Muslim Food', 'Chinatown Complex', 'Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
+(22,'Old Amoy Chendol', 'Chinatown Complex', 'Images/chinatownComplex/OldAmoyChendol.jpg', 1),
+(23,'The 1950s Coffee', 'Chinatown Complex', 'Images/chinatownComplex/The1950sCoffee.jpg', 1),
+(24,'You Fu Fried Hokkien Prawn Noodle', 'Chinatown Complex', 'Images/chinatownComplex/YouFuFriedHokkienPrawnNoodle.jpg', 1),
+(25,'Shanghai Fried Xiao Long Bao', 'Chinatown Complex', 'Images/chinatownComplex/ShanghaiFriedXiaoLongBao.jpg', 1),
+(26,'Ann Chin Popiah', 'Chinatown Complex', 'Images/chinatownComplex/AnnChinPopiah.jpg', 1),
+(27,'Jiakali', 'Chinatown Complex', 'Images/chinatownComplex/Jiakali.jpg', 1);
 GO
 
 INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALUES
@@ -220,14 +232,6 @@ Values
 ('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
 ('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
--- Passwords may not work because they are not hashed here so u can try the route manually 
-INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
-Values
-('Lorem Ipsum1',NULL,'testing123@email.com',12134412),
-('Lorem Ipsum2',12987363,'testing223@testmail.com',12134412),
-('Lorem Ipsum3',NULL,'testing323@freeemail.com',12134412),
-('Lorem Ipsum4',21863131,'testing423@gg.com',12134412),
-('Lorem Ipsum5',NULL,'testing123@wowie.com',12134412);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
@@ -562,7 +566,7 @@ CREATE TABLE dbo.HygieneGrade (
     InspectionID    INT NULL,
     Grade           CHAR(1) NOT NULL,      -- A, B, C, D
     StartDate       DATE NOT NULL,
-    EndDate         DATE NOT NULL,
+    EndDate         DATE NOT NULL,`
     CONSTRAINT FK_Hygiene_Stall FOREIGN KEY (StallID) REFERENCES dbo.Stall(StallID),
     CONSTRAINT FK_Hygiene_Inspection FOREIGN KEY (InspectionID) REFERENCES dbo.Inspection(InspectionID),
     CONSTRAINT CHK_HygieneGrade_Grade CHECK (Grade IN ('A', 'B', 'C', 'D'))
