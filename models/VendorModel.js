@@ -30,7 +30,7 @@ async function getVendorbyId(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Select * From Vendors Where vendorID = @id;`;
+        const query = `Select * From Vendors Where VendorID = @id;`;
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
@@ -55,8 +55,8 @@ async function searchVendors(searchTerm) {
         connection = await sql.connect(dbConfig);
         const request = connection.request();
         const query = `SELECT * From Vendors 
-            Where vendorName LIKE '%' + @searchTerm + '%'
-            OR vendorEmail LIKE '%' + @searchTerm + '%';`;
+            Where VendorName LIKE '%' + @searchTerm + '%'
+            OR VendorEmail LIKE '%' + @searchTerm + '%';`;
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
@@ -79,17 +79,18 @@ async function createVendor(Vendor) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Vendors(vendorName, vendorContactNo, vendorEmail, vendorPassword)
-            Values(@Name, @ContactNo, @Email, @password); Select Scope_Identity() as userID`;
+        const query = `INSERT INTO Vendors(VendorName, VendorContactNo, DOB, VendorEmail, VendorPassword)
+            Values(@Name, @ContactNo, @Date, @Email, @password); Select Scope_Identity() as VendorID`;
         const request = connection.request();
-        request.input("Name", Vendor.vendorName);
-        request.input("ContactNo", Vendor.vendorContactNo);
-        request.input("Email", Vendor.vendorEmail);
-        const hashedPassword = await bcrypt.hash(Vendor.vendorPassword, 10);
+        request.input("Name", Vendor.VendorName);
+        request.input("ContactNo", Vendor.VendorContactNo);
+        request.input("Date", Vendor.DOB);
+        request.input("Email", Vendor.VendorEmail);
+        const hashedPassword = await bcrypt.hash(Vendor.VendorPassword, 10);
         request.input("password", hashedPassword);
         const result = await request.query(query);
 
-        const vendorId = result.recordset[0].vendorID;
+        const vendorId = result.recordset[0].VendorID;
 
         return await getVendorbyId(vendorId);
     } catch (error) {
@@ -111,13 +112,14 @@ async function updateVendor(id, updatedVendor) {
     try {
         connection = await sql.connect(dbConfig);
         const query = `Update Vendors 
-            Set vendorName = @name, vendorContactNo = @number, vendorEmail = @email, vendorPassword = @password 
-            Where vendorID = @id;`;
+            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password 
+            Where VendorID = @id;`;
         const request = connection.request();
-        request.input("name", updatedVendor.vendorName);
-        request.input("number", updatedVendor.vendorContactNo);
-        request.input("email", updatedVendor.vendorEmail);
-        request.input("password", updatedVendor.vendorPassword);
+        request.input("name", updatedVendor.VendorName);
+        request.input("number", updatedVendor.VendorContactNo);
+        request.input("email", updatedVendor.VendorEmail);
+        const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
+        request.input("password", hashedPassword);
         request.input("id", id);
         const result = await request.query(query);
 
@@ -140,7 +142,7 @@ async function deleteVendor(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `DELETE Vendors Where vendorId = @id;`;
+        const query = `DELETE Vendors Where VendorId = @id;`;
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
@@ -162,11 +164,11 @@ async function deleteVendor(id) {
 const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
 
 async function LogInVendor(Vendor) {
-    const vendorEmail = Vendor.vendorEmail;
+    const vendorEmail = Vendor.VendorEmail;
     try {
         const vendor = await searchVendors(vendorEmail);
-        const vendorObject = { userID : vendor.vendorID };
-        if (await bcrypt.compare(Vendor.vendorPassword, vendor.vendorPassword)) {
+        const vendorObject = { userID : vendor.VendorID , role : "Vendor" };
+        if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = generateAccessToken(vendorObject);
             const refreshToken = generateRefreshToken(vendorObject);
             await createToken(refreshToken);
@@ -184,9 +186,19 @@ async function createToken(token) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Tokens(RefreshToken) Values(@token);`;
+        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token);`;
         const request = connection.request();
-        request.input("token", token);
+        const temp = token;
+        jswt.verify(token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
+            if (err) {
+                throw err;
+                console.log("error: ", err);
+            } else {
+                request.input("token", token);
+                request.input("id", user.userID);
+                request.input("role", user.role);
+            }
+        })
         const result = await request.query(query);
         console.log("Refresh Token Created Successfully");
     } catch (error) {

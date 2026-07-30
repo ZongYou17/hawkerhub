@@ -1,29 +1,28 @@
 function goHome() {
-    window.location.href = '../Main-Page/MainPage.html';
+    window.location.href = '../../Main-Page/MainPage.html';
 }
-
-// Login button functionality
 function showLogin() {
-    window.location.href ='../Patron/Patron-LogIn.html'
+    window.location.href = '../Patron/Patron-LogIn.html';
 }
-
-// Vendor login button functionality
-function showVendorLogin() {
-    window.location.href = '../Vendor/Vendor-LogIn.html';
-}
-
-// Order history button functionality
 function showOrderHistory() {
-    alert('Please Log In or Continue as a Guest first!');
+    alert('Only Available for logged In Patrons!');
 }
-// Feedback button functionality
 function feedback() {
     alert('Please Log In or Continue as a Guest first!');
 }
-// Cart button functionality
 function viewCart() {
     alert('Please Log In or Continue as a Guest first!');
 }
+function ResetUser() {
+    window.location.href = "../Reset-Details/Forgot-User.html"
+}
+function ResetPass() {
+    window.location.href = "../Reset-Details/Forgot-Pass.html"
+}
+function CreateAccount() {
+    window.location.href = "../Account-Creation/Account-Create.html"
+}
+
 function goBack() {
     console.log("Going back")
     window.location.href = '../Patron/Patron-LogIn.html'
