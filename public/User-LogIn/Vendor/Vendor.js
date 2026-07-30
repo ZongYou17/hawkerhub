@@ -107,9 +107,11 @@ Loginform.addEventListener("submit", async (event) => {
             if (response.status === 404) {
                 console.log(responseBody.message);
                 alert(`Validation Error: ${responseBody.message}`);
+                return;
             } else if (response.status === 500) {
                 console.log(responseBody.message);
                 alert(`Internal Server Error!`)
+                return;
             } else {
                 throw new Error(
                     `API Error! status: ${response.status}, message : ${responseBody.message}`
