@@ -72,7 +72,9 @@ app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
 
 //Stalls routes - Savion
 app.get("/stalls", stallController.getAllStalls);
+app.get("/stalls/vendorid", authenticateToken, stallController.getStallByVendorId);
 app.get("/stalls/:id", validateIdParam("id"), stallController.getStallById);
+
 
 //Menu routes - Savion
 app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getMenuByStall);

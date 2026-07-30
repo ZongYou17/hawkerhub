@@ -118,7 +118,7 @@ Loginform.addEventListener("submit", async (event) => {
         } 
         
 
-        const { accessToken } = await response.json();
+        const accessToken = await response.json();
         console.log("accessToken : ", accessToken);
         alert(`Logged In Successfully!`);
         const choice = confirm("Would you like to site to remember your details?");
