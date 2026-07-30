@@ -52,6 +52,7 @@ function viewCart() {
     localStorage.setItem("cart", JSON.stringify(cart));
     alert("Cart loaded with sample items.");
 }
+
 function goAccountSettings(role) {
     if (role === "Guest") {
         alert("Currently logged in as a guest! Please make an account to show account details.")
@@ -64,7 +65,6 @@ function goAccountSettings(role) {
 // Feedback button functionality
 function feedback() {
     window.location.href = '../Feedback/feedback.html';
-    
 }
 // Cart button functionality
 function viewCart() {
@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             Navbar.innerHTML = `<div class="Logo">
                 <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
                 <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
                 <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
                 <button class="Feedback" onclick="feedback()"> Feedback </button>
                 <button class="Account" onclick="goAccountSettings(role)">
@@ -142,6 +143,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
                 <button class="vendor-management" onclick="goVendor()"> Vendor Management </button>
                 <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
                 <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
                 <button class="Feedback" onclick="feedback()"> Feedback </button>
                 <button class="Account" onclick="goAccountSettings(role)">

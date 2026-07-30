@@ -79,11 +79,12 @@ async function createVendor(Vendor) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
-            Values(@Name, @ContactNo, @Email, @password); Select Scope_Identity() as VendorID`;
+        const query = `INSERT INTO Vendors(VendorName, VendorContactNo, DOB, VendorEmail, VendorPassword)
+            Values(@Name, @ContactNo, @Date, @Email, @password); Select Scope_Identity() as VendorID`;
         const request = connection.request();
         request.input("Name", Vendor.VendorName);
         request.input("ContactNo", Vendor.VendorContactNo);
+        request.input("Date", Vendor.DOB);
         request.input("Email", Vendor.VendorEmail);
         const hashedPassword = await bcrypt.hash(Vendor.VendorPassword, 10);
         request.input("password", hashedPassword);
