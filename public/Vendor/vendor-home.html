@@ -425,65 +425,67 @@
     
     <!-- Navigation -->
     <nav class="nav">
-        <a href="vendor-home.html" class="nav-link active">Home</a>
-        <a href="vendor-menu.html" class="nav-link">Menu</a>
-        <a href="vendor-promotions.html" class="nav-link">Promotions</a>
-        <a href="vendor-orders.html" class="nav-link">Orders</a>
-        <a href="vendor-dashboard.html" class="nav-link">Dashboard</a>
-        <a href="vendor-hygiene.html" class="nav-link">Hygiene</a>
-        <a href="vendor-feedback.html" class="nav-link">Feedback</a>
-        <a href="vendor-rental.html" class="nav-link">Rental</a>
+        <a href="vendor-home.html" class="nav-link active" data-i18n="vendorNav.home">Home</a>
+        <a href="vendor-menu.html" class="nav-link" data-i18n="vendorNav.menu">Menu</a>
+        <a href="vendor-promotions.html" class="nav-link" data-i18n="vendorNav.promotions">Promotions</a>
+        <a href="vendor-orders.html" class="nav-link" data-i18n="vendorNav.orders">Orders</a>
+        <a href="vendor-dashboard.html" class="nav-link" data-i18n="vendorNav.dashboard">Dashboard</a>
+        <a href="vendor-hygiene.html" class="nav-link" data-i18n="vendorNav.hygiene">Hygiene</a>
+        <a href="vendor-feedback.html" class="nav-link" data-i18n="vendorNav.feedback">Feedback</a>
+        <a href="vendor-rental.html" class="nav-link" data-i18n="vendorNav.rental">Rental</a>
     </nav>
-    
+
     <!-- Main Content -->
     <main class="container">
-        <h2 class="section-title">Stall Overview</h2>
-        
+        <h2 class="section-title" data-i18n="vendorHome.stallOverview">Stall Overview</h2>
+
         <div class="cards-container">
             <!-- Information -->
             <div class="section-card">
                 <div class="section-header">
                     <img src="images/information.png" alt="Information" class="section-icon">
-                    <h3>Information</h3>
+                    <h3 data-i18n="vendorHome.information">Information</h3>
                 </div>
-                
+
                 <ul class="alert-list" id="alertList">
                     <li class="alert-item">
                         <span class="alert-text" id="rentalAlertText">Loading rental status...</span>
-                        <a href="vendor-rental.html" class="text-link">View</a>
+                        <a href="vendor-rental.html" class="text-link" data-i18n="vendorHome.view">View</a>
                     </li>
                     <li class="alert-item">
                         <span class="alert-text" id="feedbackAlertText">Loading feedback...</span>
-                        <a href="vendor-feedback.html" class="text-link">View</a>
+                        <a href="vendor-feedback.html" class="text-link" data-i18n="vendorHome.view">View</a>
                     </li>
                     <li class="alert-item">
                         <span class="alert-text" id="hygieneInfoText">🧼 Loading hygiene grade...</span>
-                        <a href="vendor-hygiene.html" class="text-link">View</a>
+                        <a href="vendor-hygiene.html" class="text-link" data-i18n="vendorHome.view">View</a>
                     </li>
                 </ul>
             </div>
-            
+
             <!-- Sales -->
             <div class="section-card">
                 <div class="section-header">
                     <img src="images/sales.png" alt="Sales" class="section-icon">
-                    <h3>Today's Sales</h3>
+                    <h3 data-i18n="vendorHome.todaysSales">Today's Sales</h3>
                 </div>
-                
+
                 <ul class="sales-list">
-                    <li>🛒 Number of orders taken: <strong id="todayOrderCount">-</strong></li>
-                    <li>💰 Revenue generated: <strong id="todayRevenue">-</strong></li>
+                    <li><span data-i18n="vendorHome.ordersTaken">🛒 Number of orders taken:</span> <strong id="todayOrderCount">-</strong></li>
+                    <li><span data-i18n="vendorHome.revenueGenerated">💰 Revenue generated:</span> <strong id="todayRevenue">-</strong></li>
                 </ul>
             </div>
         </div>
-        
+
         <!-- Action Buttons -->
         <div class="action-buttons">
-            <a href="vendor-dashboard.html" class="view-more">View More</a>
-            <a href="../Main-Page/MainPage.html" class="log-out">Back</a>
+            <a href="vendor-dashboard.html" class="view-more" data-i18n="vendorHome.viewMore">View More</a>
+            <a href="../Main-Page/MainPage.html" class="log-out" data-i18n="vendorHome.back">Back</a>
         </div>
     </main>
-    
+
+    <script src="../i18n/translations.js"></script>
+    <script src="../i18n/i18n.js"></script>
     <script src="vendor-home.js"></script>
 </body>
 </html>

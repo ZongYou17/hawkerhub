@@ -10,14 +10,14 @@
 <body>
   <header class="navbar">
     <h1 data-i18n="orderHistory.title">Order History</h1>
-    <button class="back-btn" onclick="goBack()">← Back to Main Page</button>
+    <button class="back-btn" onclick="goBack()" data-i18n="nav.backToMain">← Back to Main Page</button>
   </header>
 
   <section class="controls">
     <label>
-      Hawker Centre:
+      <span data-i18n="orderHistory.hawkerCentre">Hawker Centre</span>:
       <select id="hawkerFilter">
-        <option value="all">All</option>
+        <option value="all" data-i18n="orderHistory.filterAll">All</option>
         <option value="Maxwell Food Centre">Maxwell Food Centre</option>
         <option value="Lau Pa Sat">Lau Pa Sat</option>
         <option value="Chinatown Complex">Chinatown Complex</option>
@@ -28,26 +28,24 @@
     </label>
 
     <label>
-      Status:
+      <span data-i18n="orderHistory.status">Status</span>:
       <select id="statusFilter">
-        <option value="all">All</option>
-        <option value="Pending">Pending</option>
-        <option value="Preparing">Preparing</option>
-        <option value="Ready">Ready</option>
-        <option value="Completed">Completed</option>
-        <option value="Cancelled">Cancelled</option>
-      </select>
-    </label>  
-
-    <label>
-      Sort by:
-      <select id="sortFilter">
-        <option value="new">Newest</option>
-        <option value="old">Oldest</option>
+        <option value="all" data-i18n="orderHistory.filterAll">All</option>
+        <option value="Pending" data-i18n="orderHistory.statusPending">Pending</option>
+        <option value="Preparing" data-i18n="orderHistory.statusPreparing">Preparing</option>
+        <option value="Ready" data-i18n="orderHistory.statusReady">Ready</option>
+        <option value="Completed" data-i18n="orderHistory.statusCompleted">Completed</option>
+        <option value="Cancelled" data-i18n="orderHistory.statusCancelled">Cancelled</option>
       </select>
     </label>
 
-    
+    <label>
+      <span data-i18n="orderHistory.sortBy">Sort by</span>:
+      <select id="sortFilter">
+        <option value="new" data-i18n="orderHistory.sortNewest">Newest</option>
+        <option value="old" data-i18n="orderHistory.sortOldest">Oldest</option>
+      </select>
+    </label>
   </section>
 
   <section id="orderHistoryContainer" class="orders"></section>

@@ -11,13 +11,13 @@
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="Logo">
-            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'">Hawker Hub</button>
-            <button class="Normal-login">Login</button>
-            <button class="vendor-login">Vendor Login</button>
-            <button class="Order-history" onclick="orderHistory()">Order History</button>
-            <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
-            <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-            <button class="Feedback" onclick="feedback()"> Feedback </button>
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" onclick="orderHistory()" data-i18n="nav.orderHistory">Order History</button>
+            <button class="favorites-nav-btn" onclick="showFavorites()" data-i18n="nav.favourites">Favorites</button>
+            <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
         </div>
     </header>
 
@@ -33,23 +33,25 @@
     <!-- Search -->
     <section class="filter-section">
         <div class="filter-container">
-            <input type="text" id="searchBox" placeholder="Search for stall name..." class="search-bar">
+            <input type="text" id="searchBox" placeholder="Search for stall name..." data-i18n-placeholder="selectStall.searchPlaceholder" class="search-bar">
         </div>
     </section>
 
     <!-- Food Stalls Grid (populated by SelectStall.js) -->
     <section class="stalls-section">
         <div class="stalls-grid" id="stalls-grid">
-            <p>Loading stalls...</p>
+            <p data-i18n="selectStall.loadingStalls">Loading stalls...</p>
         </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>HawkerHub 2026</p>
-        <p>Terms and services</p>
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
     </footer>
 
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
     <script src="../api.js"></script>
     <script src="SelectStall.js"></script>
 </body>

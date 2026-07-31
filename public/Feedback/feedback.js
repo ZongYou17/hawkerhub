@@ -6,6 +6,7 @@ function goBack() {
 
 let allStalls = [];
 let selectedRating = 0;
+let selectedStallRating = 0;
 
 const hawkerSelect = document.getElementById('hawkerSelect');
 const stallSelect = document.getElementById('stallSelect');
@@ -17,14 +18,29 @@ const formMessage = document.getElementById('formMessage');
 const feedbackList = document.getElementById('feedbackList');
 const ratingSummary = document.getElementById('ratingSummary');
 
+const feedbackTypeSelect = document.getElementById('feedbackTypeSelect');
+const stallStarRating = document.getElementById('stallStarRating');
+const stallRatingInput = document.getElementById('stallRatingInput');
+const stallNameInput = document.getElementById('stallNameInput');
+const stallContentInput = document.getElementById('stallContentInput');
+const stallFeedbackForm = document.getElementById('stallFeedbackForm');
+const stallFormMessage = document.getElementById('stallFormMessage');
+
 async function init() {
-    await loadHawkerCentres();
+    try {
+        await loadHawkerCentres();
+    } catch (err) {
+        console.error('Failed to load hawker centres', err);
+        hawkerSelect.innerHTML = '<option value="">Failed to load - please refresh</option>';
+    }
     setupStarRating();
+    setupStallStarRating();
 
     hawkerSelect.addEventListener('change', onHawkerChange);
     stallSelect.addEventListener('change', onStallChange);
     menuItemSelect.addEventListener('change', onMenuItemChange);
     feedbackForm.addEventListener('submit', onSubmit);
+    stallFeedbackForm.addEventListener('submit', onStallFeedbackSubmit);
 }
 
 async function loadHawkerCentres() {
@@ -179,4 +195,73 @@ function escapeHtml(str) {
     const div = document.createElement('div');
     div.textContent = str;
     return div.innerHTML;
+}
+
+function setupStallStarRating() {
+    stallStarRating.querySelectorAll('.star').forEach(starBtn => {
+        starBtn.addEventListener('click', () => {
+            selectedStallRating = Number(starBtn.dataset.value);
+            stallRatingInput.value = selectedStallRating;
+            renderStallStars();
+        });
+    });
+}
+
+function renderStallStars() {
+    stallStarRating.querySelectorAll('.star').forEach(starBtn => {
+        starBtn.classList.toggle('selected', Number(starBtn.dataset.value) <= selectedStallRating);
+    });
+}
+
+async function onStallFeedbackSubmit(e) {
+    e.preventDefault();
+    stallFormMessage.className = 'form-message';
+    stallFormMessage.textContent = '';
+
+    const stallId = Number(stallSelect.value);
+    const type = feedbackTypeSelect.value;
+    const customerName = stallNameInput.value.trim();
+    const content = stallContentInput.value.trim();
+    const rating = Number(stallRatingInput.value);
+
+    if (!stallId) {
+        stallFormMessage.className = 'form-message error';
+        stallFormMessage.textContent = 'Please select a hawker centre and stall first.';
+        return;
+    }
+    if (!type) {
+        stallFormMessage.className = 'form-message error';
+        stallFormMessage.textContent = 'Please select a category.';
+        return;
+    }
+    if (!rating) {
+        stallFormMessage.className = 'form-message error';
+        stallFormMessage.textContent = 'Please select a star rating.';
+        return;
+    }
+
+    try {
+        const res = await fetch(`/stalls/${stallId}/feedback`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, customerName, content, rating })
+        });
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+            throw new Error(json.message || 'Failed to submit feedback');
+        }
+
+        stallFormMessage.className = 'form-message success';
+        stallFormMessage.textContent = `Thanks for your ${type.toLowerCase()}!`;
+        feedbackTypeSelect.value = '';
+        stallNameInput.value = '';
+        stallContentInput.value = '';
+        selectedStallRating = 0;
+        stallRatingInput.value = '';
+        renderStallStars();
+    } catch (err) {
+        stallFormMessage.className = 'form-message error';
+        stallFormMessage.textContent = err.message;
+    }
 }
