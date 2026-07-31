@@ -282,7 +282,7 @@ async function getOrdersByPatronId(patronId) {
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
-        
+
         const orders = result.recordset;
         
         for (const order of orders) {

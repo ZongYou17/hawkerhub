@@ -122,6 +122,7 @@ const Navbar = document.querySelector(".navbar");
 // Load cart count when page loads
 document.addEventListener('DOMContentLoaded', async function() {
     const accessToken = localStorage.getItem("accessToken");
+    const guest = localStorage.getItem("Role");
     if (accessToken) {
         const role = await getTokenRole(accessToken);
         console.log(role);
@@ -150,14 +151,12 @@ document.addEventListener('DOMContentLoaded', async function() {
                     <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
                 </button>
             </div>`;
-        } else if (role === "Guest") {
-            console.log("Guest");
         }
-        await checkCookie();
-        
+    } else if (guest === "Guest") {
+        console.log(guest);
     } else {
         alert("Please Log In Or choose to continue as a guest!");
-        window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
+        // window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
     }
     updateCartCount();
 });
