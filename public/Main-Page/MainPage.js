@@ -25,6 +25,10 @@ function showLogin() {
 }
 
 // Vendor login button functionality
+function goVendor() {
+    window.location.href = '../Vendor/vendor-home.html';
+}
+
 function showVendorLogin() {
     window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
 }
@@ -37,6 +41,10 @@ function showOrderHistory() {
 // Favourites button functionality - Jeffy
 function showFavourites() {
     window.location.href = "../Ordering & Checkout/Favorite/Favorite.html";
+}
+// alias - the logged-in navbar's injected buttons use the American spelling
+function showFavorites() {
+    showFavourites();
 }
 
 // Simulated cart (only for demo)
@@ -68,8 +76,93 @@ function viewCart() {
 }
 
 
+async function getTokenRole(accessToken) {
+    try {
+        const roleRequest = await fetch("http://localhost:4000/UserRole", {
+        headers : {
+            "authorization" : "Bearer " + accessToken
+        }});
+
+        if (!roleRequest.ok) {
+            const responseBody = roleRequest.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await roleRequest.json()
+                : { message : roleRequest.statusText };
+
+            if (roleRequest.status === 403) {
+                console.log(responseBody.message);
+                alert(`Unauthorised: ${responseBody.message}`);
+                window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
+            } else if (roleRequest.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${roleRequest.status}, message : ${responseBody.message}`
+                );
+            }
+        }
+        const role = await roleRequest.json()
+        return role;
+    } catch (error) {
+        console.log(error);
+        console.error("Error Fetching User:", error);
+        alert(`Failed to Get User: ${error.message}`);
+    };
+};
+
+async function checkCookie() {
+    try {
+        const cookie = await fetch("http://localhost:4000/");
+        console.log(cookie.json());
+    } catch (error) {
+        console.log(error);
+        console.error("Error getting Cookie:", error);
+        alert(`Failed to Get Cookie: ${error.message}`);
+    }
+};
+
+const Navbar = document.querySelector(".navbar");
 // Load cart count when page loads
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    const accessToken = localStorage.getItem("accessToken");
+    const guest = localStorage.getItem("Role");
+    if (accessToken) {
+        const role = await getTokenRole(accessToken);
+        console.log(role);
+        if (role === "Patron") {
+            console.log("logged in");
+            Navbar.innerHTML = `<div class="Logo">
+                <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+                <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
+                <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
+                <button class="Feedback" onclick="feedback()"> Feedback </button>
+                <button class="Account" onclick="goAccountSettings(role)">
+                    <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
+                </button>
+            </div>`;
+        } else if (role === "Vendor") {
+            console.log("logged in");
+            Navbar.innerHTML = `<div class="Logo">
+                <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+                <button class="vendor-management" onclick="goVendor()"> Vendor Management </button>
+                <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
+                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
+                <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
+                <button class="Feedback" onclick="feedback()"> Feedback </button>
+                <button class="Account" onclick="goAccountSettings(role)">
+                    <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
+                </button>
+            </div>`;
+        }
+    } else if (guest === "Guest") {
+        console.log(guest);
+    } else {
+        alert("Please Log In Or choose to continue as a guest!");
+        // window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
+    }
     updateCartCount();
 });
 

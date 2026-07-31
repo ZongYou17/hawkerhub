@@ -1,17 +1,16 @@
 document.addEventListener('DOMContentLoaded', function() {
     // ZY ADDED: dynamic stall header (was hardcoded "Selera Rasa Nasi Lemak" etc in the HTML)
-    const API_BASE = '';
+    const API_BASE = 'http://localhost:3000';
 
     async function resolveStallId() {
-        const params = new URLSearchParams(window.location.search);
-        const fromUrl = params.get('stallId');
-        if (fromUrl) return Number(fromUrl);
-
-        const res = await fetch(`${API_BASE}/stalls`);
+        const res = await fetch(`${API_BASE}/stalls/vendorid`, {
+            headers: {
+                "authorization": "Bearer " + localStorage.getItem("accessToken")
+            }
+        });
         const json = await res.json();
-        const stalls = json.data || json || [];
-        if (stalls.length === 0) throw new Error('No stalls found in the database');
-        return stalls[0].StallID || stalls[0].stallId || stalls[0].id;
+        if (!json) throw new Error('No stalls found in the database');
+        return json.StallID;
     }
 
     async function populateStallHeader(stallId) {

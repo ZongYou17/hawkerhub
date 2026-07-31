@@ -14,7 +14,7 @@ const { applyPromotion } = require("../utils/promotionUtils");
 async function checkout(req, res) {
     try {
         const { customerName, customerEmail, items } = req.body;
-        const patronId = req.user?.patronId || null;
+        const patronId = req.user?.userID || null;
 
         const stallGroups = {};
 

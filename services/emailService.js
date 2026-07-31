@@ -6,13 +6,25 @@ console.log("From email:", process.env.SENDGRID_FROM_EMAIL);
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 async function sendOrderReceipt(customerEmail, customerName, ordersData) {
-    const orderBlocks = ordersData.map(order => {
-        const itemLines = order.items.map(i =>
-            `${i.itemName} x${i.quantity} - $${i.subtotal.toFixed(2)}`
-        ).join("<br>");
-        return `<p><strong>Stall ${order.stallId}</strong><br>${itemLines}<br>
-                <strong>Subtotal: $${order.totalAmount.toFixed(2)}</strong></p>`;
-    }).join("<hr>");
+    // build up the html for each stall's order one by one
+    let orderBlocks = "";
+    for (let i = 0; i < ordersData.length; i++) {
+        const order = ordersData[i];
+
+        let itemLines = "";
+        for (const item of order.items) {
+            itemLines += `${item.itemName} x${item.quantity} - $${item.subtotal.toFixed(2)}<br>`;
+        }
+
+        orderBlocks += `<p><strong>Stall ${order.stallId}</strong><br>
+            ${itemLines}
+            <strong>Subtotal: $${order.totalAmount.toFixed(2)}</strong></p>`;
+
+        // separate each stall's order with a line, but not after the last one
+        if (i < ordersData.length - 1) {
+            orderBlocks += "<hr>";
+        }
+    }
 
     const msg = {
         to: customerEmail,

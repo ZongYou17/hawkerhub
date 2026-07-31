@@ -38,7 +38,7 @@ const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
-const { authenticateToken } = require("./middlewares/LogInValidation");
+const { authenticateToken, attachUserIfPresent } = require("./middlewares/LogInValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
@@ -86,13 +86,15 @@ app.post("/Vendors/login", VendorController.LogInVendor);
 
 //Stalls routes - Savion
 app.get("/stalls", stallController.getAllStalls);
+app.get("/stalls/vendorid", authenticateToken, stallController.getStallByVendorId);
 app.get("/stalls/:id", validateIdParam("id"), stallController.getStallById);
+
 
 //Menu routes - Savion
 app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getMenuByStall);
 
 //orders routes - Savion
-app.post("/orders/checkout", validateCheckout, orderController.checkout);
+app.post("/orders/checkout", attachUserIfPresent, validateCheckout, orderController.checkout);
 app.get("/orders/history", validateOrderHistoryQuery, orderController.getOrderHistory);
 app.get("/orders/my-history", authenticateToken, orderController.getMyOrderHistory);
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
