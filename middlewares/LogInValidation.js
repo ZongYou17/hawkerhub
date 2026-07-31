@@ -19,6 +19,7 @@ function checkRole(req, res) {
 };
 
 function authenticateToken(req, res, next) {
+    console.log("authentication entered");
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
     if (token == null) {
@@ -36,6 +37,7 @@ function authenticateToken(req, res, next) {
             "GET /favorites":["Patron", "Vendor"],
             "POST /favorites":["Patron", "Vendor"],
             "DELETE /favorites/[0-9]+":["Patron", "Vendor"],
+            "GET /stalls/vendorid": ["Vendor"],
         };
 
         const requestedEndpoint = `${req.method} ${req.url}`; // Include method in endpointl;

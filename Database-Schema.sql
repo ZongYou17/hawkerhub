@@ -1,6 +1,3 @@
--- DO NOT USE
--- DBCC CheckIdent ('Users',  RESEED, 0);
-
 USE hawker_db;
 GO
 
@@ -26,6 +23,7 @@ DROP TABLE IF EXISTS dbo.Patrons;
 GO
 
 -- Taylon
+
 CREATE TABLE Patrons
 ( 
     PatronID  int identity(1,1),
@@ -136,7 +134,8 @@ CREATE TABLE dbo.Favorite (
 );
 GO
 
--- Passwords may not work because they are not hashed here so u can try the route manually 
+-- Passwords may not work because they are not hashed here so u can try the route manually
+
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, DOB, VendorPassword)
 VALUES
 ('testing1', 91234561, 'tiantian@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi'),
@@ -170,8 +169,11 @@ GO
 
 
 -- Populating the tables with data
+
 INSERT INTO dbo.Stall (VendorID, StallName, Location, ImageURL, IsActive) VALUES
---Maxwell Food Centre--
+
+--Maxwell Food Centre
+
 (1,'Tian Tian Chicken Rice', 'Maxwell Food Centre', 'Images/maxwell/TianTian.jpg', 1),
 (2,'China Street Fritters', 'Maxwell Food Centre', 'Images/maxwell/ChinaStreetFritters.jpg', 1),
 (3,'Zhen Zhen Porridge', 'Maxwell Food Centre', 'Images/maxwell/ZhenZhenPorridge.jpg', 1),
@@ -183,6 +185,7 @@ INSERT INTO dbo.Stall (VendorID, StallName, Location, ImageURL, IsActive) VALUES
 (9,'Roasted Delights', 'Maxwell Food Centre', 'Images/maxwell/RoastedDelights.jpg', 1),
 
 --Lau Pa Sat--
+
 (10,'Satay Street', 'Lau Pa Sat', 'Images/LauPaSat/SatayStreet.jpg', 1),
 (11,'Thunder Tea Rice', 'Lau Pa Sat', 'Images/LauPaSat/ThunderTeaRice.jpg', 1),
 (12,'Butter & Cream', 'Lau Pa Sat', 'Images/LauPaSat/Butter&Cream.jpg', 1),
@@ -194,6 +197,7 @@ INSERT INTO dbo.Stall (VendorID, StallName, Location, ImageURL, IsActive) VALUES
 (18,'Briyani Point Indian Food', 'Lau Pa Sat', 'Images/LauPaSat/BriyaniPointIndianFood.jpg', 1),
 
 -- Chinatown Complex
+
 (19,'Liao Fan Hawker Chan', 'Chinatown Complex', 'Images/chinatownComplex/LiaoFanHawkerChan.jpg', 1),
 (20,'Lian He Ben Ji Claypot', 'Chinatown Complex', 'Images/chinatownComplex/LianHeBenJiClaypot.jpg', 1),
 (21,'Aziz Jaffar Muslim Food', 'Chinatown Complex', 'Images/chinatownComplex/AzizJaffarMuslimFood.jpg', 1),
@@ -272,17 +276,34 @@ GO
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, "1", 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(1, 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
-(1, 10, 'Egg (Add-on)', 1.00, 1, 1.00),
-(1, 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+-- Stall 1 (Tian Tian Chicken Rice)
 
--- Extra orders for Dashboard analytics (Zong You) - spread across today's hours,
--- earlier this week, and last week so peak hours / popular items / daily sales /
--- weekly performance all have something meaningful to show. Uses GETDATE()-relative
--- offsets so this stays "fresh" every time the schema is re-run.
--- Expanded to cover ALL 7 days of the week and ALL 3 stalls, with higher order
--- volume per day so no day of the week shows $0.
+-- Today's Orders
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
+(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
+(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
+(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
+(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00),
+(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
 -- ===== StallID 1 (Tian Tian Chicken Rice) =====
 -- Today (multiple hours, for Peak Hours chart)
@@ -349,11 +370,30 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 6, 'Roasted Chicken Rice (L)', 5.00, 2, 10.00),
 (SCOPE_IDENTITY(), 11, 'Rice (Add-on)', 1.50, 1, 1.50);
 
--- Last week (8-13 days ago), StallID 1 - so Weekly Performance has a comparison figure
+-- Last week's orders (8-13 days ago)
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Xin Yi Chua', 'xinyi.chua@gmail.com', 'Completed', 9.00, DATEADD(DAY, -7, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 6, 'Roasted Chicken Rice (L)', 5.00, 1, 5.00),
+(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Marcus Teo', 'marcus.teo@gmail.com', 'Completed', 7.00, DATEADD(DAY, -8, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 3, 'Steamed Chicken Rice (L)', 5.00, 1, 5.00),
+(SCOPE_IDENTITY(), 11, 'Rice (Add-on)', 1.50, 1, 1.50);
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Ryan Lee', 'ryan.lee@gmail.com', 'Completed', 7.00, DATEADD(DAY, -9, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 2, 7.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Sarah Lim', 'sarah.lim@gmail.com', 'Completed', 9.00, DATEADD(DAY, -10, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 8, 'Lemon Chicken Rice (M)', 5.00, 1, 5.00),
+(SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 1, 3.50);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Grace Lim', 'grace.lim@gmail.com', 'Completed', 9.00, DATEADD(DAY, -11, GETDATE()));
@@ -361,25 +401,19 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, 'Hafiz Rosli', 'hafiz.rosli@gmail.com', 'Completed', 6.00, DATEADD(DAY, -12, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
+(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Melissa Ng', 'melissa.ng@gmail.com', 'Completed', 8.00, DATEADD(DAY, -13, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00);
 
--- ===== StallID 2 (China Street Fritters) =====
--- Today
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Pending', 5.70, DATEADD(HOUR, -3, GETDATE()));
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
-(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.50),
-(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
+-- Stall 2 (China Street Fritters)
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Preparing', 6.60, DATEADD(HOUR, -2, GETDATE()));
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 14, 'Bee Hoon (M)', 1.50, 2, 3.00),
-(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00),
-(SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 1, 0.60);
+-- Today's orders
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (2, 'Faizal Rahman', 'faizal.rahman@gmail.com', 'Ready', 4.90, GETDATE());
@@ -389,7 +423,22 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 21, 'Liver Roll', 1.20, 1, 1.20),
 (SCOPE_IDENTITY(), 16, 'Fried Egg', 1.20, 1, 1.20);
 
--- This week
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Clarissa Tan', 'clarissa.tan@gmail.com', 'Preparing', 6.60, DATEADD(HOUR, -2, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 14, 'Bee Hoon (M)', 1.50, 2, 3.00),
+(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00),
+(SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 1, 0.60);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Pending', 5.70, DATEADD(HOUR, -3, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
+(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.50),
+(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
+
+-- This week's orders
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (2, 'Hui Ling Chua', 'huiling.chua@gmail.com', 'Cancelled', 7.80, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
@@ -423,12 +472,46 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 1.20),
 (SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 4, 2.00);
 
--- Last week
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Elaine Goh', 'elaine.goh@gmail.com', 'Completed', 5.90, DATEADD(DAY, -6, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 2, 2.00),
+(SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 1.20),
+(SCOPE_IDENTITY(), 16, 'Fried Egg', 1.20, 1, 1.20),
+(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.50);
+
+-- Last week's orders
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Farhan Zulkifli', 'farhan.zulkifli@gmail.com', 'Completed', 4.50, DATEADD(DAY, -7, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
+(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Serene Quek', 'serene.quek@gmail.com', 'Completed', 6.60, DATEADD(DAY, -8, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 14, 'Bee Hoon (M)', 1.50, 2, 3.00),
+(SCOPE_IDENTITY(), 21, 'Liver Roll', 1.20, 3, 3.60);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Zulkarnain Ismail', 'zul.ismail@gmail.com', 'Completed', 5.00, DATEADD(DAY, -9, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 15, 'Bee Hoon (L)', 1.50, 2, 3.00),
+(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 4, 2.00);
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (2, 'Shawn Koh', 'shawn.koh@gmail.com', 'Completed', 4.50, DATEADD(DAY, -10, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
 (SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Priscilla Wee', 'priscilla.wee@gmail.com', 'Completed', 7.20, DATEADD(DAY, -11, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00),
+(SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 2, 2.40),
+(SCOPE_IDENTITY(), 16, 'Fried Egg', 1.20, 1, 1.20);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (2, 'Nadia Yusof', 'nadia.yusof@gmail.com', 'Completed', 5.90, DATEADD(DAY, -12, GETDATE()));
@@ -438,18 +521,16 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 20, 'Meat Roll (Ngoh Hiang)', 1.20, 1, 1.20),
 (SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 4, 2.00);
 
--- ===== StallID 3 (Zhen Zhen Porridge) =====
--- Today
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Pending', 9.50, DATEADD(HOUR, -5, GETDATE()));
+VALUES (2, 'Aidil Hakim', 'aidil.hakim@gmail.com', 'Completed', 4.20, DATEADD(DAY, -13, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 1, 4.50),
-(SCOPE_IDENTITY(), 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+(SCOPE_IDENTITY(), 17, 'Bean Curd', 1.00, 1, 1.00),
+(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 4, 2.00),
+(SCOPE_IDENTITY(), 16, 'Fried Egg', 1.20, 1, 1.20);
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Preparing', 8.50, DATEADD(HOUR, -2, GETDATE()));
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 28, 'Seafood Porridge', 8.50, 1, 8.50);
+-- Stall 3 (Zhen Zhen Porridge)
+
+-- Today's order
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Wan Ting Foo', 'wanting.foo@gmail.com', 'Ready', 8.00, GETDATE());
@@ -457,7 +538,19 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50),
 (SCOPE_IDENTITY(), 25, 'Fish Porridge', 6.00, 1, 6.00);
 
--- This week
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Timothy Chan', 'timothy.chan@gmail.com', 'Preparing', 8.50, DATEADD(HOUR, -2, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 28, 'Seafood Porridge', 8.50, 1, 8.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Aisyah Rahman', 'aisyah.rahman@yahoo.com', 'Pending', 9.50, DATEADD(HOUR, -5, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 1, 4.50),
+(SCOPE_IDENTITY(), 23, 'Century Egg and Pork Porridge', 5.00, 1, 5.00);
+
+-- This week's orders
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Nabila Hassan', 'nabila.hassan@gmail.com', 'Cancelled', 8.50, DATEADD(DAY, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
@@ -481,12 +574,24 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 2, 9.00);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Delphine Ho', 'delphine.ho@gmail.com', 'Completed', 8.00, DATEADD(DAY, -5, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 25, 'Fish Porridge', 6.00, 1, 6.00),
+(SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 2.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Danish Iskandar', 'danish.iskandar@gmail.com', 'Completed', 7.50, DATEADD(DAY, -6, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 30, 'Salted Egg Porridge', 5.50, 1, 5.50),
 (SCOPE_IDENTITY(), 29, 'Vegetable Porridge', 4.00, 1, 2.00);
 
--- Last week
+-- Last week's orders
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Iskandar Zulkarnain', 'iskandar.z@gmail.com', 'Completed', 8.50, DATEADD(DAY, -7, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 28, 'Seafood Porridge', 8.50, 1, 8.50);
+
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Geraldine Sim', 'geraldine.sim@gmail.com', 'Completed', 8.50, DATEADD(DAY, -8, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
@@ -494,9 +599,31 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 (SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50);
 
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Cheryl Tan', 'cheryl.tan@gmail.com', 'Completed', 7.50, DATEADD(DAY, -9, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 26, 'Mixed Pork Porridge', 5.50, 1, 5.50),
+(SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 2.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Yusof Ibrahim', 'yusof.ibrahim@gmail.com', 'Completed', 9.00, DATEADD(DAY, -10, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 24, 'Chicken Porridge', 4.50, 2, 9.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Natalie Foo', 'natalie.foo@gmail.com', 'Completed', 5.50, DATEADD(DAY, -11, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 30, 'Salted Egg Porridge', 5.50, 1, 5.50);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (3, 'Haziq Alif', 'haziq.alif@gmail.com', 'Completed', 6.00, DATEADD(DAY, -12, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 25, 'Fish Porridge', 6.00, 1, 6.00);
+
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 'Rashid Anwar', 'rashid.anwar@gmail.com', 'Completed', 6.00, DATEADD(DAY, -13, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 29, 'Vegetable Porridge', 4.00, 1, 2.00),
+(SCOPE_IDENTITY(), 22, 'Plain Porridge', 3.50, 1, 3.50);
 GO
 
 -- Zong You
@@ -522,6 +649,156 @@ CREATE TABLE dbo.MenuItemCuisine (
     PRIMARY KEY (MenuItemID, CuisineID),
     CONSTRAINT FK_MIC_MenuItem FOREIGN KEY (MenuItemID) REFERENCES dbo.MenuItem(MenuItemID) ON DELETE CASCADE,
     CONSTRAINT FK_MIC_Cuisine  FOREIGN KEY (CuisineID)  REFERENCES dbo.Cuisine(CuisineID)
+);
+GO
+
+INSERT INTO dbo.MenuItemCuisine (MenuItemID, CuisineID)
+SELECT mi.MenuItemID, c.CuisineID
+FROM dbo.MenuItem mi
+JOIN (VALUES
+
+-- Stall 1 (Tian Tian Chicken Rice)
+
+('Steamed Chicken Rice (S)','Singaporean'),
+('Steamed Chicken Rice (S)','Chinese'),
+('Steamed Chicken Rice (S)','Malaysian'),
+('Steamed Chicken Rice (M)','Singaporean'),
+('Steamed Chicken Rice (M)','Chinese'),
+('Steamed Chicken Rice (M)','Malaysian'),
+('Steamed Chicken Rice (L)','Singaporean'),
+('Steamed Chicken Rice (L)','Chinese'),
+('Steamed Chicken Rice (L)','Malaysian'),
+('Roasted Chicken Rice (S)','Singaporean'),
+('Roasted Chicken Rice (S)','Chinese'),
+('Roasted Chicken Rice (S)','Malaysian'),
+('Roasted Chicken Rice (M)','Singaporean'),
+('Roasted Chicken Rice (M)','Chinese'),
+('Roasted Chicken Rice (M)','Malaysian'),
+('Roasted Chicken Rice (L)','Singaporean'),
+('Roasted Chicken Rice (L)','Chinese'),
+('Roasted Chicken Rice (L)','Malaysian'),
+('Lemon Chicken Rice (S)','Singaporean'),
+('Lemon Chicken Rice (S)','Chinese'),
+('Lemon Chicken Rice (M)','Singaporean'),
+('Lemon Chicken Rice (M)','Chinese'),
+('Lemon Chicken Rice (L)','Singaporean'),
+('Lemon Chicken Rice (L)','Chinese'),
+('Egg (Add-on)','Chinese'),
+('Egg (Add-on)','Indian'),
+('Egg (Add-on)','Indonesian'),
+('Egg (Add-on)','Japanese'),
+('Egg (Add-on)','Korean'),
+('Egg (Add-on)','Malaysian'),
+('Egg (Add-on)','Middle Eastern'),
+('Egg (Add-on)','Singaporean'),
+('Egg (Add-on)','Thai'),
+('Egg (Add-on)','Vietnamese'),
+('Egg (Add-on)','Western'),
+('Rice (Add-on)','Chinese'),
+('Rice (Add-on)','Indian'),
+('Rice (Add-on)','Indonesian'),
+('Rice (Add-on)','Japanese'),
+('Rice (Add-on)','Korean'),
+('Rice (Add-on)','Malaysian'),
+('Rice (Add-on)','Middle Eastern'),
+('Rice (Add-on)','Singaporean'),
+('Rice (Add-on)','Thai'),
+('Rice (Add-on)','Vietnamese'),
+('Rice (Add-on)','Western'),
+('Soup (Add-on)','Chinese'),
+('Soup (Add-on)','Indian'),
+('Soup (Add-on)','Indonesian'),
+('Soup (Add-on)','Japanese'),
+('Soup (Add-on)','Korean'),
+('Soup (Add-on)','Malaysian'),
+('Soup (Add-on)','Middle Eastern'),
+('Soup (Add-on)','Singaporean'),
+('Soup (Add-on)','Thai'),
+('Soup (Add-on)','Vietnamese'),
+('Soup (Add-on)','Western'),
+
+-- Stall 2 (China Street Fritters)
+
+('Bee Hoon (S)','Singaporean'),
+('Bee Hoon (S)','Chinese'),
+('Bee Hoon (S)','Malaysian'),
+('Bee Hoon (M)','Singaporean'),
+('Bee Hoon (M)','Chinese'),
+('Bee Hoon (M)','Malaysian'),
+('Bee Hoon (L)','Singaporean'),
+('Bee Hoon (L)','Chinese'),
+('Bee Hoon (L)','Malaysian'),
+('Fried Egg','Chinese'),
+('Fried Egg','Indian'),
+('Fried Egg','Indonesian'),
+('Fried Egg','Japanese'),
+('Fried Egg','Korean'),
+('Fried Egg','Malaysian'),
+('Fried Egg','Middle Eastern'),
+('Fried Egg','Singaporean'),
+('Fried Egg','Thai'),
+('Fried Egg','Vietnamese'),
+('Fried Egg','Western'),
+('Bean Curd','Chinese'),
+('Bean Curd','Indonesian'),
+('Bean Curd','Japanese'),
+('Bean Curd','Korean'),
+('Bean Curd','Malaysian'),
+('Bean Curd','Middle Eastern'),
+('Bean Curd','Singaporean'),
+('Bean Curd','Thai'),
+('Bean Curd','Vietnamese'),
+('Fishball','Chinese'),
+('Fishball','Japanese'),
+('Fishball','Malaysian'),
+('Fishball','Singaporean'),
+('Fishball','Thai'),
+('Fishball','Vietnamese'),
+('Sausage','Japanese'),
+('Sausage','Korean'),
+('Sausage','Malaysian'),
+('Sausage','Singaporean'),
+('Sausage','Western'),
+('Meat Roll (Ngoh Hiang)','Chinese'),
+('Meat Roll (Ngoh Hiang)','Malaysian'),
+('Meat Roll (Ngoh Hiang)','Singaporean'),
+('Liver Roll','Chinese'),
+('Liver Roll','Malaysian'),
+('Liver Roll','Singaporean'),
+
+-- Stall 3 (Zhen Zhen Porridge)
+
+('Plain Porridge','Chinese'),
+('Plain Porridge','Singaporean'),
+('Century Egg and Pork Porridge','Chinese'),
+('Century Egg and Pork Porridge','Singaporean'),
+('Chicken Porridge','Chinese'),
+('Chicken Porridge','Malaysian'),
+('Chicken Porridge','Singaporean'),
+('Fish Porridge','Chinese'),
+('Fish Porridge','Malaysian'),
+('Fish Porridge','Singaporean'),
+('Mixed Pork Porridge','Chinese'),
+('Mixed Pork Porridge','Singaporean'),
+('Abalone Porridge','Chinese'),
+('Abalone Porridge','Singaporean'),
+('Seafood Porridge','Chinese'),
+('Seafood Porridge','Malaysian'),
+('Seafood Porridge','Singaporean'),
+('Vegetable Porridge','Chinese'),
+('Vegetable Porridge','Singaporean'),
+('Salted Egg Porridge','Chinese'),
+('Salted Egg Porridge','Singaporean'),
+('Pork Porridge','Chinese'),
+('Pork Porridge','Malaysian'),
+('Pork Porridge','Singaporean')
+) AS mapping (ItemName,CuisineName)
+ON mi.ItemName=mapping.ItemName
+JOIN dbo.Cuisine c ON c.CuisineName=mapping.CuisineName
+WHERE NOT EXISTS (
+SELECT 1 FROM dbo.MenuItemCuisine mic
+WHERE mic.MenuItemID=mi.MenuItemID
+AND mic.CuisineID=c.CuisineID
 );
 GO
 

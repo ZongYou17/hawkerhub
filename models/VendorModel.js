@@ -60,7 +60,7 @@ async function searchVendors(searchTerm) {
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
-        return result.recordset;
+        return result.recordset[0];
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
@@ -167,6 +167,9 @@ async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
         const vendor = await searchVendors(vendorEmail);
+        if (!vendor) {
+            return null;
+        }
         const vendorObject = { userID : vendor.VendorID , role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = generateAccessToken(vendorObject);
