@@ -23,7 +23,7 @@ async function getMenuItemsByStall(stallId) {
                 FROM MenuItem mi
                 LEFT JOIN MenuItemCuisine mic ON mi.MenuItemID = mic.MenuItemID
                 LEFT JOIN Cuisine c ON mic.CuisineID = c.CuisineID
-                WHERE mi.StallID = @StallID
+                WHERE mi.StallID = @StallID AND mi.IsAvailable = 1
                 GROUP BY mi.MenuItemID, mi.StallID, mi.ItemName, mi.Price,
                          mi.IsAvailable, mi.ImagePath
                 ORDER BY mi.MenuItemID DESC
@@ -144,13 +144,13 @@ async function updateMenuItem(menuItemId, { itemName, price, imagePath, isAvaila
 async function deleteMenuItem(menuItemId) {
     const connection = await sql.connect(connectionConfig);
     try {
-        await connection.request()
-            .input("MenuItemID", sql.Int, menuItemId)
-            .query(`DELETE FROM MenuItemCuisine WHERE MenuItemID = @MenuItemID`);
-
+        // Soft delete: MenuItem rows can be referenced by past OrderItems, so a
+        // hard DELETE fails on the foreign key constraint. Flip IsAvailable off
+        // instead - the item disappears from the vendor's active menu list but
+        // past order history referencing it stays intact.
         const result = await connection.request()
             .input("MenuItemID", sql.Int, menuItemId)
-            .query(`DELETE FROM MenuItem WHERE MenuItemID = @MenuItemID`);
+            .query(`UPDATE MenuItem SET IsAvailable = 0 WHERE MenuItemID = @MenuItemID`);
 
         return result.rowsAffected[0] > 0;
     } catch (err) {

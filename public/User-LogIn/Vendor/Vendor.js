@@ -55,21 +55,28 @@ form.addEventListener("submit", async (e) => {
             ? await response.json()
             : { message : response.statusText };
 
-        if (response.status !== 205 && response.status !== 200) {
+        if (response.status !== 200) {
             if (response.status === 404) {
                 alert(`Validation Error: ${responseBody.message}`);
+                return;
             } else if (response.status === 500) {
                 alert(`Internal Server Error!`);
+                return;
             } else {
                 throw new Error(
                     `API Error! status: ${response.status}, message: ${responseBody.message}`
                 );
             }
-            return;
         }
 
-        const { accessToken } = responseBody;
+        const accessToken = responseBody;
         localStorage.setItem("accessToken", accessToken);
+
+        const choice = confirm("Would you like the site to remember your details?");
+        if (choice) {
+            localStorage.setItem("VendorRemember?", JSON.stringify(LogInDetails));
+        }
+
         alert("✅ Logged in successfully!");
         window.location.href = "../../Main-Page/MainPage.html";
 
