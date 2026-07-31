@@ -26,7 +26,7 @@ function showLogin() {
 
 // Vendor login button functionality
 function goVendor() {
-    window.location.href = '/vendor-management/vendor-home.html';
+    window.location.href = '/Vendor/vendor-home.html';
 }
 
 function showVendorLogin() {
@@ -86,7 +86,8 @@ async function sessionRefresh() {
             if (retry.status === 404) {
                 console.log(responseBody.message);
                 alert("Refresh Token not found! Please log in again");
-                window.location.href = `/User-LogIn/Patron/Patron-LogIn.html`;
+                localStorage.removeItem("accessToken");
+                location.refresh();
             } else if (retry.status === 403) {
                 console.log(responseBody.message);
                 alert("Refresh Token not valid!");
@@ -102,7 +103,8 @@ async function sessionRefresh() {
             const token = await retry.json();
             localStorage.removeItem("accessToken");
             localStorage.setItem("accessToken", token);
-            window.location.reload();
+            console.log("token refreshed")
+            location.reload();
     } catch (err) {
         console.log(err);
         console.error("Error Creating Token", err);
@@ -135,6 +137,7 @@ async function getTokenRole(accessToken) {
             }
         } else {
             const role = await roleRequest.json()
+            console.log(role);
             return role;
         }
         return null;
@@ -154,7 +157,8 @@ async function logOut() {
         headers : {
             "Content-Type" : "application/json",
         },
-        body : JSON.stringify(Token)
+        body : JSON.stringify(Token),
+        credentials : "include"
     })
     if (!result.ok) {
         const responseBody = result.headers
@@ -182,7 +186,7 @@ async function logOut() {
             sessionStorage.removeItem("guestToken");
         }
         alert("Come again soon!");
-        window.location.reload();
+        location.reload();
     }
 };
 
