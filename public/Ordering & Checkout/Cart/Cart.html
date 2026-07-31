@@ -10,12 +10,12 @@
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="Logo">
-            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'">Hawker Hub</button>   
-            <button class="Normal-login">Login</button>
-            <button class="vendor-login">Vendor Login</button> 
-            <button class="Order-history">Order History</button>
-            <button class="Cart">Cart (<span id="cart-count">0</span>)</button>
-            <button class="Feedback"> Feedback </button>
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" data-i18n="nav.orderHistory">Order History</button>
+            <button class="Cart"><span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>)</button>
+            <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
         </div>
     </header>
 
@@ -32,7 +32,7 @@
             
             <!-- Order Summary Sidebar -->
             <div class="order-summary-card">
-                <h2>Order Summary</h2>
+                <h2 data-i18n="payment.orderSummary">Order Summary</h2>
                 
                 <div class="summary-details">
                     <div class="summary-row">
@@ -54,15 +54,15 @@
                 </div>
 
                 <button class="checkout-btn" onclick="proceedToCheckout()" data-i18n="cart.checkout">Proceed to Checkout</button>
-                <button class="continue-shopping-btn" onclick="continueShopping()">Continue Shopping</button>
+                <button class="continue-shopping-btn" onclick="continueShopping()" data-i18n="cart.continueShopping">Continue Shopping</button>
             </div>
         </div>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-        <p>HawkerHub 2026</p>
-        <p>Terms and services</p>
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
     </footer>
 
     <script src="../../i18n/translations.js"></script>
