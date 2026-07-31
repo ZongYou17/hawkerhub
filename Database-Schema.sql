@@ -16,8 +16,8 @@ DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
 DROP TABLE IF EXISTS dbo.Stall;
 DROP TABLE IF EXISTS dbo.Tokens;
-DROP TABLE IF EXISTS dbo.VendorSettings;
 DROP TABLE IF EXISTS dbo.PatronSettings;
+DROP TABLE IF EXISTS dbo.VendorSettings;
 DROP TABLE IF EXISTS dbo.Vendors;
 DROP TABLE IF EXISTS dbo.Patrons;
 GO
@@ -61,16 +61,6 @@ GO
 CREATE UNIQUE INDEX UQ_Vendors_VendorEmail
 ON dbo.Vendors(VendorEmail)
 GO
-
-Create Table PatronSettings (
-    PatronId int PRIMARY KEY FOREIGN KEY REFERENCES Patrons(PatronID),
-    -- Add other settings columns as needed
-);
-
-Create Table VendorSettings (
-    VendorId int PRIMARY KEY FOREIGN KEY REFERENCES Vendors(VendorID),
-    -- Add other settings columns as needed
-);
 
 Create Table Tokens (
     TokenId int identity(1,1) PRIMARY KEY,
@@ -136,7 +126,7 @@ CREATE TABLE dbo.Favorite (
 );
 GO
 
--- Passwords may not work because they are not hashed here so u can try the route manually
+-- Passwords are testingpassword123
 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, DOB, VendorPassword)
 VALUES
@@ -169,6 +159,17 @@ VALUES
 ('testing27', 91234587, 'jiakali@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi');
 GO
 
+-- Passwords are 1234124213
+INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
+Values
+('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
+('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
+('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
+('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
+('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
+('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
+('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
+('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
 -- Populating the tables with data
 
@@ -249,18 +250,6 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALU
 (3, 'Pork Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/porkPorridge.jpg');
 GO
 
-
-INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
-Values
-('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
-('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
-('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
-('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
-('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
-('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
-('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
-('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
-
 INSERT INTO dbo.Favorite (PatronID, StallID) VALUES
 (1, 1),    -- Lorem Ipsum1 → Tian Tian Chicken Rice (Maxwell)
 (1, 3),    -- Lorem Ipsum1 → Zhen Zhen Porridge (Maxwell)
@@ -330,13 +319,6 @@ INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAm
 VALUES (5, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
-
-INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
-(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
-(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
 
 -- This week - every day covered (Mon through Sun), StallID 1
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)

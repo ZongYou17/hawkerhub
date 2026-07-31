@@ -28,7 +28,6 @@ const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
-    console.log(LogInDetails);
     if (LogInDetails) {
         try {
             const response = await fetch(`${apiBaseUrl}/patrons/Login`, {

@@ -27,11 +27,6 @@ const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
 const { generateAccessToken, checkRole } = require("./middlewares/LogInValidation");
 
-app.get("/", cookieParser(), (req, res) => {
-    console.log(req.cookies);
-    console.log(req.cookie);
-    res.json(req.cookies);
-});
 app.post("/Patrons/login", PatronController.LogInPatron);
 app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/token", SessionRefresh);

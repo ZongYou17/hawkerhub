@@ -28,7 +28,6 @@ const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
-    console.log(LogInDetails);
     if (LogInDetails) {
         try {
             const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
@@ -37,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                     "Content-Type" : "application/json",
                 },
                 body : LogInDetails,
+                credentials : "include"
             });
 
             if (!response.ok) {
@@ -59,10 +59,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                 }
             } 
             
-
             const accessToken = await response.json();
-            console.log("accesstoken : ", accessToken);
-
             // cookies or tokens go here
             localStorage.setItem("accessToken", accessToken);
             
@@ -70,8 +67,6 @@ document.addEventListener('DOMContentLoaded', async function() {
 
         } catch (error) {
             console.log(error);
-            console.error("Error Logging Patron In:", error);
-            alert(`Failed to Log-In Patron: ${error.message}`);
         }
     }
 });
@@ -95,6 +90,7 @@ Loginform.addEventListener("submit", async (event) => {
                 "Content-Type" : "application/json",
             },
             body : JSON.stringify(LogInDetails),
+            credentials : "include"
         });
 
         if (!response.ok) {
@@ -121,7 +117,6 @@ Loginform.addEventListener("submit", async (event) => {
         
 
         const accessToken = await response.json();
-        console.log("accessToken : ", accessToken);
         alert(`Logged In Successfully!`);
         const choice = confirm("Would you like to site to remember your details?");
         if (choice) {
@@ -129,7 +124,6 @@ Loginform.addEventListener("submit", async (event) => {
                 PatronEmail : Email.value.trim(),
                 PatronPassword : password.value
             };
-            console.log(rmbDetails)
             localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
         localStorage.setItem("accessToken", accessToken);
@@ -137,7 +131,5 @@ Loginform.addEventListener("submit", async (event) => {
 
     } catch (error) {
         console.log(error);
-        console.error("Error Logging Vendor In:", error);
-        alert(`Failed to Log-In Vendor: ${error.message}`);
     }
 });
