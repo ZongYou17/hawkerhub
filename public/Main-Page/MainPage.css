@@ -62,7 +62,21 @@
     border-radius: 5px;
 }
 
-.Account {
+.Account:hover {
+    border-radius: 50%;
+}
+
+.dropDown {
+    float: center;
+    overflow: hidden;
+    height: 60px;
+    width:100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+}
+.dropDown .Account {
     display:flex;
     align-items: center;
     justify-content: center;
@@ -71,9 +85,31 @@
     border-radius: 50%;
     padding: 10px 100px;
 }
-.Account:hover {
-    border-radius: 50%;
+
+.avatar-Dropdown {
+    margin-top: 140px;
+    display: none;
+    position: absolute;
+    width: 100px;
+    background-color: #237023;
+    z-index: 1;
+    border-radius: 5px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
 }
+.dropDownbtn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100px;
+    height: 40px;
+    border-radius: 5px;
+    outline: 1px #1a5a1a solid;
+}
+
+.dropDown:hover .avatar-Dropdown {
+    display: block;
+}
+
 #avatar {
     min-width:60px;
     max-width: 60px;

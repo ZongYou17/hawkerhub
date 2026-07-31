@@ -18,6 +18,15 @@
             <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
             <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
             <button class="Feedback" onclick="feedback()"> Feedback </button>
+            <div class="dropDown"> 
+                <button class="Account">
+                    <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
+                </button>
+                <div class="avatar-Dropdown">
+                    <button class="dropDownbtn" onclick="goAccountSettings()"> Settings </button>
+                    <button class="dropDownbtn" onclick="logOut()"> Log Out </button>
+                </div>
+            </div>
         </div>
     </header>
 

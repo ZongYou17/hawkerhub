@@ -10,7 +10,9 @@ const port = process.env.authport || 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 app.use((req, res, next) => {
+    res.header("Access-Control-Allow-Credentials", true);
     res.header("Access-Control-Allow-Origin", "http://localhost:3000");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -19,7 +21,7 @@ app.use((req, res, next) => {
     }
     next();
 });
-app.use(cookieParser());
+
 
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
@@ -40,24 +42,22 @@ async function SessionRefresh(req, res) {
     let connection;
     try {
         if (req.cookies.refreshToken == null) {
-            return res.status(404).send();
+            return res.status(404).send("Token not found");
         }
-
         connection = await sql.connect(dbConfig);
         const query = `Select * From Tokens Where RefreshToken = @token;`;
         const request = await connection.request();
         request.input("token", req.cookies.refreshToken);
         const result = await request.query(query);
-
         if (result.recordset.length === 0) {
-            return res.status(403).send();
+            return res.status(404).send();
         } else {
-            jswt.verify(req.body.Token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
+            jswt.verify(req.cookies.refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
                 if (err) {
                     return res.status(403).send();
                 } else {
-                    const accessToken = generateAccessToken({ userID : user.userID });
-                    res.json({ accessToken : accessToken });
+                    const accessToken = generateAccessToken({ userID : user.userID , role : user.role });
+                    res.json(accessToken);
                 }
             })  
         }
@@ -76,7 +76,7 @@ async function SessionRefresh(req, res) {
 };
 
 async function LogOutUser(req, res) {
-    let connection; 
+    let connection;
     try {
         connection = await sql.connect(dbConfig);
         const chkquery = `Select * From Tokens Where RefreshToken = @token`;
@@ -92,7 +92,12 @@ async function LogOutUser(req, res) {
             request.input("token", req.body.Token);
             const result = await request.query(query);
             
-            return res.status(204).json({ message : "Content deleted Successfully" });
+            return res.cookie("refreshToken", "this shouldn't exist", {
+            httpOnly: true,
+            sameSite: "lax",
+            maxAge: -1,
+            })
+            .status(204).json({ message : "Content deleted Successfully" });
         }
 
     } catch (error) {

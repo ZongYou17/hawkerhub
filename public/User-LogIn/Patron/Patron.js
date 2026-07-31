@@ -48,10 +48,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                 if (response.status === 404) {
                     console.log(responseBody.message);
-                    alert(`Validation Error: ${responseBody.message}`);
                 } else if (response.status === 500) {
                     console.log(responseBody.message);
-                    alert(`Internal Server Error!`)
                 } else {
                     throw new Error(
                         `API Error! status: ${response.status}, message : ${responseBody.message}`
@@ -71,7 +69,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         } catch (error) {
             console.log(error);
             console.error("Error Logging Patron In:", error);
-            alert(`Failed to Log-In Patron: ${error.message}`);
         }
     }
 });
@@ -95,6 +92,7 @@ Loginform.addEventListener("submit", async (event) => {
                 "Content-Type" : "application/json",
             },
             body : JSON.stringify(LogInDetails),
+            credentials : "include",
         });
 
         if (!response.ok) {
@@ -119,7 +117,6 @@ Loginform.addEventListener("submit", async (event) => {
         
 
         const accessToken = await response.json();
-        console.log("accesstoken : ", accessToken);
         alert(`Logged In Successfully!`);
         const choice = confirm("Would you like to site to remember your details?");
         if (choice) {
@@ -127,7 +124,6 @@ Loginform.addEventListener("submit", async (event) => {
                 PatronEmail : Email.value.trim(),
                 PatronPassword : password.value
             };
-            console.log(rmbDetails)
             localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
         // cookies or tokens go here
@@ -137,16 +133,42 @@ Loginform.addEventListener("submit", async (event) => {
 
     } catch (error) {
         console.log(error);
-        console.error("Error Logging Patron In:", error);
-        alert(`Failed to Log-In Patron: ${error.message}`);
     }
 });
 
 async function guestContinue() {
-    try {
+        try {
+        const response = await fetch(`${apiBaseUrl}/guest/Login`, {
+            method : "POST",
+            headers : {
+                "Content-Type" : "application/json",
+            },
+        });
+
+        if (!response.ok) {
+            const responseBody = response.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await response.json()
+                : { message : response.statusText };
+
+            if (response.status === 404) {
+                console.log(responseBody.message);
+                alert(`Validation Error: ${responseBody.message}`);
+            } else if (response.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                );
+            }
+        } 
+        
+        const accessToken = await response.json();
         alert("✅ Continuing as Guest!");
-        localStorage.setItem("Role", "Guest");
-        window.location.href = "../../Main-Page/MainPage.html";
+        sessionStorage.setItem("guestToken", accessToken);
+        window.location.href = "/Main-Page/MainPage.html";
     } catch (err) {
         alert("❌ " + err.message);
     }
