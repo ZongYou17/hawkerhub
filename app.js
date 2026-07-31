@@ -29,8 +29,12 @@ const dashboardController = require("./controllers/dashboardController");
 const hygieneController = require("./controllers/hygieneController");
 const feedbackController = require("./controllers/feedbackController");
 const homeController = require("./controllers/homeController");
-const vendorOrderController = require("./controllers/vendorOrderController");
+// Controllers - Jeffy
+const promotionController = require("./controllers/promotionController");
+const notificationController = require("./controllers/notificationController");
+const menuItemFeedbackController = require("./controllers/menuItemFeedbackController");
 
+const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
@@ -40,7 +44,7 @@ const {
     validateCheckout,
     validateIdParam,
     validateOrderHistoryQuery,
-    validateUpdateOrder
+    validateUpdateOrder,
 } = require("./middlewares/orderValidation");
 const { validateFavorite } = require("./middlewares/favoriteValidation");
 // Middlewares - Zong You
@@ -49,15 +53,18 @@ const {
     validateMenuItemBody,
     validateFeedbackSubmit,
     validateFeedbackReply,
-    validateOrderStatus
+    validatePromotionBody,
+    validatePromotionUpdate,
+    validateOrderStatus,
 } = require("./middlewares/vendorValidation");
+const { validateFeedbackBody } = require("./middlewares/menuItemFeedbackValidation");
 
 // Routes Start Here vv
 
 //Patron routes - Taylon
 app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons);
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
-app.get("/Patrons", PatronController.getAllPatrons);
+app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
 app.put("/Patrons/:id", validatePatronSearch, validatePatron, PatronController.updatePatron);
 app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);
@@ -69,6 +76,13 @@ app.get("/Vendors", VendorController.getAllVendors);
 app.post("/Vendors", validateVendor, VendorController.createVendor);
 app.put("/Vendors/:id", validateVendorSearch, validateVendor, VendorController.updateVendor);
 app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
+
+// Jeffy: mounting the existing (working) vendor login here too, since it
+// only lived on authServer.js (a separate server on port 4000) which
+// nothing in the frontend actually points at. My vendor pages need a real
+// token to call authenticateToken-protected routes below, so this makes
+// that login usable from the same server (port 3000) everything else runs on.
+app.post("/Vendors/login", VendorController.LogInVendor);
 
 //Stalls routes - Savion
 app.get("/stalls", stallController.getAllStalls);
@@ -86,6 +100,16 @@ app.get("/orders/my-history", authenticateToken, orderController.getMyOrderHisto
 app.get("/orders/:id", validateIdParam("id"), orderController.getOrder);
 app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderController.updateOrder);
 app.put("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
+
+// Multi-order tracking (real-time status, polled by the frontend) - Kyran/Jeffy
+app.get("/patrons/:patronId/orders/tracking", validateIdParam("patronId"), orderController.trackOrders);
+app.put("/orders/:id/status", authenticateToken, validateIdParam("id"), validateOrderStatus, orderController.updateOrderStatus);
+app.get("/stalls/:stallId/orders/active", validateIdParam("stallId"), orderController.getActiveOrdersForStall);
+
+// Menu item feedback (1-4 stars) - Jeffy, deliberately separate from Zong You's stall-level Feedback
+app.post("/feedback", validateFeedbackBody, menuItemFeedbackController.createFeedback);
+app.get("/menu-items/:id/feedback", validateIdParam("id"), menuItemFeedbackController.getFeedbackByMenuItem);
+app.get("/stalls/:stallId/feedback/items", validateIdParam("stallId"), menuItemFeedbackController.getFeedbackByStall);
 
 //favorites routes - Savion
 app.post("/favorites", authenticateToken, validateFavorite, favoriteController.addFavorite);
@@ -131,6 +155,17 @@ app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackCon
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
 
+// Promotions: vendor creates/manages, checkout auto-applies - Jeffy
+app.get("/promotions/active", promotionController.getActivePromotionsForItems);
+app.get("/stalls/:stallId/promotions", validateIdParam("stallId"), promotionController.getPromotionsByStall);
+app.post("/promotions", authenticateToken, validatePromotionBody, promotionController.createPromotion);
+app.put("/promotions/:id", authenticateToken, validateIdParam("id"), validatePromotionUpdate, promotionController.setPromotionActive);
+app.delete("/promotions/:id", authenticateToken, validateIdParam("id"), promotionController.deletePromotion);
+
+// Pop-up notifications, pushed when a vendor creates a promotion - Jeffy/Kyran
+app.get("/notifications/broadcast", notificationController.getBroadcastNotifications);
+app.get("/patrons/:patronId/notifications", validateIdParam("patronId"), notificationController.getNotifications);
+app.put("/notifications/:id/read", validateIdParam("id"), notificationController.markRead);
 // Vendor Orders + Refunds (Vendor Management) - Zong You
 app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
 app.put("/orders/:id/status", validateIdParam("id"), validateOrderStatus, vendorOrderController.updateOrderStatus);

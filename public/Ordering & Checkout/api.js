@@ -70,9 +70,16 @@ async function submitOrder(customerName, email) {
     });
 
     const newOrderIds = result.orders.map(o => o.orderId);
+    // NOTE (Jeffy): this used to read sessionStorage but write localStorage,
+    // so existingIds was always empty and orders never actually accumulated.
+    // Switched both to sessionStorage to match what Success.js reads.
     const existingIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
 
     sessionStorage.setItem('myOrderIds', JSON.stringify([...existingIds, ...newOrderIds]));
+    // Jeffy: keep the full order objects (readyBy, totalDiscount) around too,
+    // separately from the ID list above, so Success.js can drive the 15-min
+    // order tracking countdown without an extra round trip.
+    localStorage.setItem('lastOrderDetails', JSON.stringify(result.orders));
     localStorage.removeItem('hawkerCart');
  
     return result;

@@ -11,12 +11,12 @@
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="Logo">
-            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'">Hawker Hub</button>   
-            <button class="Normal-login">Login</button>
-            <button class="vendor-login">Vendor Login</button> 
-            <button class="Order-history">Order History</button>
-            <button class="Cart" onclick="showCart()"> Cart (<span id="cart-count">0</span>) </button>
-            <button class="Feedback"> Feedback </button>
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" data-i18n="nav.orderHistory">Order History</button>
+            <button class="Cart" onclick="showCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
         </div>
     </header>
 
@@ -49,15 +49,17 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <p>HawkerHub 2026</p>
-        <p>Terms and services</p>
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
     </footer>
 
     <!-- Add to Cart Notification -->
     <div id="cart-notification" class="cart-notification">
-        <p>✓ Item added to cart!</p>
+        <p data-i18n="foodItem.addedToCart">✓ Item added to cart!</p>
     </div>
 
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
     <script src="TianTianChickenRice.js"></script>
 </body>
 </html>

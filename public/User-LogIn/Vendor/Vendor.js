@@ -23,65 +23,17 @@ function CreateAccount() {
     window.location.href = "../Account-Creation/Account-Create.html"
 }
 
-const Loginform = document.getElementById("loginForm");
+document.querySelector(".Forgot-User-button").addEventListener("click", ResetUser)
+document.querySelector(".Forgot-Pass-button").addEventListener("click", ResetPass)
+document.querySelector(".Account-Create-button").addEventListener("click", CreateAccount)
+
+const form = document.getElementById("loginForm");
 const apiBaseUrl = "http://localhost:4000";
 
-document.addEventListener('DOMContentLoaded', async function() {
-    const LogInDetails = localStorage.getItem("Remember?");
-    console.log(LogInDetails);
-    if (LogInDetails) {
-        try {
-            const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
-                method : "POST",
-                headers : {
-                    "Content-Type" : "application/json",
-                },
-                body : LogInDetails,
-            });
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-            if (!response.ok) {
-                const responseBody = response.headers
-                    .get("content-type")
-                    ?.includes("application/json")
-                    ? await response.json()
-                    : { message : response.statusText };
-
-                if (response.status === 404) {
-                    console.log(responseBody.message);
-                    alert(`Validation Error: ${responseBody.message}`);
-                } else if (response.status === 500) {
-                    console.log(responseBody.message);
-                    alert(`Internal Server Error!`)
-                } else {
-                    throw new Error(
-                        `API Error! status: ${response.status}, message : ${responseBody.message}`
-                    );
-                }
-            } 
-            
-
-            const accessToken = await response.json();
-            console.log("accesstoken : ", accessToken);
-
-            // cookies or tokens go here
-            localStorage.setItem("accessToken", accessToken);
-            
-            window.location.href = "../../Main-Page/MainPage.html"; 
-
-        } catch (error) {
-            console.log(error);
-            console.error("Error Logging Patron In:", error);
-            alert(`Failed to Log-In Patron: ${error.message}`);
-        }
-    }
-});
-
-Loginform.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    let Errormessage;
-
-    const Email = document.getElementById("userEmail");
+    const Email = document.getElementById("userID");
     const password = document.getElementById("password");
     const LogInDetails = {
         VendorEmail : Email.value.trim(),
@@ -97,47 +49,39 @@ Loginform.addEventListener("submit", async (event) => {
             body : JSON.stringify(LogInDetails),
         });
 
-        if (!response.ok) {
-            const responseBody = response.headers
-                .get("content-type")
-                ?.includes("application/json")
-                ? await response.json()
-                : { message : response.statusText };
+        const responseBody = response.headers
+            .get("content-type")
+            ?.includes("application/json")
+            ? await response.json()
+            : { message : response.statusText };
 
+        if (response.status !== 200) {
             if (response.status === 404) {
-                console.log(responseBody.message);
                 alert(`Validation Error: ${responseBody.message}`);
                 return;
             } else if (response.status === 500) {
-                console.log(responseBody.message);
-                alert(`Internal Server Error!`)
+                alert(`Internal Server Error!`);
                 return;
             } else {
                 throw new Error(
-                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                    `API Error! status: ${response.status}, message: ${responseBody.message}`
                 );
             }
-        } 
-        
-
-        const accessToken = await response.json();
-        console.log("accessToken : ", accessToken);
-        alert(`Logged In Successfully!`);
-        const choice = confirm("Would you like to site to remember your details?");
-        if (choice) {
-            const rmbDetails = {
-                PatronEmail : Email.value.trim(),
-                PatronPassword : password.value
-            };
-            console.log(rmbDetails)
-            localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
-        localStorage.setItem("accessToken", accessToken);
-        window.location.href = "../../Main-Page/MainPage.html"; 
 
-    } catch (error) {
-        console.log(error);
-        console.error("Error Logging Vendor In:", error);
-        alert(`Failed to Log-In Vendor: ${error.message}`);
+        const accessToken = responseBody;
+        localStorage.setItem("accessToken", accessToken);
+
+        const choice = confirm("Would you like the site to remember your details?");
+        if (choice) {
+            localStorage.setItem("VendorRemember?", JSON.stringify(LogInDetails));
+        }
+
+        alert("✅ Logged in successfully!");
+        window.location.href = "../../Main-Page/MainPage.html";
+
+    } catch (err) {
+        console.error("Error Logging Vendor In:", err);
+        alert("❌ " + err.message);
     }
 });

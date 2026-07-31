@@ -38,8 +38,13 @@ function showOrderHistory() {
     window.location.href = "../OrderHistory/OrderHistory.html";
 }
 
-function showFavorites() {
+// Favourites button functionality - Jeffy
+function showFavourites() {
     window.location.href = "../Ordering & Checkout/Favorite/Favorite.html";
+}
+// alias - the logged-in navbar's injected buttons use the American spelling
+function showFavorites() {
+    showFavourites();
 }
 
 // Simulated cart (only for demo)
@@ -61,7 +66,6 @@ function goAccountSettings(role) {
     }
 }
 
-
 // Feedback button functionality
 function feedback() {
     window.location.href = '../Feedback/feedback.html';
@@ -70,6 +74,7 @@ function feedback() {
 function viewCart() {
     window.location.href = '../Ordering & Checkout/Cart/cart.html';
 }
+
 
 async function getTokenRole(accessToken) {
     try {
@@ -82,7 +87,7 @@ async function getTokenRole(accessToken) {
             const responseBody = roleRequest.headers
                 .get("content-type")
                 ?.includes("application/json")
-                ? await response.json()
+                ? await roleRequest.json()
                 : { message : roleRequest.statusText };
 
             if (roleRequest.status === 403) {

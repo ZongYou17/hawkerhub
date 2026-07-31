@@ -555,6 +555,20 @@ select{
     height: 67px;
     display:flex;
 }
+.Go-Back-button {
+    width:30px;
+    height:30px;
+    background: transparent;
+    border: transparent;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+}
+.Go-Back-button:hover {
+    background-color: #cfcfcf;
+}
 .Go-Back-btn {
     display:flex;
     justify-content: center;

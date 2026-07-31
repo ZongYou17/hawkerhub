@@ -81,14 +81,11 @@ async function LogInVendor(req, res) {
         const access = Tokens.accessToken;
         const refresh = Tokens.refreshToken;
 
-        console.log("access : ", access);
-        console.log("token : ", Tokens.accessToken);
         res.cookie("refreshToken", refresh, {
             httpOnly: true,
             sameSite: "strict",
             maxAge: 24 * 60 * 60 * 1000,
         }).status(200).json(access);
-        
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Logging User In" });
