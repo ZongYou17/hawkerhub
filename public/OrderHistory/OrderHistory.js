@@ -147,11 +147,7 @@ const sortFilter = document.getElementById("sortFilter");
 
 async function loadOrderHistory() {
   const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
-<<<<<<< HEAD
-
-=======
   console.log(authToken);
->>>>>>> main
   try {
     let rawOrders;
 
@@ -179,12 +175,8 @@ async function loadOrderHistory() {
       items: o.items.map(i => `${i.ItemName} x${i.Quantity}`),
       total: o.TotalAmount,
       status: o.OrderStatus,
-<<<<<<< HEAD
       date: o.OrderDateTime,
       readyBy: o.ReadyBy // Jeffy: Orders.ReadyBy = OrderDateTime + 15min, server-computed
-=======
-      date: o.OrderDateTime
->>>>>>> main
     }));
 
     renderOrders();
@@ -222,20 +214,6 @@ function renderOrders() {
     const card = document.createElement("div");
     card.className = "order-card";
 
-<<<<<<< HEAD
-    // Only show a Cancel button for orders still in "Pending" status.
-    // Matches the backend rule in cancelOrder() (orderModel.js), which only
-    // allows cancelling orders that haven't started preparation yet.
-    const cancelButtonHtml = order.status === "Pending"
-      ? `<button class="cancel-order-btn" data-order-id="${order.id}">Cancel Order</button>`
-      : "";
-
-    // Jeffy: order tracking - only show the countdown while it's still
-    // meaningfully "in progress" (not Completed/Cancelled)
-    const trackingStatuses = ["Pending", "Preparing", "Ready"];
-    const countdownHtml = (order.readyBy && trackingStatuses.includes(order.status))
-      ? `<p><strong>Ready in:</strong> <span class="order-countdown" data-ready-by="${order.readyBy}">--:--</span></p>`
-=======
     // Only show a Cancel and Edit button for orders still in "Pending" status
     // Matches the backend rule in cancelOrder() (orderModel.js), which only
     // allows cancelling orders that haven't started preparation yet.
@@ -246,7 +224,13 @@ function renderOrders() {
 
     const cancelButtonHtml = order.status === "Pending"
       ? `<button class="cancel-order-btn" data-order-id="${order.id}">Cancel Order</button>`
->>>>>>> main
+      : "";
+
+    // Jeffy: order tracking - only show the countdown while it's still
+    // meaningfully "in progress" (not Completed/Cancelled)
+    const trackingStatuses = ["Pending", "Preparing", "Ready"];
+    const countdownHtml = (order.readyBy && trackingStatuses.includes(order.status))
+      ? `<p><strong>Ready in:</strong> <span class="order-countdown" data-ready-by="${order.readyBy}">--:--</span></p>`
       : "";
 
     card.innerHTML = `
@@ -261,9 +245,9 @@ function renderOrders() {
         </span>
       </p>
       <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
-<<<<<<< HEAD
       ${countdownHtml}
       ${cancelButtonHtml}
+      ${editButtonHtml}
     `;
     container.appendChild(card);
   });
@@ -295,13 +279,6 @@ function updateAllCountdowns() {
   tick();
   countdownIntervalId = setInterval(tick, 1000);
 }
-=======
-      ${cancelButtonHtml} 
-      ${editButtonHtml}
-    `;
-    container.appendChild(card);
-  });
-}
 
 // Handles the Edit Order button click via event delegation, since order
 // cards are created dynamically each time renderOrders() runs. Navigates to
@@ -311,7 +288,6 @@ container.addEventListener("click", (e) => {
   const orderId = e.target.dataset.orderId;
   window.location.href = `EditOrder/EditOrder.html?orderId=${orderId}`;
 });
->>>>>>> main
 
 // Handles the cancel button click via event delegation on the container,
 // since order cards are created dynamically each time renderOrders() runs.

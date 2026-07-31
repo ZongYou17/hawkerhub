@@ -1,5 +1,4 @@
 function goHome() {
-<<<<<<< HEAD
     window.location.href = '../Main-Page/MainPage.html';
 }
 
@@ -25,21 +24,6 @@ function feedback() {
 function viewCart() {
     alert('Please Log In or Continue as a Guest first!');
 }
-=======
-    window.location.href = '../../Main-Page/MainPage.html';
-}
-function showLogin() {
-    window.location.href = '../Patron/Patron-LogIn.html';
-}
-function showOrderHistory() {
-    alert('Only Available for logged In Patrons!');
-}
-function feedback() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function viewCart() {
-    alert('Please Log In or Continue as a Guest first!');
-}
 function ResetUser() {
     window.location.href = "../Reset-Details/Forgot-User.html"
 }
@@ -50,7 +34,6 @@ function CreateAccount() {
     window.location.href = "../Account-Creation/Account-Create.html"
 }
 
->>>>>>> main
 function goBack() {
     console.log("Going back")
     window.location.href = '../Patron/Patron-LogIn.html'

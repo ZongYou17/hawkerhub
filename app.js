@@ -45,8 +45,8 @@ const {
     validateIdParam,
     validateOrderHistoryQuery,
     validateUpdateOrder,
-    validateOrderStatus
 } = require("./middlewares/orderValidation");
+const { validateFavorite } = require("./middlewares/favoriteValidation");
 // Middlewares - Zong You
 const upload = require("./middlewares/upload");
 const {

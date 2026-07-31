@@ -503,7 +503,6 @@ body {
     padding: 20px;
 }
 
-<<<<<<< HEAD
 .menu-item-title-row {
     display: flex;
     align-items: center;
@@ -521,8 +520,6 @@ body {
     flex-shrink: 0;
 }
 
-=======
->>>>>>> main
 .menu-item-info h3 {
     font-size: 18px;
     margin-bottom: 8px;
@@ -1747,8 +1744,6 @@ body {
         font-size: 13px;
     }
 }
-<<<<<<< HEAD
-=======
 
 .back-button:hover {
     text-decoration: underline;
@@ -1771,4 +1766,3 @@ body {
     background: #237023;
     color: white;
 }
->>>>>>> main
