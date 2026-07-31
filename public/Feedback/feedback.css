@@ -1,0 +1,234 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #f5f5f5;
+}
+
+/* Matches MainPage.css / style.css navbar convention */
+.navbar {
+    background-color: #237023;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar h1 {
+    color: #ffffff;
+    font-size: 24px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.feedback-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+@media (max-width: 800px) {
+    .feedback-page {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Card style matches style.css's .hawker-card / border-radius 12px + soft shadow */
+.feedback-form-card,
+.feedback-list-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 28px;
+}
+
+.feedback-form-card h2,
+.feedback-list-card h2 {
+    color: #237023;
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.form-subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.field {
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.field select,
+.field input[type="text"],
+.field textarea {
+    padding: 10px 12px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.field select:focus,
+.field input:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: #237023;
+}
+
+.star-rating {
+    display: flex;
+    gap: 6px;
+}
+
+.star-rating .star {
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: #ccc;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.star-rating .star:hover {
+    transform: scale(1.15);
+}
+
+.star-rating .star.selected {
+    color: #f5b301;
+}
+
+.submit-btn {
+    width: 100%;
+    background-color: #237023;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: #1a5a1a;
+}
+
+.form-message {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+}
+
+.form-message.success {
+    display: block;
+    background: #e6f7e6;
+    color: #1a7a1a;
+    border: 1px solid #b3e6b3;
+}
+
+.form-message.error {
+    display: block;
+    background: #fdecea;
+    color: #b3261e;
+    border: 1px solid #f5c6c2;
+}
+
+.rating-summary {
+    font-size: 15px;
+    color: #333;
+    margin-bottom: 16px;
+}
+
+.avg-stars {
+    color: #f5b301;
+    letter-spacing: 2px;
+}
+
+.feedback-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.feedback-item {
+    border: 2px solid #eee;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.feedback-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.feedback-name {
+    font-weight: 700;
+    color: #222;
+    font-size: 14px;
+}
+
+.feedback-stars {
+    color: #f5b301;
+    letter-spacing: 1px;
+}
+
+.feedback-comment {
+    font-size: 14px;
+    color: #444;
+    margin-bottom: 6px;
+}
+
+.feedback-date {
+    font-size: 12px;
+    color: #999;
+}
+
+.empty {
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+    padding: 20px 0;
+}

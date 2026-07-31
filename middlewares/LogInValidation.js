@@ -3,7 +3,7 @@ const jswt = require("jsonwebtoken");
 function checkRole(req, res) {
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
-    
+
     if (token == null) {
         return res.status(401).send("Unauthorized");
     }
@@ -38,6 +38,10 @@ function authenticateToken(req, res, next) {
             "POST /favorites":["Patron", "Vendor"],
             "DELETE /favorites/[0-9]+":["Patron", "Vendor"],
             "GET /stalls/vendorid": ["Vendor"],
+            "POST /promotions": ["Vendor"],
+            "PUT /promotions/[0-9]+": ["Vendor"],
+            "DELETE /promotions/[0-9]+": ["Vendor"],
+            "PUT /orders/[0-9]+/status": ["Patron", "Vendor"],
         };
 
         const requestedEndpoint = `${req.method} ${req.url}`; // Include method in endpointl;
@@ -60,7 +64,7 @@ function authenticateToken(req, res, next) {
 };
 
 function generateAccessToken(user) {
-    return jswt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '10m' });
+    return jswt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '5m' });
 };
 
 function generateRefreshToken(user) {

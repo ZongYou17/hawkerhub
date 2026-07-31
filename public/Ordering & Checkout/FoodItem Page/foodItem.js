@@ -50,7 +50,7 @@ async function toggleFavorite() {
         alert(err.message || 'Something went wrong. Please try again.');
     }
 }
- 
+
 async function loadStallAndMenu() {
     try {
         const [stall, menuItems] = await Promise.all([
@@ -88,7 +88,9 @@ function renderMenu(menuItems) {
         <div class="menu-item">
             <img src="${item.ImagePath || 'images/placeholder-food.jpg'}" alt="${item.ItemName}" class="menu-item-image">
             <div class="menu-item-info">
-                <h3>${item.ItemName}</h3>
+                <div class="menu-item-title-row">
+                    <h3>${item.ItemName}</h3>
+                </div>
                 <p class="menu-item-description">${item.Description || ''}</p>
                 <p class="menu-item-price">$${Number(item.Price).toFixed(2)}</p>
                 <div class="add-to-cart-section">
@@ -105,7 +107,7 @@ function renderMenu(menuItems) {
         </div>
     `).join('');
 }
- 
+
 function escapeQuotes(str) {
     return String(str).replace(/'/g, "\\'");
 }
@@ -180,6 +182,7 @@ function showCart() {
 function feedback() {
     window.location.href = '../../Feedback/feedback.html';
 }
+
 function goBack() {
     window.history.back();
 }

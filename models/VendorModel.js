@@ -112,7 +112,7 @@ async function updateVendor(id, updatedVendor) {
     try {
         connection = await sql.connect(dbConfig);
         const query = `Update Vendors 
-            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password 
+            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password
             Where VendorID = @id;`;
         const request = connection.request();
         request.input("name", updatedVendor.VendorName);
@@ -166,11 +166,19 @@ const { generateAccessToken, generateRefreshToken } = require("../middlewares/Lo
 async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
-        const vendor = await searchVendors(vendorEmail);
+        // FIXED (Jeffy): searchVendors returns an array (it's also used for
+        // multi-result vendor search elsewhere), but this was treating the
+        // array itself as a single vendor record - vendor.VendorPassword
+        // was always undefined, so bcrypt.compare() threw on every login
+        // attempt. Take the first match instead, and fail cleanly if the
+        // email doesn't match any vendor at all.
+        const results = await searchVendors(vendorEmail);
+        const vendor = results.find(v => v.VendorEmail.toLowerCase() === vendorEmail.toLowerCase());
         if (!vendor) {
             return null;
         }
-        const vendorObject = { userID : vendor.VendorID , role : "Vendor" };
+
+        const vendorObject = { userID : vendor.VendorID, role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = generateAccessToken(vendorObject);
             const refreshToken = generateRefreshToken(vendorObject);

@@ -1,6 +1,12 @@
 const sql = require("mssql");
 const dbConfig = require("../dbConfig");
 
+// FIXED (Jeffy): was selecting Description/Category/Likes, which don't
+// exist on MenuItem in Database-Schema.sql (MenuItem only has MenuItemID,
+// StallID, ItemName, Price, IsAvailable, ImagePath). This 500'd on every
+// real call to GET /stalls/:stallId/menu, i.e. the whole customer-facing
+// menu page never actually loaded against a real DB. Zong You hit + fixed
+// the identical bug in menuItemModel.js earlier - same fix applied here.
 async function getMenuByStall(stallId) {
     let connection;
     try {
