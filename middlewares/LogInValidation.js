@@ -65,9 +65,26 @@ function generateRefreshToken(user) {
     return jswt.sign(user, process.env.REFRESH_TOKEN_SECRET);
 };
 
+function attachUserIfPresent(req, res, next) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+
+    if (!token) {
+        return next(); // guest — proceed with no req.user
+    }
+
+    jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+        if (!err) {
+            req.user = user; // logged-in — attach user
+        }
+        next(); // proceed either way (bad/expired token = treated as guest)
+    });
+}
+
 module.exports = {
     checkRole,
     authenticateToken,
+    attachUserIfPresent,
     generateAccessToken,
     generateRefreshToken,
 };

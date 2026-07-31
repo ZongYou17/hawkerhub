@@ -255,9 +255,22 @@ Values
 ('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
 ('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
+INSERT INTO dbo.Favorite (PatronID, StallID) VALUES
+(1, 1),    -- Lorem Ipsum1 → Tian Tian Chicken Rice (Maxwell)
+(1, 3),    -- Lorem Ipsum1 → Zhen Zhen Porridge (Maxwell)
+(1, 10),   -- Lorem Ipsum1 → Satay Street (Lau Pa Sat)
+(2, 2),    -- Lorem Ipsum2 → China Street Fritters (Maxwell)
+(2, 18),   -- Lorem Ipsum2 → Liao Fan Hawker Chan (Chinatown Complex)
+(3, 5),    -- Lorem Ipsum3 → Selera Rasa Nasi Lemak (Maxwell)
+(3, 14),   -- Lorem Ipsum3 → Ipoh Hainanese Chicken Rice (Lau Pa Sat)
+(3, 25),   -- Lorem Ipsum3 → Ann Chin Popiah (Chinatown Complex)
+(4, 1),    -- Lorem Ipsum4 → Tian Tian Chicken Rice (Maxwell)
+(4, 20),   -- Lorem Ipsum4 → Aziz Jaffar Muslim Food (Chinatown Complex)
+(5, 11);   -- Lorem Ipsum5 → Thunder Tea Rice (Lau Pa Sat)
+GO
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (1, "1", 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (1, 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
@@ -273,29 +286,29 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 
 -- ===== StallID 1 (Tian Tian Chicken Rice) =====
 -- Today (multiple hours, for Peak Hours chart)
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (3, 1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 2, 7.00),
 (SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00);
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (4, 1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00),
 (SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (5, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
-INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
 VALUES (1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
