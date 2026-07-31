@@ -37,7 +37,26 @@ async function getStallById(stallId) {
     }
 }
 
+async function getStallByVendorId(vendorId) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const result = await connection.request()
+            .input("vendorId", sql.Int, vendorId)
+            .query("SELECT StallID, StallName, Location, ImageURL FROM Stall WHERE VendorID = @vendorId AND IsActive = 1");
+        return result.recordset[0];
+    } catch (err) {
+        console.error("Error in getStallByVendorId:", err);
+        throw err;
+    } finally {
+        if (connection) {
+            await connection.close();
+        }
+    }
+}
+
 module.exports = {
     getAllStalls,
-    getStallById
+    getStallById,
+    getStallByVendorId,
 };

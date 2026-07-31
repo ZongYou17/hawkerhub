@@ -25,8 +25,8 @@ function showLogin() {
 }
 
 // Vendor login button functionality
-function showVendor() {
-    window.location.href = '../vendor-management/vendor-home.html';
+function goVendor() {
+    window.location.href = '../Vendor/vendor-home.html';
 }
 
 function showVendorLogin() {

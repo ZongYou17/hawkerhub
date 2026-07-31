@@ -76,16 +76,18 @@ async function LogInVendor(req, res) {
     try {
         const Tokens = await VendorModel.LogInVendor(Vendor)
         if (Tokens == null) {
-            return res.status(404).send("Log-In Failed")
+            return res.status(404).json({ message: "Invalid email or password" });
         }
         const access = Tokens.accessToken;
         const refresh = Tokens.refreshToken;
 
+        console.log("access : ", access);
+        console.log("token : ", Tokens.accessToken);
         res.cookie("refreshToken", refresh, {
             httpOnly: true,
             sameSite: "strict",
             maxAge: 24 * 60 * 60 * 1000,
-        }).status(20).json(access);
+        }).status(200).json(access);
         
     } catch (error) {
         console.log("Controller Error: ", error);
