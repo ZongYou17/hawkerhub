@@ -201,11 +201,8 @@ input:focus::placeholder {
 }
 .Notregistered-area {
     align-self:center;
-<<<<<<< HEAD
-=======
     justify-content: center;
     align-items: center;
->>>>>>> main
     display:flex;
     flex-direction: column;
     width:310px;
@@ -468,8 +465,6 @@ select{
     text-align: left;
     color: #000000;
 }
-<<<<<<< HEAD
-=======
 
 .Back2 {
     height:40px;
@@ -485,7 +480,6 @@ select{
     border-radius: 5px;
 }
 
->>>>>>> main
 .space-between-titleandtext {
     width:400px;
     height:6px;
@@ -529,13 +523,9 @@ select{
     border-radius: 50px;
     border: none;
     color: #FFFFFF;
-<<<<<<< HEAD
-}
-=======
     margin-bottom: 12px;
 }
 
->>>>>>> main
 .Sign-Up-text {
     width:100px;
     height:30px;
@@ -565,7 +555,6 @@ select{
     height: 67px;
     display:flex;
 }
-<<<<<<< HEAD
 .Go-Back-button {
     width:30px;
     height:30px;
@@ -580,7 +569,6 @@ select{
 .Go-Back-button:hover {
     background-color: #cfcfcf;
 }
-=======
 .Go-Back-btn {
     display:flex;
     justify-content: center;
@@ -608,7 +596,6 @@ select{
     font-size: 24px;
 }
 
->>>>>>> main
 .Forgot-area {
     width:400px;
     height:400px;
@@ -699,8 +686,6 @@ select{
     width: 100%;
     align-items: flex-start;
     padding:50px;
-<<<<<<< HEAD
-=======
 }
 .ContactNEAspace {
     display: flex; 
@@ -724,5 +709,4 @@ select{
     color: #2B0BDC;
     font-size: 24px;
     font-style: normal;
->>>>>>> main
 }

@@ -35,7 +35,6 @@
     color: #ffffff;
 }
 
-<<<<<<< HEAD
 /* Jeffy: language switcher, injected by i18n.js into #lang-switcher-slot */
 .lang-switcher {
     background: #ffffff;
@@ -48,8 +47,6 @@
     font-weight: 600;
 }
 
-=======
->>>>>>> main
 /* Home button (logo) - make it stand out */
 .home-button {
     font-size: 24px;
@@ -77,8 +74,6 @@
     border-radius: 5px;
 }
 
-<<<<<<< HEAD
-=======
 .Account {
     display:flex;
     align-items: center;
@@ -95,13 +90,12 @@
     min-width:60px;
     max-width: 60px;
     height:60px;
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    border-radius:50%; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius:50%;
     border:1px solid #ccc;
 }
->>>>>>> main
 /* Special styling for Cart button */
 .Cart {
     background-color: #757575;

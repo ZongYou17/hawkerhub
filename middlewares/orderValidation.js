@@ -80,35 +80,9 @@ function validateUpdateOrder(req, res, next) {
     next();
 }
 
-<<<<<<< HEAD
-// Kyran/Jeffy
-// Validates the request body for PUT /orders/:id/status
-const orderStatusSchema = Joi.object({
-    status: Joi.string().valid("Pending", "Preparing", "Ready", "Completed", "Cancelled").required().messages({
-        "any.only": "status must be one of Pending, Preparing, Ready, Completed, Cancelled",
-        "any.required": "status is required"
-    })
-});
-
-function validateOrderStatus(req, res, next) {
-    const { error } = orderStatusSchema.validate(req.body, { abortEarly: false });
-    if (error) {
-        const messages = error.details.map((detail) => detail.message);
-        return res.status(400).json({ error: messages.join(", ") });
-    }
-    next();
-}
-
-=======
->>>>>>> main
 module.exports = {
     validateCheckout,
     validateIdParam,
     validateOrderHistoryQuery,
-<<<<<<< HEAD
-    validateUpdateOrder,
-    validateOrderStatus
-=======
     validateUpdateOrder
->>>>>>> main
 };

@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCartCount();
 });
 
-<<<<<<< HEAD
 // Jeffy: promo type -> discount math, mirrors utils/promotionUtils.js on the
 // backend (kept in sync manually since this is a plain script, no bundler).
 // Cart badge previews what checkout will actually charge.
@@ -46,9 +45,6 @@ async function fetchActivePromotions(menuItemIds) {
 }
 
 async function loadCart() {
-=======
-function loadCart() {
->>>>>>> main
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
     const cartItemsContainer = document.getElementById('cart-items');
 
@@ -57,11 +53,8 @@ function loadCart() {
         return;
     }
 
-<<<<<<< HEAD
     activePromotionsByMenuItemId = await fetchActivePromotions(cart.map(item => item.menuItemId));
 
-=======
->>>>>>> main
     cartItemsContainer.innerHTML = '';
 
     // Group items by stall
@@ -101,7 +94,6 @@ function createCartItemCard(item) {
     const itemCard = document.createElement('div');
     itemCard.className = 'cart-item-card';
 
-<<<<<<< HEAD
     const promo = activePromotionsByMenuItemId[item.menuItemId];
     let itemTotal = item.price * item.quantity;
     let promoBadgeHtml = '';
@@ -119,13 +111,6 @@ function createCartItemCard(item) {
     itemCard.innerHTML = `
         <div class="item-details">
             <h4>${item.name} ${promoBadgeHtml}</h4>
-=======
-    const itemTotal = item.price * item.quantity;
-
-    itemCard.innerHTML = `
-        <div class="item-details">
-            <h4>${item.name}</h4>
->>>>>>> main
             <p class="item-price">$${item.price.toFixed(2)} each</p>
         </div>
 
@@ -175,7 +160,6 @@ function removeFromCart(cartIndex) {
 
 function updateOrderSummary() {
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
-<<<<<<< HEAD
 
     let subtotal = 0;   // pre-discount, for display ("was $X")
     let discount = 0;
@@ -212,26 +196,6 @@ function updateOrderSummary() {
     localStorage.setItem('orderTotals', JSON.stringify({
         subtotal: subtotal,
         discount: discount,
-=======
-    
-    let subtotal = 0;
-    cart.forEach(item => {
-        subtotal += item.price * item.quantity;
-    });
-    
-    // CHANGED: removed delivery fee - backend checkout() only ever charges
-    // for item subtotals, so this now matches what actually gets stored as
-    // TotalAmount in the database instead of overcharging the displayed total
-    const total = subtotal;
-    
-    document.getElementById('subtotal-amount').textContent = `$${subtotal.toFixed(2)}`;
-    document.getElementById('total-amount').textContent = `$${total.toFixed(2)}`;
-
-    
-    // Save totals for checkout pages
-    localStorage.setItem('orderTotals', JSON.stringify({
-        subtotal: subtotal,
->>>>>>> main
         total: total
     }));
 }

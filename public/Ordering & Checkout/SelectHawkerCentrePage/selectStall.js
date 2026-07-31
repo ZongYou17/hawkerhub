@@ -112,8 +112,6 @@ function updateCartCount() {
  
 function viewCart() {
     window.location.href = '../Cart/Cart.html';
-<<<<<<< HEAD
-=======
 }
 
 function orderHistory() {
@@ -126,5 +124,4 @@ function showFavorites() {
 
 function feedback() {
     window.location.href = '../../Feedback/feedback.html';
->>>>>>> main
 }

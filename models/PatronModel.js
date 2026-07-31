@@ -30,20 +30,11 @@ async function getPatronbyId(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-<<<<<<< HEAD
-        const query = `Select * From Patrons Where patronID = @id;`;
-=======
         const query = `Select * From Patrons Where PatronID = @id;`;
->>>>>>> main
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
 
-<<<<<<< HEAD
-=======
-        console.log(result);
-
->>>>>>> main
         return result.recordset[0];
     } catch (error) {
         console.log("Database error: ", error);
@@ -58,23 +49,15 @@ async function getPatronbyId(id) {
         }
     }
 }
-<<<<<<< HEAD
-=======
 
->>>>>>> main
 async function searchPatrons(searchTerm) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
         const request = connection.request();
         const query = `SELECT * From Patrons 
-<<<<<<< HEAD
-            Where patronName LIKE '%' + @searchTerm + '%'
-            OR patronEmail LIKE '%' + @searchTerm + '%';`;
-=======
             Where PatronName LIKE '%' + @searchTerm + '%'
             OR PatronEmail LIKE '%' + @searchTerm + '%';`;
->>>>>>> main
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
@@ -97,19 +80,6 @@ async function createPatron(Patron) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-<<<<<<< HEAD
-        const query = `INSERT INTO Patrons(patronName, patronContactNo, patronEmail, patronPassword)
-            Values(@patronName, @patronContactNo, @patronEmail, @password); Select Scope_Identity() as patronID`;
-        const request = connection.request();
-        request.input("patronName", Patron.patronName);
-        request.input("patronContactNo", Patron.patronContactNo);
-        request.input("patronEmail", Patron.patronEmail);
-        const hashedPassword = await bcrypt.hash(Patron.patronPassword, 10);
-        request.input("password", hashedPassword);
-        const result = await request.query(query);
-
-        const patronId = result.recordset[0].patronID;
-=======
         const query = `INSERT INTO Patrons(PatronName, PatronContactNo, DOB, PatronEmail, PatronPassword)
             Values(@patronName, @patronContactNo, @Date, @patronEmail, @password); Select Scope_Identity() as PatronID`;
         const request = connection.request();
@@ -121,7 +91,6 @@ async function createPatron(Patron) {
         request.input("password", hashedPassword);
         const result = await request.query(query);
         const patronId = result.recordset[0].PatronID;
->>>>>>> main
 
         return await getPatronbyId(patronId);
     } catch (error) {
@@ -143,23 +112,13 @@ async function updatePatron(id, updatedPatron) {
     try {
         connection = await sql.connect(dbConfig);
         const query = `Update Patrons 
-<<<<<<< HEAD
-            Set patronName = @name, patronContactNo = @number, patronEmail = @email, patronPassword = @password 
-            Where patronID = @id;`;
-        const request = connection.request();
-        const hashedPassword = await bcrypt.hash(updatedPatron.patronPassword, 10);
-        request.input("name", updatedPatron.patronName);
-        request.input("number", updatedPatron.patronContactNo);
-        request.input("email", updatedPatron.patronEmail);
-=======
-            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password 
+            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password
             Where PatronID = @id;`;
         const request = connection.request();
         const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
         request.input("name", updatedPatron.PatronName);
         request.input("number", updatedPatron.PatronContactNo);
         request.input("email", updatedPatron.PatronEmail);
->>>>>>> main
         request.input("password", hashedPassword);
         request.input("id", id);
         const result = await request.query(query);
@@ -183,11 +142,7 @@ async function deletePatron(id) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-<<<<<<< HEAD
-        const query = `DELETE Patrons Where patronId = @id;`;
-=======
         const query = `DELETE Patrons Where PatronId = @id;`;
->>>>>>> main
         const request = connection.request();
         request.input("id", id);
         const result = await request.query(query);
@@ -209,19 +164,11 @@ async function deletePatron(id) {
 const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
 
 async function LogInPatron(Patron) {
-<<<<<<< HEAD
-    const patronEmail = Patron.patronEmail;
-    try {
-        const patron = await searchPatrons(patronEmail);
-        const patronObject = { userID : patron.patronID };
-        if (await bcrypt.compare(Patron.patronPassword, patron.patronPassword)) {
-=======
     const patronEmail = Patron.PatronEmail;
     try {
         const patron = await searchPatrons(patronEmail);
         const patronObject = { userID : patron.PatronID , role : "Patron" };
         if (await bcrypt.compare(Patron.PatronPassword, patron.PatronPassword)) {
->>>>>>> main
             const accessToken = generateAccessToken(patronObject);
             const refreshToken = generateRefreshToken(patronObject);
             await createToken(refreshToken);
@@ -239,11 +186,6 @@ async function createToken(token) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-<<<<<<< HEAD
-        const query = `INSERT INTO Tokens(RefreshToken) Values(@token);`;
-        const request = connection.request();
-        request.input("token", token);
-=======
         const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token);`;
         const request = connection.request();
         const temp = token;
@@ -257,7 +199,6 @@ async function createToken(token) {
                 request.input("role", user.role);
             }
         })
->>>>>>> main
         const result = await request.query(query);
         console.log("Refresh Token Created Successfully");
     } catch (error) {

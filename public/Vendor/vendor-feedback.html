@@ -526,14 +526,9 @@
     <!-- Navigation -->
     <nav class="nav">
         <a href="vendor-home.html" class="nav-link">Home</a>
-<<<<<<< HEAD
         <a href="vendor-menu.html" class="nav-link">Menu</a>
         <a href="vendor-promotions.html" class="nav-link">Promotions</a>
         <a href="vendor-orders.html" class="nav-link">Orders</a>
-=======
-        <a href="vendor-orders.html" class="nav-link">Orders</a>
-        <a href="vendor-menu.html" class="nav-link">Menu</a>
->>>>>>> main
         <a href="vendor-dashboard.html" class="nav-link">Dashboard</a>
         <a href="vendor-hygiene.html" class="nav-link">Hygiene</a>
         <a href="vendor-feedback.html" class="nav-link active">Feedback</a>
@@ -568,6 +563,16 @@
 
         <div class="feedback-container" id="feedbackContainer">
             <p style="text-align:center; color:#888;">Loading feedback...</p>
+        </div>
+
+        <!-- Menu item reviews (Kyran's customer-facing star + comment feature) -->
+        <h2 class="section-title" style="margin-top:50px;">Menu Item Reviews</h2>
+        <div class="dashboard-section" style="margin-bottom: 30px; border: 2px solid #ddd; border-radius: 12px; padding: 20px; background: #f9f9f9; text-align:center;">
+            <div style="font-size:32px; font-weight:bold; color:#222;" id="menuItemAvgRatingValue">-</div>
+            <div style="color:#666;">Average Dish Rating (out of 4, <span id="menuItemFeedbackCountValue">0</span> review(s))</div>
+        </div>
+        <div class="feedback-container" id="menuItemFeedbackContainer">
+            <p style="text-align:center; color:#888;">Loading menu item reviews...</p>
         </div>
     </main>
     

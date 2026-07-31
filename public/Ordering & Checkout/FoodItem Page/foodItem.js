@@ -8,9 +8,6 @@ let quantities = {};       // { [MenuItemID]: currentQty } - built after menu lo
 document.addEventListener('DOMContentLoaded', () => {
     updateCartCount();
     loadStallAndMenu();
-<<<<<<< HEAD
-});
-=======
     updateFavoriteButton();
 });
 
@@ -53,8 +50,7 @@ async function toggleFavorite() {
         alert(err.message || 'Something went wrong. Please try again.');
     }
 }
->>>>>>> main
- 
+
 async function loadStallAndMenu() {
     try {
         const [stall, menuItems] = await Promise.all([
@@ -92,13 +88,9 @@ function renderMenu(menuItems) {
         <div class="menu-item">
             <img src="${item.ImagePath || 'images/placeholder-food.jpg'}" alt="${item.ItemName}" class="menu-item-image">
             <div class="menu-item-info">
-<<<<<<< HEAD
                 <div class="menu-item-title-row">
                     <h3>${item.ItemName}</h3>
                 </div>
-=======
-                <h3>${item.ItemName}</h3>
->>>>>>> main
                 <p class="menu-item-description">${item.Description || ''}</p>
                 <p class="menu-item-price">$${Number(item.Price).toFixed(2)}</p>
                 <div class="add-to-cart-section">
@@ -115,11 +107,7 @@ function renderMenu(menuItems) {
         </div>
     `).join('');
 }
-<<<<<<< HEAD
 
-=======
- 
->>>>>>> main
 function escapeQuotes(str) {
     return String(str).replace(/'/g, "\\'");
 }
@@ -178,13 +166,6 @@ function showCartNotification() {
     notification.classList.add('show');
     setTimeout(() => notification.classList.remove('show'), 2000);
 }
-<<<<<<< HEAD
- 
-function showCart() {
-    window.location.href = '../Cart/Cart.html';
-}
- 
-=======
 
 function orderHistory() {
     window.location.href = '../../OrderHistory/OrderHistory.html';
@@ -201,7 +182,7 @@ function showCart() {
 function feedback() {
     window.location.href = '../../Feedback/feedback.html';
 }
->>>>>>> main
+
 function goBack() {
     window.history.back();
 }

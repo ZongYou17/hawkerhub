@@ -22,11 +22,7 @@ async function createOrders(ordersData) {
                 .input("customerEmail", sql.NVarChar, order.customerEmail)
                 .input("totalAmount", sql.Decimal(10, 2), order.totalAmount)
                 .query(`INSERT INTO Orders (StallID, PatronID, CustomerName, Email, TotalAmount)
-<<<<<<< HEAD
                         OUTPUT INSERTED.OrderID, INSERTED.OrderDateTime, INSERTED.OrderStatus, INSERTED.ReadyBy
-=======
-                        OUTPUT INSERTED.OrderID, INSERTED.OrderDateTime, INSERTED.OrderStatus
->>>>>>> main
                         VALUES (@stallId, @patronId, @customerName, @customerEmail, @totalAmount)`);
 
             const newOrderId = orderResult.recordset[0].OrderID;
@@ -40,7 +36,6 @@ async function createOrders(ordersData) {
                     .input("unitPrice", sql.Decimal(10, 2), item.unitPrice)
                     .input("quantity", sql.Int, item.quantity)
                     .input("subtotal", sql.Decimal(10, 2), item.subtotal)
-<<<<<<< HEAD
                     .input("discountAmount", sql.Decimal(10, 2), item.discountAmount || 0)
                     .input("promotionId", sql.Int, item.promotionId || null)
                     .query(`INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal, DiscountAmount, PromotionID)
@@ -49,25 +44,14 @@ async function createOrders(ordersData) {
 
             const totalDiscount = order.items.reduce((sum, item) => sum + (item.discountAmount || 0), 0);
 
-=======
-                    .query(`INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal)
-                            VALUES (@orderId, @menuItemId, @itemName, @unitPrice, @quantity, @subtotal)`);
-            }
-
->>>>>>> main
             createdOrders.push({
                 orderId: newOrderId,
                 stallId: order.stallId,
                 totalAmount: order.totalAmount,
-<<<<<<< HEAD
                 totalDiscount,
                 orderDateTime: orderResult.recordset[0].OrderDateTime,
                 orderStatus: orderResult.recordset[0].OrderStatus,
                 readyBy: orderResult.recordset[0].ReadyBy
-=======
-                orderDateTime: orderResult.recordset[0].OrderDateTime,
-                orderStatus: orderResult.recordset[0].OrderStatus
->>>>>>> main
             });
         }
 
@@ -97,11 +81,7 @@ async function getOrderById(orderId) {
         const orderResult = await connection.request()
             .input("orderId", sql.Int, orderId)
             .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
-<<<<<<< HEAD
                            o.OrderStatus, o.TotalAmount, o.OrderDateTime, o.ReadyBy
-=======
-                           o.OrderStatus, o.TotalAmount, o.OrderDateTime
->>>>>>> main
                     FROM Orders o
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.OrderID = @orderId`);
@@ -113,11 +93,7 @@ async function getOrderById(orderId) {
 
         const itemsResult = await connection.request()
             .input("orderId", sql.Int, orderId)
-<<<<<<< HEAD
             .query(`SELECT OrderItemID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal, DiscountAmount, PromotionID
-=======
-            .query(`SELECT OrderItemID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal
->>>>>>> main
                     FROM OrderItems
                     WHERE OrderID = @orderId`);
 
@@ -148,11 +124,7 @@ async function getOrdersByIds(orderIds) {
 
         const result = await request.query(`
             SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
-<<<<<<< HEAD
                    o.OrderStatus, o.TotalAmount, o.OrderDateTime, o.ReadyBy
-=======
-                   o.OrderStatus, o.TotalAmount, o.OrderDateTime
->>>>>>> main
             FROM Orders o
             JOIN Stall s ON o.StallID = s.StallID
             WHERE o.OrderID IN (${paramNames.join(", ")})
@@ -254,15 +226,10 @@ async function updateOrderItems(orderId, newItems) {
                 .input("unitPrice", sql.Decimal(10, 2), item.unitPrice)
                 .input("quantity", sql.Int, item.quantity)
                 .input("subtotal", sql.Decimal(10, 2), item.subtotal)
-<<<<<<< HEAD
                 .input("discountAmount", sql.Decimal(10, 2), item.discountAmount || 0)
                 .input("promotionId", sql.Int, item.promotionId || null)
                 .query(`INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal, DiscountAmount, PromotionID)
                         VALUES (@orderId, @menuItemId, @itemName, @unitPrice, @quantity, @subtotal, @discountAmount, @promotionId)`);
-=======
-                .query(`INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal)
-                        VALUES (@orderId, @menuItemId, @itemName, @unitPrice, @quantity, @subtotal)`);
->>>>>>> main
         }
 
         const updateRequest = new sql.Request(transaction);
@@ -317,24 +284,15 @@ async function getOrdersByPatronId(patronId) {
         connection = await sql.connect(dbConfig);
         const result = await connection.request()
             .input("patronId", sql.Int, patronId)
-<<<<<<< HEAD
-            .query(`SELECT o.OrderID, o.StallID, s.StallName, o.CustomerName, o.Email,
-                           o.OrderStatus, o.TotalAmount, o.OrderDateTime, o.ReadyBy
-=======
             .query(`SELECT o.OrderID, o.StallID, s.StallName, s.Location, o.CustomerName, o.Email,
-                           o.OrderStatus, o.TotalAmount, o.OrderDateTime
->>>>>>> main
+                           o.OrderStatus, o.TotalAmount, o.OrderDateTime, o.ReadyBy
                     FROM Orders o
                     JOIN Stall s ON o.StallID = s.StallID
                     WHERE o.PatronID = @patronId
                     ORDER BY o.OrderDateTime DESC`);
-        
-<<<<<<< HEAD
-        return result.recordset;
-=======
+
         const orders = result.recordset;
->>>>>>> main
-        
+
         for (const order of orders) {
             const itemsResult = await connection.request()
                 .input("orderId", sql.Int, order.OrderID)
@@ -354,7 +312,6 @@ async function getOrdersByPatronId(patronId) {
 }
 
 
-<<<<<<< HEAD
 // Kyran/Jeffy
 // Returns every order still in progress for a patron (i.e. not yet Completed/Cancelled),
 // each with its items. Meant to be polled every few seconds by the frontend for
@@ -496,21 +453,15 @@ async function getActiveOrdersByStall(stallId) {
     }
 }
 
-=======
->>>>>>> main
 module.exports = {
     createOrders,
     getOrderById,
     getOrdersByIds,
     cancelOrder,
     updateOrderItems,
-<<<<<<< HEAD
     getOrdersByPatronId,
     getActiveOrdersByPatron,
     getActiveOrdersByStall,
     updateOrderStatus
-=======
-    getOrdersByPatronId
->>>>>>> main
     // deleteOrder
 };

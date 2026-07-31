@@ -42,11 +42,6 @@ let quantities = {};
 document.addEventListener('DOMContentLoaded', function () {
     loadMenu();
     updateCartCount();
-<<<<<<< HEAD
-});
-
-// NEW: fetches the real menu from the backend instead of relying on hardcoded HTML
-=======
     updateFavoriteButton();
 });
 
@@ -72,7 +67,6 @@ async function updateFavoriteButton() {
 }
 
 // fetches the real menu from the backend instead of relying on hardcoded HTML
->>>>>>> main
 async function loadMenu() {
     const menuGrid = document.getElementById('menu-grid');
     try {
