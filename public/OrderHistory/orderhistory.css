@@ -127,18 +127,21 @@ body {
   font-weight: bold;
 }
 
+/* CHANGED: added color rules for the 3 statuses that were previously unstyled.
+   The Orders table allows 5 statuses total (Pending, Preparing, Ready,
+   Completed, Cancelled), but only Completed/Preparing had colors before. */
 .status.pending {
-  color: #757575;
+  color: #757575; /* grey - order placed but not yet started */
   font-weight: bold;
 }
 
 .status.ready {
-  color: #1565c0;
+  color: #1565c0; /* blue - ready for pickup/collection */
   font-weight: bold;
 }
 
 .status.cancelled {
-  color: #c62828;
+  color: #c62828; /* red - matches the existing clear-btn red for a "stop/negative" cue */
   font-weight: bold;
 }
 
@@ -151,6 +154,9 @@ body {
   cursor: pointer;
 }
 
+/* CHANGED: styling for the per-order "Cancel Order" button added to Pending orders.
+   Kept visually distinct from .clear-btn (which wipes the whole history) so users
+   don't confuse "cancel one order" with "clear all history". */
 .cancel-order-btn {
   background-color: white;
   color: #c62828;
@@ -159,9 +165,8 @@ body {
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
+  margin-top: 10px;
 }
-/* CHANGED: removed margin-top: 10px here — spacing is now handled by the
-   new .order-card-actions flex wrapper below */
 
 .cancel-order-btn:hover {
   background-color: #c62828;

@@ -35,8 +35,6 @@ async function getPatronbyId(id) {
         request.input("id", id);
         const result = await request.query(query);
 
-        console.log(result);
-
         return result.recordset[0];
     } catch (error) {
         console.log("Database error: ", error);
@@ -114,7 +112,7 @@ async function updatePatron(id, updatedPatron) {
     try {
         connection = await sql.connect(dbConfig);
         const query = `Update Patrons 
-            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password 
+            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password
             Where PatronID = @id;`;
         const request = connection.request();
         const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
