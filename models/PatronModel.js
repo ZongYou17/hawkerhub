@@ -186,7 +186,7 @@ async function createToken(token) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token);`;
+        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token); Select SCOPE_IDENTITY() as TokenId;`;
         const request = connection.request();
         const temp = token;
         jswt.verify(token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
