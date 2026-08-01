@@ -41,6 +41,10 @@ function showOrderHistory() {
 function showFavorites() {
     window.location.href = "/Ordering & Checkout/Favorite/Favorite.html";
 }
+// alias - the logged-in navbar's injected buttons use the American spelling
+function showFavorites() {
+    showFavourites();
+}
 
 // Simulated cart (only for demo)
 function viewCart() {
@@ -56,7 +60,6 @@ function viewCart() {
 function goAccountSettings() {
     window.location.href = '/User-LogIn/Account-Details/Account-Details.html'
 }
-
 
 // Feedback button functionality
 function feedback() {
@@ -264,5 +267,3 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateCartCount();
 });
-
-

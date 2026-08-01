@@ -5,7 +5,7 @@ function showLogin() {
     window.location.href = '../Patron/Patron-LogIn.html';
 }
 function showOrderHistory() {
-    alert('Only Available for logged In Patrons!');
+    alert('Only Available for logged In Vendors!');
 }
 function feedback() {
     alert('Please Log In or Continue as a Guest first!');
@@ -19,18 +19,15 @@ function ResetUser() {
 function ResetPass() {
     window.location.href = "../Reset-Details/Forgot-Pass.html"
 }
-function CreateAccount() {
-    window.location.href = "../Account-Creation/Account-Create.html"
-}
 
-const Loginform = document.getElementById("loginForm");
+const form = document.getElementById("loginForm");
 const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
     if (LogInDetails) {
         try {
-            const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
+            const response = await fetch(`${apiBaseUrl}/vendors/Login`, {
                 method : "POST",
                 headers : {
                     "Content-Type" : "application/json",
@@ -90,7 +87,6 @@ Loginform.addEventListener("submit", async (event) => {
                 "Content-Type" : "application/json",
             },
             body : JSON.stringify(LogInDetails),
-            credentials : "include"
         });
 
         if (!response.ok) {
@@ -121,8 +117,8 @@ Loginform.addEventListener("submit", async (event) => {
         const choice = confirm("Would you like to site to remember your details?");
         if (choice) {
             const rmbDetails = {
-                PatronEmail : Email.value.trim(),
-                PatronPassword : password.value
+                VendorEmail : Email.value.trim(),
+                VendorPassword : password.value
             };
             localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
@@ -131,5 +127,6 @@ Loginform.addEventListener("submit", async (event) => {
 
     } catch (error) {
         console.log(error);
+        console.error("Error Logging Vendor In:", error);
     }
 });

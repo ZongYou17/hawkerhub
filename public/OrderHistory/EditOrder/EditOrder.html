@@ -10,14 +10,16 @@
 
 <body>
   <header class="navbar">
-    <h1>Edit Order</h1>
-    <button class="back-btn" onclick="goBack()">← Back to Order History</button>
+    <h1 data-i18n="editOrder.title">Edit Order</h1>
+    <button class="back-btn" onclick="goBack()" data-i18n="editOrder.backToOrderHistory">← Back to Order History</button>
   </header>
 
   <section id="editOrderContainer" class="edit-order-container">
-    <p class="loading-message">Loading order...</p>
+    <p class="loading-message" data-i18n="editOrder.loading">Loading order...</p>
   </section>
 
+  <script src="../../i18n/translations.js"></script>
+  <script src="../../i18n/i18n.js"></script>
   <script src="../../Ordering & Checkout/api.js"></script>
   <script src="EditOrder.js"></script>
 </body>

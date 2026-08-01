@@ -1,33 +1,27 @@
 const Joi = require("joi");
 
 const patronSchema = Joi.object({
-    PatronName : Joi.string().min(1).max(100).required().messages({
-        "string.base": "PatronName must be a string",
-        "string.empty": "PatronName cannot be empty",
-        "string.min": "PatronName must be at least 1 character long",
-        "string.max": "PatronName cannot exceed 100 characters",
-        "any.required": "PatronName is required",
+    patronName : Joi.string().min(1).max(100).required().messages({
+        "string.base": "patronName must be a string",
+        "string.empty": "patronName cannot be empty",
+        "string.min": "patronName must be at least 1 character long",
+        "string.max": "patronName cannot exceed 100 characters",
+        "any.required": "patronName is required",
     }),
-    PatronContactNo : Joi.string().min(8).max(8).messages({
-        "string.base": "PatronContactNo must be a string",
-        "string.min": "PatronContactNo must be 8 digits",
-        "string.max": "PatronConatctNo must be 8 digits",
+    patronContactNo : Joi.string().min(8).max(8).messages({
+        "string.base": "patronContactNo must be a string",
+        "string.min": "patronContactNo must be 8 digits",
+        "string.max": "patronConatctNo must be 8 digits",
     }),
-    DOB : Joi.date().iso().raw().min('1-1-1926').max('now').messages({
-        "date.base": "Date of Birth must be a date",
-        "date.format": "Date of Birth must be in a YYYY-MM-DD format",
-        "date.min": "Date of Birth must past 1-1-1926",
-        "date.max": "Date of Birth must be before the current date",
+    patronEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
+        "string.empty": "patronEmail cannot be empty",
+        "string.base": "patronEmail must be a string",
+        "string.min": "patronEmail must be at least 11 characters long",
+        "string.max": "patronEmail must not exceed 50 characters",
+        "string.pattern.base": "patronEmail must include @ and .",
+        "any.required": "patronEmail is required",
     }),
-    PatronEmail : Joi.string().min(11).max(50).pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/).required().messages({
-        "string.empty": "PatronEmail cannot be empty",
-        "string.base": "PatronEmail must be a string",
-        "string.min": "PatronEmail must be at least 11 characters long",
-        "string.max": "PatronEmail must not exceed 50 characters",
-        "string.pattern.base": "PatronEmail must include @ and .",
-        "any.required": "PatronEmail is required",
-    }),
-    PatronPassword : Joi.string().min(8).max(100).required()
+    patronPassword : Joi.string().min(8).max(100).required()
 });
 
 function validatePatron(req, res, next) {

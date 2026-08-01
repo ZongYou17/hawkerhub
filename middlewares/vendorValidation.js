@@ -114,6 +114,40 @@ function validateFeedbackReply(req, res, next) {
     next();
 }
 
+const PROMO_TYPES = ["1FOR1", "10PCT", "20PCT"];
+
+function validatePromotionBody(req, res, next) {
+    const { menuItemId, vendorId, promoType, endDate } = req.body;
+
+    const menuItemIdNum = Number(menuItemId);
+    if (!menuItemId || isNaN(menuItemIdNum) || menuItemIdNum <= 0) {
+        return res.status(400).json({ success: false, message: "menuItemId is required and must be a positive integer" });
+    }
+
+    const vendorIdNum = Number(vendorId);
+    if (!vendorId || isNaN(vendorIdNum) || vendorIdNum <= 0) {
+        return res.status(400).json({ success: false, message: "vendorId is required and must be a positive integer" });
+    }
+
+    if (!promoType || !PROMO_TYPES.includes(promoType)) {
+        return res.status(400).json({ success: false, message: `promoType must be one of: ${PROMO_TYPES.join(", ")}` });
+    }
+
+    if (endDate && isNaN(Date.parse(endDate))) {
+        return res.status(400).json({ success: false, message: "endDate must be a valid date" });
+    }
+
+    next();
+}
+
+function validatePromotionUpdate(req, res, next) {
+    const { isActive } = req.body;
+    if (typeof isActive !== "boolean") {
+        return res.status(400).json({ success: false, message: "isActive must be a boolean" });
+    }
+    next();
+}
+
 // Validates PUT /orders/:id/status - a vendor can only move an order into
 // Preparing, Ready, or Completed (never back to Pending, and never into
 // Cancelled - that's the patron's own action via Savion's cancelOrder route).
@@ -134,7 +168,9 @@ module.exports = {
     validateMenuItemBody,
     validateFeedbackSubmit,
     validateFeedbackReply,
-    validateOrderStatus,
     validateVendor,
     validateVendorSearch,
+    validatePromotionBody,
+    validatePromotionUpdate,
+    validateOrderStatus,
 };
