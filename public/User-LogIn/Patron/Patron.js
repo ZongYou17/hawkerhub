@@ -5,7 +5,7 @@ function showVendorLogin() {
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
 function showOrderHistory() {
-    alert('Only Available for logged In Patrons!');
+    alert('Please Log In or Continue as a Guest first!');
 }
 function feedback() {
     alert('Please Log In or Continue as a Guest first!');
@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                     "Content-Type" : "application/json",
                 },
                 body : LogInDetails,
+                credentials : "include"
             });
 
             if (!response.ok) {
@@ -57,13 +58,12 @@ document.addEventListener('DOMContentLoaded', async function() {
             } 
             
 
-            const accessToken = await response.json();
-            console.log("accesstoken : ", accessToken);
+            const { accessToken } = await response.json();
 
             // cookies or tokens go here
             localStorage.setItem("accessToken", accessToken);
-            
-            window.location.href = "../../Main-Page/MainPage.html"; 
+
+            window.location.href = "/Main-Page/MainPage.html";
 
         } catch (error) {
             console.log(error);
@@ -117,7 +117,7 @@ Loginform.addEventListener("submit", async (event) => {
 
         const accessToken = await response.json();
         alert(`Logged In Successfully!`);
-        const choice = confirm("Would you like to site to remember your details?");
+        const choice = confirm("Would you like the site to remember your details?");
         if (choice) {
             const rmbDetails = {
                 PatronEmail : Email.value.trim(),
@@ -128,7 +128,7 @@ Loginform.addEventListener("submit", async (event) => {
         // cookies or tokens go here
         localStorage.setItem("accessToken", accessToken);
         
-        window.location.href = "../../Main-Page/MainPage.html"; 
+        window.location.href = "/Main-Page/MainPage.html"; 
 
     } catch (error) {
         console.log(error);
@@ -142,6 +142,7 @@ async function guestContinue() {
             headers : {
                 "Content-Type" : "application/json",
             },
+            credentials : "include"
         });
 
         if (!response.ok) {

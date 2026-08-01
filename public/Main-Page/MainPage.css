@@ -35,6 +35,18 @@
     color: #ffffff;
 }
 
+/* Jeffy: language switcher, injected by i18n.js into #lang-switcher-slot */
+.lang-switcher {
+    background: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #237023;
+    font-weight: 600;
+}
+
 /* Home button (logo) - make it stand out */
 .home-button {
     font-size: 24px;
@@ -114,10 +126,10 @@
     min-width:60px;
     max-width: 60px;
     height:60px;
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    border-radius:50%; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius:50%;
     border:1px solid #ccc;
 }
 /* Special styling for Cart button */

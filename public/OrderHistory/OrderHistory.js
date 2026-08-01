@@ -175,7 +175,8 @@ async function loadOrderHistory() {
       items: o.items.map(i => `${i.ItemName} x${i.Quantity}`),
       total: o.TotalAmount,
       status: o.OrderStatus,
-      date: o.OrderDateTime
+      date: o.OrderDateTime,
+      readyBy: o.ReadyBy // Jeffy: Orders.ReadyBy = OrderDateTime + 15min, server-computed
     }));
 
     renderOrders();
@@ -225,6 +226,13 @@ function renderOrders() {
       ? `<button class="cancel-order-btn" data-order-id="${order.id}">Cancel Order</button>`
       : "";
 
+    // Jeffy: order tracking - only show the countdown while it's still
+    // meaningfully "in progress" (not Completed/Cancelled)
+    const trackingStatuses = ["Pending", "Preparing", "Ready"];
+    const countdownHtml = (order.readyBy && trackingStatuses.includes(order.status))
+      ? `<p><strong>Ready in:</strong> <span class="order-countdown" data-ready-by="${order.readyBy}">--:--</span></p>`
+      : "";
+
     card.innerHTML = `
       <h3>${order.stall}</h3>
       <p><strong>Order ID:</strong> ${order.id}</p>
@@ -237,11 +245,39 @@ function renderOrders() {
         </span>
       </p>
       <p><strong>Date:</strong> ${new Date(order.date).toLocaleString()}</p>
-      ${cancelButtonHtml} 
+      ${countdownHtml}
+      ${cancelButtonHtml}
       ${editButtonHtml}
     `;
     container.appendChild(card);
   });
+
+  updateAllCountdowns();
+}
+
+// Jeffy: ticks every order-countdown element on the page once a second.
+// Safe to call renderOrders() again (e.g. on filter change) - it just
+// re-queries the DOM for whatever countdown elements exist now.
+let countdownIntervalId = null;
+function updateAllCountdowns() {
+  if (countdownIntervalId) clearInterval(countdownIntervalId);
+
+  function tick() {
+    document.querySelectorAll('.order-countdown').forEach(el => {
+      const readyBy = new Date(el.dataset.readyBy);
+      const msLeft = readyBy.getTime() - Date.now();
+      if (msLeft <= 0) {
+        el.textContent = 'Ready!';
+        return;
+      }
+      const minutes = Math.floor(msLeft / 60000);
+      const seconds = Math.floor((msLeft % 60000) / 1000);
+      el.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    });
+  }
+
+  tick();
+  countdownIntervalId = setInterval(tick, 1000);
 }
 
 // Handles the Edit Order button click via event delegation, since order

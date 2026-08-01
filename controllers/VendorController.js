@@ -86,7 +86,6 @@ async function LogInVendor(req, res) {
             sameSite: "lax",
             maxAge: 24 * 60 * 60 * 1000,
         }).status(200).json(access);
-        
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Logging User In" });

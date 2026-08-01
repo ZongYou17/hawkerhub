@@ -1,97 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account Details</title>
-    <link rel="stylesheet" href="/Main-Page/MainPage.css">
-    <link rel="stylesheet" href="/User-LogIn/User-LogIn.css">
-</head>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Account Details</title>
+        <link rel="stylesheet" href="/Main-Page/MainPage.css">
+        <link rel="stylesheet" href="/User-LogIn/User-LogIn.css">
+    </head>
 
-<body>
-    <header class="navbar">
-        <div class="Logo">
-            <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+    <body>
+        <header class="navbar">
+            <div class="Logo">
+                <button class="home-button" data-i18n="nav.home"> Hawker Hub </button>
+                <button class="Normal-login" data-i18n="nav.login"> Login </button>
+                <button class="vendor-login" data-i18n="nav.vendorLogin"> Vendor Login </button>
 
-            <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
-            <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
-            <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-            <button class="Feedback" onclick="feedback()"> Feedback </button>
-            
-        </div>
-    </header>
-    <div class="content">     
-        <div class="SettingDiv">
-            <form id="profileForm" class="profileForm">
-                <div class="pageTitleDiv">
-                    <span class="pageTitle">Account Details</span>
-                </div>
-                <div class="detailArea">
-                    <span class="detailTitle"> UserName </span>
-                    <span class="detail" id="User"> Loading... </span>
-                    <button class="editBtn" type="button" onclick="showEdituser()"> 
-                        Edit
-                    </button>
-                    <input class="edit-input" id="editUser" type="text" name="editUser" placeholder="Enter New User" hidden>
-                </div>
-                <div class="detailArea">
-                    <span class="detailTitle"> Email </span>
-                    <span class="detail" id="Email"> Loading... </span>
-                    <button class="editBtn" type="button" onclick="showEditemail()">
-                        Edit 
-                    </button>
-                    <input class="edit-input" id="editEmail" type="text" name="editEmail" placeholder="Enter New Email" hidden>
-                </div>
-                <div class="detailArea">
-                    <span class="detailTitle"> Contact Number </span>
-                    <span class="detail" id="Number"> Loading... </span>
-                    <button class="editBtn" type="button" onclick="showEditno()">
-                        Edit 
-                    </button>
-                    <input class="edit-input" id="editNo" type="tel" name="editNo" placeholder="Enter New Contact Number" hidden>
-                </div>
-                <div class="detailArea">
-                    <span class="detailTitle"> Date of Birth </span>
-                    <span class="detail" id="DOB"> Loading... </span>
-                    <button class="editBtn" type="button" onclick="showEditDOB()">
-                        Edit 
-                    </button>
-                    <input class="edit-input" id="editDOB" type="datetime" name="editDOB" placeholder="Enter Date of Birth" hidden>
-                </div>
-                <div class="detailArea">
-                    <span class="detailTitle"> Password </span>
-                    <span class="detail" id="Pass"> Loading... </span>
-                    <button class="editBtn" type="button" onclick="showEditPass()">
-                        Edit
-                    </button>
-                    <input class="edit-input" id="editPass" type="Password" name="editPass" placeholder="Enter New Password" hidden>
-                </div>
+                <button class="Order-history" data-i18n="nav.orderHistory"> Order History </button>
+                <button class="favorites-nav-btn" data-i18n="nav.favourites"> Favorites </button>
 
-                <button class="Changebtn" type="submit" hidden> Save Changes </button>
-            </form>
-        </div>
-        <div class="AvatarDiv">
-            <div class="profileDiv">
-                <img id="profileavatar" src="../../Main-Page/Images/User-Icon.png" alt="User Icon" width="150" height="150" style=" display:flex; align-items:center; margin-left:60px; justify-content:center; border-radius:50%; border:1px solid #ccc;">
+                <button class="Cart"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+                <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
+            </div>
+        </header>
+        <div class="content">     
+            <div class="SettingDiv">
+                <form id="profileForm" class="profileForm">
+                    <div class="pageTitleDiv">
+                        <span class="pageTitle">Account Details</span>
+                    </div>
+                    <div class="detailArea">
+                        <span class="detailTitle"> UserName </span>
+                        <span class="detail" id="User"> Loading... </span>
+                        <button class="editBtn" type="button" onclick="showEdituser()"> 
+                            Edit
+                        </button>
+                        <input class="edit-input" id="editUser" type="text" name="editUser" placeholder="Enter New User" hidden>
+                    </div>
+                    <div class="detailArea">
+                        <span class="detailTitle"> Email </span>
+                        <span class="detail" id="Email"> Loading... </span>
+                        <button class="editBtn" type="button" onclick="showEditemail()">
+                            Edit 
+                        </button>
+                        <input class="edit-input" id="editEmail" type="text" name="editEmail" placeholder="Enter New Email" hidden>
+                    </div>
+                    <div class="detailArea">
+                        <span class="detailTitle"> Contact Number </span>
+                        <span class="detail" id="Number"> Loading... </span>
+                        <button class="editBtn" type="button" onclick="showEditno()">
+                            Edit 
+                        </button>
+                        <input class="edit-input" id="editNo" type="tel" name="editNo" placeholder="Enter New Contact Number" hidden>
+                    </div>
+                    <div class="detailArea">
+                        <span class="detailTitle"> Date of Birth </span>
+                        <span class="detail" id="DOB"> Loading... </span>
+                        <button class="editBtn" type="button" onclick="showEditDOB()">
+                            Edit 
+                        </button>
+                        <input class="edit-input" id="editDOB" type="datetime" name="editDOB" placeholder="Enter Date of Birth" hidden>
+                    </div>
+                    <div class="detailArea">
+                        <span class="detailTitle"> Password </span>
+                        <span class="detail" id="Pass"> Loading... </span>
+                        <button class="editBtn" type="button" onclick="showEditPass()">
+                            Edit
+                        </button>
+                        <input class="edit-input" id="editPass" type="Password" name="editPass" placeholder="Enter New Password" hidden>
+                    </div>
+
+                    <button class="Changebtn" type="submit" hidden> Save Changes </button>
+                </form>
+            </div>
+            <div class="AvatarDiv">
+                <div class="profileDiv">
+                    <img id="profileavatar" src="../../Main-Page/Images/User-Icon.png" alt="User Icon" width="150" height="150" style=" display:flex; align-items:center; margin-left:60px; justify-content:center; border-radius:50%; border:1px solid #ccc;">
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- About Section -->
-    <section class="about">
-        <h2>About the web application</h2>
-        <p>
-            This web application is a Singapore Hawker Centre Management System designed to support customers, 
-            stall owners, operators, and NEA officers through a single digital platform...
-        </p>
-    </section>
+        <!-- About Section -->
+        <section class="about">
+            <h2 data-i18n="main.aboutTitle">About the web application</h2>
+            <p data-i18n="main.aboutText">
+                This web application is a Singapore Hawker Centre Management System designed to support customers,
+                stall owners, operators, and NEA officers through a single digital platform...
+            </p>
+        </section>
 
-    <footer class="footer">
-        <p>HawkerHub 2026</p>
-        <p>Terms and services</p>
-    </footer>
+        <footer class="footer">
+            <p data-i18n="footer.copyright">HawkerHub 2026</p>
+            <p data-i18n="footer.terms">Terms and services</p>
+        </footer>
 
-<script src="Account-Details.js"></script>
-<script src="../../Main-Page/MainPage.js"></script>
-</body>
+        <script src="Account-Details.js"></script>
+        <script src="../../Main-Page/MainPage.js"></script>
+        <script src="/i18n/translations.js"></script>
+        <script src="/i18n/i18n.js"></script>
+    </body>
 </html>
