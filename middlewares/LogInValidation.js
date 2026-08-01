@@ -3,7 +3,7 @@ const jswt = require("jsonwebtoken");
 function checkRole(req, res) {
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
-
+    
     if (token == null) {
         return res.status(401).send("Unauthorized");
     }
@@ -27,6 +27,7 @@ function authenticateToken(req, res, next) {
     }
     jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
         if (err) {
+            await sessionRefresh
             return res.status(403).send("Unauthorized");
         }
         const authorizedRoles = {
@@ -63,37 +64,16 @@ function authenticateToken(req, res, next) {
 };
 
 function generateAccessToken(user) {
-<<<<<<< HEAD
     return jswt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '1m' });
-=======
-    return jswt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '5m' });
->>>>>>> main
 };
 
 function generateRefreshToken(user) {
     return jswt.sign(user, process.env.REFRESH_TOKEN_SECRET);
 };
 
-function attachUserIfPresent(req, res, next) {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-
-    if (!token) {
-        return next(); // guest — proceed with no req.user
-    }
-
-    jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
-        if (!err) {
-            req.user = user; // logged-in — attach user
-        }
-        next(); // proceed either way (bad/expired token = treated as guest)
-    });
-}
-
 module.exports = {
     checkRole,
     authenticateToken,
-    attachUserIfPresent,
     generateAccessToken,
     generateRefreshToken,
 };

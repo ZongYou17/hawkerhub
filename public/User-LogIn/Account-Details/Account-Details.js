@@ -1,6 +1,5 @@
 const content = document.querySelector(".content");
 
-
 let role;
 document.addEventListener("DOMContentLoaded", async function() {
     const token = LocalStorage.getItem("accessToken");
