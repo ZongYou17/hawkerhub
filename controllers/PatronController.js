@@ -79,7 +79,6 @@ async function LogInPatron(req, res) {
             return res.status(404).send("Log-In Failed")
         }
         
-<<<<<<< HEAD
         res.cookie("refreshToken", refresh, {
             httpOnly: true,
             sameSite: "lax",
@@ -87,9 +86,6 @@ async function LogInPatron(req, res) {
         })
         .status(200)
         .json(access);
-=======
-        res.status(200).json(Tokens);
->>>>>>> main
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Logging User In" });
