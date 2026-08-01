@@ -2,15 +2,18 @@ USE hawker_db;
 GO
 
 -- Drop all tables in reverse dependency order (for re-runnability)
-DROP TABLE IF EXISTS dbo.Refund;
 DROP TABLE IF EXISTS dbo.FeedbackReply;
 DROP TABLE IF EXISTS dbo.Feedback;
+DROP TABLE IF EXISTS dbo.MenuItemFeedback;
+DROP TABLE IF EXISTS dbo.Refund;
 DROP TABLE IF EXISTS dbo.HygieneGrade;
 DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
 DROP TABLE IF EXISTS dbo.Cuisine;
 DROP TABLE IF EXISTS dbo.Favorite;
+DROP TABLE IF EXISTS dbo.Notifications;
+DROP TABLE IF EXISTS dbo.Promotion;
 DROP TABLE IF EXISTS dbo.OrderItems;
 DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
@@ -121,6 +124,70 @@ CREATE TABLE dbo.OrderItems (
     ItemName NVARCHAR(100) NOT NULL,
     UnitPrice DECIMAL(10,2) NOT NULL CHECK (UnitPrice >= 0),
     Quantity INT NOT NULL CHECK (Quantity > 0),
+    Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0),
+    -- Jeffy: Subtotal above is the amount actually charged (post-discount).
+    -- DiscountAmount/PromotionID record what was taken off and why, for
+    -- order history / receipts. PromotionID FK added after Promotion exists.
+    DiscountAmount DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (DiscountAmount >= 0),
+    PromotionID INT NULL
+);
+GO
+
+-- Jeffy
+-- Promotion: vendor-created discounts on a specific menu item.
+-- Kept to 3 simple types so it's easy to auto-apply at checkout: a straight
+-- 1-for-1 (buy one get one free), or a flat 10%/20% off that item's price.
+CREATE TABLE dbo.Promotion (
+    PromotionID INT IDENTITY(1,1) PRIMARY KEY,
+    MenuItemID INT NOT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
+    VendorID INT NOT NULL FOREIGN KEY REFERENCES dbo.Vendors(VendorID),
+    PromoType VARCHAR(10) NOT NULL
+        CHECK (PromoType IN ('1FOR1', '10PCT', '20PCT')),
+    IsActive BIT NOT NULL DEFAULT 1,
+    StartDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    EndDate DATETIME2 NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT CHK_Promotion_Dates CHECK (EndDate IS NULL OR EndDate > StartDate)
+);
+GO
+
+-- Only one currently-active promotion per menu item at a time, so checkout
+-- never has to decide between two conflicting discounts on the same item.
+CREATE UNIQUE INDEX UQ_Promotion_ActiveMenuItem
+ON dbo.Promotion(MenuItemID)
+WHERE IsActive = 1;
+GO
+
+ALTER TABLE dbo.OrderItems
+ADD CONSTRAINT FK_OrderItems_Promotion FOREIGN KEY (PromotionID) REFERENCES dbo.Promotion(PromotionID);
+GO
+
+-- Notifications: pop-up alerts pushed to patrons when a promotion goes live.
+-- PatronID NULL = broadcast, shown to every patron. Title/Message are
+-- denormalized (generated once from the promo's item + discount type at
+-- creation time) so this table doesn't need its own separate promo schema -
+-- it just describes one notification event tied back to dbo.Promotion.
+CREATE TABLE dbo.Notifications (
+    NotificationID INT IDENTITY(1,1) PRIMARY KEY,
+    PromotionID INT NOT NULL FOREIGN KEY REFERENCES dbo.Promotion(PromotionID),
+    PatronID INT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
+    Title NVARCHAR(100) NOT NULL,
+    Message NVARCHAR(300) NOT NULL,
+    IsRead BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+-- Order tracking: a 15-min countdown starts the moment the order is placed.
+-- Server-authoritative (not just a client-side timer) so it survives a
+-- refresh and can't be spoofed by the browser clock. This is a lightweight
+-- display layer on top of the real tracking source of truth, Orders.OrderStatus
+-- (Pending -> Preparing -> Ready -> Completed), which vendors update directly
+-- and patrons poll for near real-time multi-order tracking.
+ALTER TABLE dbo.Orders
+ADD ReadyBy AS DATEADD(MINUTE, 15, OrderDateTime);
+GO
+
     Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 GO
@@ -259,6 +326,27 @@ Values
 ('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
 ('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
+-- FIXED (Jeffy): this INSERT previously used NULL for VendorContactNo on
+-- 3 rows, but that column is NOT NULL - the whole INSERT failed silently
+-- (all 5 rows in one statement), so no vendors ever actually got seeded.
+-- Also switched passwords from plaintext to real bcrypt hashes, since
+-- LogInVendor uses bcrypt.compare() - a plaintext value can never match.
+-- Test login credentials for all 5 seeded vendors: password is Password123!
+INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
+Values
+('Lorem Ipsum1','91234561','testing123@email.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
+('Lorem Ipsum2','12987363','testing223@testmail.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
+('Lorem Ipsum3','91234563','testing323@freeemail.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
+('Lorem Ipsum4','21863131','testing423@gg.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
+('Lorem Ipsum5','91234565','testing123@wowie.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe');
+
+-- Sample promotions (Jeffy) - a couple of active promos so the checkout
+-- auto-apply logic and vendor promotions page have something to show
+INSERT INTO dbo.Promotion (MenuItemID, VendorID, PromoType, IsActive) VALUES
+(1, 1, '10PCT', 1),  -- Steamed Chicken Rice (S) - 10% off
+(13, 1, '1FOR1', 1); -- Bee Hoon (S) - 1-for-1
+GO
+
 INSERT INTO dbo.Favorite (PatronID, StallID) VALUES
 (1, 1),    -- Lorem Ipsum1 → Tian Tian Chicken Rice (Maxwell)
 (1, 3),    -- Lorem Ipsum1 → Zhen Zhen Porridge (Maxwell)
@@ -272,9 +360,6 @@ INSERT INTO dbo.Favorite (PatronID, StallID) VALUES
 (4, 20),   -- Lorem Ipsum4 → Aziz Jaffar Muslim Food (Chinatown Complex)
 (5, 11);   -- Lorem Ipsum5 → Thunder Tea Rice (Lau Pa Sat)
 GO
-
-INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, "1", 'Wei Ling Tan', 'weiling.tan@gmail.com', 'Pending', 6.00, DATEADD(MINUTE, -10, GETDATE()));
 
 -- Stall 1 (Tian Tian Chicken Rice)
 
@@ -411,7 +496,14 @@ VALUES (1, 'Melissa Ng', 'melissa.ng@gmail.com', 'Completed', 8.00, DATEADD(DAY,
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00);
 
--- Stall 2 (China Street Fritters)
+-- ===== StallID 2 (China Street Fritters) =====
+-- Today
+INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
+VALUES (2, 'Marcus Lim', 'marcus.lim@outlook.com', 'Completed', 5.70, DATEADD(HOUR, -3, GETDATE()));
+INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
+(SCOPE_IDENTITY(), 13, 'Bee Hoon (S)', 1.20, 1, 1.20),
+(SCOPE_IDENTITY(), 18, 'Fishball', 0.50, 3, 1.50),
+(SCOPE_IDENTITY(), 19, 'Sausage', 3.00, 1, 3.00);
 
 -- Today's orders
 
@@ -954,6 +1046,28 @@ CREATE TABLE dbo.FeedbackReply (
 );
 GO
 
+-- MenuItemFeedback (Jeffy)
+-- Deliberately a separate table from dbo.Feedback above (Zong You's,
+-- stall-level Feedback/Complaint) rather than extending it - this is
+-- item-level, 1-4 stars, no Feedback/Complaint split, and guest-friendly
+-- (PatronID nullable, matching how Orders.PatronID already works).
+CREATE TABLE dbo.MenuItemFeedback (
+    MenuItemFeedbackID INT IDENTITY(1,1) PRIMARY KEY,
+    MenuItemID          INT NOT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
+    PatronID             INT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
+    CustomerName         VARCHAR(100) NOT NULL,
+    Comment              VARCHAR(1000) NOT NULL,
+    Rating               INT NOT NULL,
+    CreatedAt             DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT CHK_MenuItemFeedback_Rating CHECK (Rating BETWEEN 1 AND 4)
+);
+GO
+
+INSERT INTO dbo.MenuItemFeedback (MenuItemID, CustomerName, Comment, Rating) VALUES
+(1, 'HungryHawker', 'Chicken rice was fragrant and the chicken was very tender!', 4),
+(1, 'LunchtimeRegular', 'Good but a bit too oily for my liking today.', 3),
+(13, 'BeeHoonFan22', 'Loved the 1-for-1 promo, will definitely order again.', 4);
+GO
 CREATE TABLE dbo.Refund (
     RefundID     INT IDENTITY(1,1) PRIMARY KEY,
     OrderID      INT NOT NULL UNIQUE,   -- One order = one refund

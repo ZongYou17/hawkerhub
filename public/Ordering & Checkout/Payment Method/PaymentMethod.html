@@ -9,27 +9,29 @@
 <body>
     <div class="container">
         <div class="payment-card">
-            <h1 class="title">Payment Method</h1>
+            <h1 class="title" data-i18n="payment.title">Payment Method</h1>
 
             <div class="form-group">
-                <label for="customerName">Full Name</label>
+                <label for="customerName" data-i18n="payment.fullName">Full Name</label>
                 <input type="text" id="customerName" name="customerName" placeholder="John Doe" required>
             </div>
             <div class="form-group">
-                <label for="customerEmail">Email Address</label>
+                <label for="customerEmail" data-i18n="payment.email">Email Address</label>
                 <input type="email" id="customerEmail" name="customerEmail" placeholder="your.email@example.com" required>
             </div>
 
-            
+
             <div class="payment-methods" id="paymentMethods">
                 <!-- Payment options will be dynamically generated -->
             </div>
 
-            <button class="confirm-btn" id="confirmBtn">Confirm</button>
+            <button class="confirm-btn" id="confirmBtn" data-i18n="payment.confirm">Confirm</button>
         </div>
     </div>
 
-    <script scr="../app.js"></script>
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
+    <script src="../app.js"></script>
     <script src="PaymentMethod.js"></script>
 </body>
 </html>

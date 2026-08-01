@@ -5,6 +5,7 @@
 // - myOrderIds (set by api.js's submitOrder, after a successful checkout)
 document.addEventListener('DOMContentLoaded', function () {
     displayOrderDetails();
+    startOrderCountdown();
 });
 
 function displayOrderDetails() {
@@ -36,5 +37,46 @@ function displayOrderDetails() {
     if (orderTotals) {
         document.getElementById('successSubtotal').textContent = `$${orderTotals.subtotal.toFixed(2)}`;
         document.getElementById('successTotal').textContent = `$${orderTotals.total.toFixed(2)}`;
+
+        if (orderTotals.discount > 0) {
+            document.getElementById('successDiscount').textContent = `-$${orderTotals.discount.toFixed(2)}`;
+            document.getElementById('successDiscountRow').style.display = 'flex';
+        }
     }
+}
+
+// Jeffy: order tracking - a 15-min countdown starts the moment the order is
+// confirmed. readyBy comes from the server (Orders.ReadyBy, a computed
+// column = OrderDateTime + 15min) so a page refresh or a slow browser clock
+// can't throw the timer off - we always recompute from the real deadline.
+function startOrderCountdown() {
+    const orders = JSON.parse(localStorage.getItem('lastOrderDetails')) || [];
+    const latestOrder = orders.length > 0 ? orders[orders.length - 1] : null;
+
+    const countdownEl = document.getElementById('orderCountdown');
+    const readyByEl = document.getElementById('readyByTime');
+    if (!countdownEl || !readyByEl) return;
+
+    // Fall back to "now + 15 min" if we don't have a server readyBy (e.g.
+    // page reached directly without a fresh checkout)
+    const readyByTime = latestOrder && latestOrder.readyBy
+        ? new Date(latestOrder.readyBy)
+        : new Date(Date.now() + 15 * 60 * 1000);
+
+    readyByEl.textContent = readyByTime.toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit' });
+
+    function tick() {
+        const msLeft = readyByTime.getTime() - Date.now();
+        if (msLeft <= 0) {
+            countdownEl.textContent = 'Ready!';
+            clearInterval(intervalId);
+            return;
+        }
+        const minutes = Math.floor(msLeft / 60000);
+        const seconds = Math.floor((msLeft % 60000) / 1000);
+        countdownEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    tick();
+    const intervalId = setInterval(tick, 1000);
 }

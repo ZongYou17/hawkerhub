@@ -12,93 +12,79 @@
         <div class="LogIn-background">
             <header class="navbar">
                 <div class="Logo">
-                    <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
-                    <button class="patron-login" onclick="showPatronLogin()"> Patron Log-in </button> 
-                    <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
-                    <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-                    <button class="Feedback" onclick="feedback()"> Feedback </button>
+                    <button class="home-button" data-i18n="nav.home"> Hawker Hub </button>
+                    <button class="Normal-login" data-i18n="nav.login"> Login </button>
+                    <button class="vendor-login" data-i18n="nav.vendorLogin"> Vendor login </button>
+                    <button class="Order-history" data-i18n="nav.orderHistory"> Order History </button>
+                    <button class="Cart"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
                 </div>
             </header>
             <div id="content" class="content">
                 <form id="Form">
                     <div class="create-account-panel" id="panel">
-                        <span class="Create-Account-title"> Create Your Account</span>
+                        <button type="button" formnovalidate class="Go-Back-button"> X </button>
+                        <span class="Create-Account-title" data-i18n="accountCreate.title"> Create Your Account</span>
 
-                        <input class="User-input" id="UserName" type="text" name="username" placeholder="UserName" required/>
-                        <input class="Email-input" id="Email" type="text" name="email" placeholder="Email" required/>
-                        
+                        <input class="User-input" id="User" type="text" placeholder="UserID" data-i18n-placeholder="accountCreate.userIdPlaceholder" required/>
+                        <input class="Email-input" id="Email" type="text" placeholder="Email" data-i18n-placeholder="auth.emailPlaceholder" required/>
+
                         <div class="row">
                             <div class="space-for-change"></div>
                             <button class="Change-use"></button>
                         </div>
-                        
+
                         <div class="dob-space">
-                            <span class="label">Date of birth</span>
+                            <span class="label" data-i18n="accountCreate.dob">Date of birth</span>
                         </div>
-                        
+
 
                         <div class="dob">
                             <div class="select-day">
-                                <select name="Day" required id="day">
-                                    <option selected disabled value="Day"> Day </option>
-                                    <option disabled> Select a Month and Year first! </option>
+                                <select required id="day">
+                                    <option selected disabled data-i18n="accountCreate.day">Day</option>
+                                    <option value=""></option>
                                 </select>
                             </div>
 
                             <div class="select-month">
-                                <select name="Month" required id="month">
-                                    <option selected disabled> Month </option>
-                                    <option value="1">January</option>
-                                    <option value="2">February</option>
-                                    <option value="3">March</option>
-                                    <option value="4">April</option>
-                                    <option value="5">May</option>
-                                    <option value="6">June</option>
-                                    <option value="7">July</option>
-                                    <option value="8">August</option>
-                                    <option value="9">September</option>
-                                    <option value="10">October</option>
-                                    <option value="11">November</option>
-                                    <option value="12">December</option>
+                                <select required id="month">
+                                    <option selected disabled data-i18n="accountCreate.month">Month</option>
+                                    <option value=""></option>
                                 </select>
                             </div>
 
                             <div class="select-year">
-                                <select name="Year" required id="year">
-                                    <option selected disabled> Year </option>
+                                <select required id="year">
+                                    <option selected disabled data-i18n="accountCreate.year">Year</option>
+                                    <option value=""></option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="space-between-dobandnext"></div>
 
-                        <button class="Next-btn" type="button" onclick="goNext()">
-                            <span class="Next-btn-text"> Next </span>
-                        </button>
-                        <button type="button" formnovalidate class="Go-Back-btn">
-                            <span class="Back-btn-text" onclick="goBack()"> Back </span>
+                        <button class="Next-btn">
+                            <span class="Next-btn-text" data-i18n="auth.next"> Next </span>
                         </button>
                     </div>
                     <div class="create-pass-panel hidden" id="panel2">
-                        <span class="create-pass-title">  You'll need a password </span>
+                        <span class="create-pass-title" data-i18n="accountCreate.passwordTitle"> You'll need a password </span>
 
-                        <span class="Pass-flavour-text"> Make sure it's 8 characters or more </span>
+                        <span class="Pass-flavour-text" data-i18n="accountCreate.passwordHint"> Make sure it's 8 characters or more </span>
 
                         <div class="space-between-textandinput">
                             <span> </span>
                         </div>
 
-                        <input class="Pass-input" id="Pass" type="text" name="password" placeholder="Password" required/>
-                        
+                        <input class="Pass-input" id="Pass" type="text" name="password" placeholder="Password" data-i18n-placeholder="auth.passwordPlaceholder" required/>
+
                         <div class="Sign-Up-space">
-                            <div id="msg" role="alert"> 
+                            <div id="msg" role="alert">
                             </div>
                             <div class="msgspace"></div>
                             <button class="Sign-Up-btn" id="Sign-Up" type="submit">
-                                <span class="Sign-Up-text"> Sign Up </span>
-                            </button>
-                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2">
-                                <span class="Back-btn-text" onclick="goBack2()" id="GoBack2Text"> Back </span>
+                            <span class="Sign-Up-text" data-i18n="accountCreate.signUp"> Sign Up </span>
                             </button>
                         </div>
                     </div>
@@ -106,9 +92,11 @@
             </div>
         </div>
         <footer class="footer">
-            <p>HawkerHub 2026</p>
-            <p>Terms and services</p>
+            <p data-i18n="footer.copyright">HawkerHub 2026</p>
+            <p data-i18n="footer.terms">Terms and services</p>
         </footer>
-        <script src="Create.js"></script>
+        <script src="../../i18n/translations.js"></script>
+        <script src="../../i18n/i18n.js"></script>
+        <script src="Create.js" type="module" method="post"></script>
     </body>
 </html>

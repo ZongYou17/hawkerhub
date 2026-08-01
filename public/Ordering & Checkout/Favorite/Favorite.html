@@ -9,12 +9,14 @@
 
 <body>
   <header class="navbar">
-    <h1>My Favorites</h1>
-    <button class="back-btn" onclick="goBack()">← Back to Main Page</button>
+    <h1 data-i18n="favourites.title">My Favorites</h1>
+    <button class="back-btn" onclick="goBack()" data-i18n="nav.backToMain">← Back to Main Page</button>
   </header>
 
   <section id="favoritesContainer" class="favorites"></section>
 
+  <script src="../../i18n/translations.js"></script>
+  <script src="../../i18n/i18n.js"></script>
   <script src="../api.js"></script>
   <script src="Favorite.js"></script>
 </body>
