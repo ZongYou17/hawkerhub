@@ -137,7 +137,7 @@ Loginform.addEventListener("submit", async (event) => {
 
 async function guestContinue() {
         try {
-        const response = await fetch(`${apiBaseUrl}/guest/Login`, {
+        const response = await fetch(`${apiBaseUrl}/guests/Login`, {
             method : "POST",
             headers : {
                 "Content-Type" : "application/json",
@@ -167,7 +167,7 @@ async function guestContinue() {
         
         const accessToken = await response.json();
         alert("✅ Continuing as Guest!");
-        sessionStorage.setItem("guestToken", accessToken);
+        sessionStorage.setItem("accessToken", accessToken);
         window.location.href = "/Main-Page/MainPage.html";
     } catch (err) {
         alert("❌ " + err.message);

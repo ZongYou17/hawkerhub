@@ -1,4 +1,5 @@
 const jswt = require("jsonwebtoken");
+const LogInController = require("../controllers/LogInController");
 
 function checkRole(req, res) {
     const authHeader = req.headers['authorization']
@@ -17,7 +18,7 @@ function checkRole(req, res) {
     })
 };
 
-function authenticateToken(req, res, next) {
+async function authenticateToken(req, res, next) {
     console.log("authentication entered");
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
@@ -27,8 +28,15 @@ function authenticateToken(req, res, next) {
     }
     jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
         if (err) {
-            await sessionRefresh
-            return res.status(403).send("Unauthorized");
+            const AnoToken = await LogInController.SessionRefresh();
+            jswt.verify(AnoToken, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+                if (err) {
+                    return res.status(403).send("Unauthorized");
+                } else {
+                    req.user() = user;
+                    next(); 
+                }
+            })
         }
         const authorizedRoles = {
             "GET /Patrons": ["Patron", "Vendor", "Admin"], 
