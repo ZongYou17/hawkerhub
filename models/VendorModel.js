@@ -60,7 +60,7 @@ async function searchVendors(searchTerm) {
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
-        return result.recordset[0];
+        return result.recordset;
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
