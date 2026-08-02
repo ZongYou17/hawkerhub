@@ -72,7 +72,7 @@ app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons)
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
 app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
-app.put("/Patrons/:id", validatePatronSearch, validatePatron, PatronController.updatePatron);
+app.put("/Patrons/:id", authenticateToken, validatePatronSearch, validatePatron, PatronController.updatePatron);
 app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);
 
 //Vendor routes - Taylon
@@ -80,7 +80,7 @@ app.get("/Vendors/search", validateVendorSearch, VendorController.searchVendors)
 app.get("/Vendors/:id", validateVendorSearch, VendorController.getVendorbyId);
 app.get("/Vendors", VendorController.getAllVendors);
 app.post("/Vendors", validateVendor, VendorController.createVendor);
-app.put("/Vendors/:id", validateVendorSearch, validateVendor, VendorController.updateVendor);
+app.put("/Vendors/:id", authenticateToken, validateVendorSearch, validateVendor, VendorController.updateVendor);
 app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
 
 // USE NPM RUN authStart to actually log in...

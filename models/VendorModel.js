@@ -27,7 +27,7 @@ async function getVendorbyId(id) {
         request.input("id", id);
         const result = await request.query(query);
 
-        return result.recordset;
+        return result.recordset[0];
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
@@ -79,16 +79,28 @@ async function updateVendor(id, updatedVendor) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Update Vendors 
+        let query = `Update Vendors 
             Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password
             Where VendorID = @id;`;
         const request = connection.request();
-        request.input("name", updatedVendor.VendorName);
-        request.input("number", updatedVendor.VendorContactNo);
-        request.input("email", updatedVendor.VendorEmail);
-        const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
-        request.input("password", hashedPassword);
-        request.input("id", id);
+
+        if (!updatedVendor.VendorPassword) {
+            query = `Update Vendors 
+            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email
+            Where VendorID = @id;`;
+            request.input("name", updatedVendor.VendorName);
+            request.input("number", updatedVendor.VendorContactNo);
+            request.input("email", updatedVendor.VendorEmail);
+            request.input("id", id);
+        } else {
+            request.input("name", updatedVendor.VendorName);
+            request.input("number", updatedVendor.VendorContactNo);
+            request.input("email", updatedVendor.VendorEmail);
+            const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
+            request.input("password", hashedPassword);
+            request.input("id", id);
+        }
+        
         const result = await request.query(query);
 
         return await getVendorbyId(id);

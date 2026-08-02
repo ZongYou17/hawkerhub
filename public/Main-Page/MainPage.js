@@ -140,7 +140,6 @@ async function logOut() {
         if (sessionStorage.getItem("guestToken")) {
             sessionStorage.removeItem("guestToken");
         }
-        alert("Come again soon!");
         window.location.href = `/Main-Page/MainPage.html`;
     }
 };
@@ -252,13 +251,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         const user = await getTokenUser(accessToken);
         const role = user.role;
         if (role === "Patron") {
-            console.log("logged in");
             vendorlogin.remove();
             patronlogin.remove();
             const patronId = user.userID;
             if (patronId) initLiveTracking(patronId);
         } else if (role === "Vendor") {
-            console.log("logged in");
             patronlogin.remove();
             vendorlogin.className = "vendor-management";
             vendorlogin.innerHTML = `Vendor Management`;
