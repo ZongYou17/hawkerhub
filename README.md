@@ -237,9 +237,9 @@ BED-SPM-ASSIGNMENT/
 
 ## Reflection
 Savion
-- What went well
+- What went well:
   Building out the checkout, retrieval, editing, cancellation, and both guest and registered-patron history functions was the most satisfying part of the project. Getting the Favorites feature working across the also felt   like a solid demonstration of tying backend and frontend together properly. Integrating SendGrid for order receipt emails was a good introduction to working with a real third-party API rather than just calling my own      endpoints, and documenting everything with Swagger made the API genuinely easier to test and hand off to teammates instead of relying on scattered notes.
 
-- Challenges faced
+- Challenges faced:
   The biggest recurring issue was schema drift. The model files referencing columns that didn't actually exist in the local database, which taught me to always check the model code directly rather than trusting the schema   doc. I also ran into a subtle authentication bug where my controller expected req.user.patronId but the JWT payload actually used userID, which silently left every order's PatronID as NULL until I traced it. Working       across two VS Code workspace folders for the same repo caused a few edits to land in the wrong file without any obvious error, which cost debugging time until I confirmed which workspace the live server was actually       running from. Wiring the frontend checkout flow to the backend order endpoint was the largest remaining gap, and coordinating around routes that overlapped with teammates' work showed how easy it is for scope boundaries   to blur on a shared app.js.
   
