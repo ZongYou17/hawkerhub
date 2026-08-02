@@ -20,11 +20,11 @@
             </header>
             <div id="content" class="content">
                 <div class="blackBox"></div>
-                <form id="Form">
+                <form id="Form" class="accountCreationForm">
                     <div class="create-account-panel" id="panel">
                         <span class="Create-Account-title" data-i18n="accountCreate.title"> Create Your Account</span>
 
-                        <input class="User-input" id="UserName" type="text" name="username" placeholder="UserName" data-i18n-placeholder="accountCreate.userIdPlaceholder" required/>
+                        <input class="User-input" id="UserName" type="text" name="username" placeholder="UserName" data-i18n-placeholder="accountCreate.userNamePlaceholder" required/>
                         <input class="Email-input" id="Email" type="text" name="email" placeholder="Email" data-i18n-placeholder="auth.emailPlaceholder" required/>
 
                         <div class="row">
@@ -48,15 +48,15 @@
                             <div class="select-month">
                                 <select name="Month" required id="month">
                                     <option selected disabled data-i18n="accountCreate.month"> Month </option>
-                                    <option value="1">January</option>
-                                    <option value="2">February</option>
-                                    <option value="3">March</option>
-                                    <option value="4">April</option>
-                                    <option value="5">May</option>
-                                    <option value="6">June</option>
-                                    <option value="7">July</option>
-                                    <option value="8">August</option>
-                                    <option value="9">September</option>
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
                                     <option value="10">October</option>
                                     <option value="11">November</option>
                                     <option value="12">December</option>
@@ -88,7 +88,7 @@
                             <span> </span>
                         </div>
 
-                        <input class="Pass-input" id="Pass" type="text" name="password" placeholder="Password" data-i18n-placeholder="auth.passwordPlaceholder" required/>
+                        <input class="Pass-input" id="Pass" type="password" name="password" placeholder="Password" data-i18n-placeholder="auth.passwordPlaceholder" required/>
 
                         <div class="Sign-Up-space">
                             <div id="msg" role="alert">
@@ -111,6 +111,6 @@
         </footer>
         <script src="../../i18n/translations.js"></script>
         <script src="../../i18n/i18n.js"></script>
-        <script src="Create.js" type="module" method="post"></script>
+        <script src="Create.js"></script>
     </body>
 </html>
