@@ -20,8 +20,6 @@ async function getPromotionsByStall(stallId) {
     } catch (err) {
         console.error("Error in getPromotionsByStall:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -41,8 +39,6 @@ async function getPromotionById(promotionId) {
     } catch (err) {
         console.error("Error in getPromotionById:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -64,8 +60,6 @@ async function getActivePromotionForMenuItem(menuItemId) {
     } catch (err) {
         console.error("Error in getActivePromotionForMenuItem:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -94,8 +88,6 @@ async function getActivePromotionsForMenuItems(menuItemIds) {
     } catch (err) {
         console.error("Error in getActivePromotionsForMenuItems:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -135,8 +127,6 @@ async function createPromotion({ menuItemId, vendorId, promoType, endDate }) {
         }
         console.error("Error in createPromotion:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -155,8 +145,6 @@ async function setPromotionActive(promotionId, isActive) {
     } catch (err) {
         console.error("Error in setPromotionActive:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -171,8 +159,6 @@ async function deletePromotion(promotionId) {
     } catch (err) {
         console.error("Error in deletePromotion:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 

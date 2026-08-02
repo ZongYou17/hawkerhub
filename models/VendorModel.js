@@ -15,14 +15,6 @@ async function getAllVendors() {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -39,14 +31,6 @@ async function getVendorbyId(id) {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 }
 async function searchVendors(searchTerm) {
@@ -64,14 +48,6 @@ async function searchVendors(searchTerm) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -96,14 +72,6 @@ async function createVendor(Vendor) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -127,14 +95,6 @@ async function updateVendor(id, updatedVendor) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -150,14 +110,6 @@ async function deleteVendor(id) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -166,14 +118,9 @@ const { generateAccessToken, generateRefreshToken } = require("../middlewares/Lo
 async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
-        // FIXED (Jeffy): searchVendors returns an array (it's also used for
-        // multi-result vendor search elsewhere), but this was treating the
-        // array itself as a single vendor record - vendor.VendorPassword
-        // was always undefined, so bcrypt.compare() threw on every login
-        // attempt. Take the first match instead, and fail cleanly if the
-        // email doesn't match any vendor at all.
-        const results = await searchVendors(vendorEmail);
-        const vendor = results.find(v => v.VendorEmail.toLowerCase() === vendorEmail.toLowerCase());
+        // searchVendors returns a single row (result.recordset[0]), not an
+        // array - fail cleanly if the email doesn't match any vendor at all.
+        const vendor = await searchVendors(vendorEmail);
         if (!vendor) {
             return null;
         }
@@ -215,14 +162,6 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
