@@ -12,6 +12,15 @@
 // Only if that refresh also fails does it send the vendor back to login.
 const AUTH_BASE = 'http://localhost:4000';
 
+// Dedicated key so a Vendor tab and a Patron tab open at the same time
+// (both on http://localhost:3000, sharing the same localStorage) can't
+// silently overwrite each other's token.
+const VENDOR_SESSION_TOKEN_KEY = 'vendorAccessToken';
+
+function getVendorAccessToken() {
+    return localStorage.getItem(VENDOR_SESSION_TOKEN_KEY);
+}
+
 async function refreshVendorAccessToken() {
     try {
         const res = await fetch(`${AUTH_BASE}/token`, {
@@ -21,7 +30,7 @@ async function refreshVendorAccessToken() {
         if (!res.ok) return null;
         const { accessToken } = await res.json();
         if (!accessToken) return null;
-        localStorage.setItem('accessToken', accessToken);
+        localStorage.setItem(VENDOR_SESSION_TOKEN_KEY, accessToken);
         return accessToken;
     } catch (err) {
         console.error('Token refresh failed', err);
@@ -30,7 +39,7 @@ async function refreshVendorAccessToken() {
 }
 
 function redirectToVendorLogin() {
-    localStorage.removeItem('accessToken');
+    localStorage.removeItem(VENDOR_SESSION_TOKEN_KEY);
     alert('Your session has expired. Please log in again.');
     window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
 }
@@ -44,7 +53,7 @@ async function resolveStallId() {
     async function attempt() {
         return fetch(`${API_BASE}/stalls/vendorid`, {
             headers: {
-                authorization: 'Bearer ' + localStorage.getItem('accessToken'),
+                authorization: 'Bearer ' + getVendorAccessToken(),
             },
         });
     }

@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    authorization: 'Bearer ' + localStorage.getItem('accessToken'),
+                    authorization: 'Bearer ' + localStorage.getItem('vendorAccessToken'),
                 },
                 body: JSON.stringify({ status: nextStatus })
             });
