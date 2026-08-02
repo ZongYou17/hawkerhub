@@ -35,13 +35,12 @@ const homeController = require("./controllers/homeController");
 // Controllers - Jeffy
 const promotionController = require("./controllers/promotionController");
 const notificationController = require("./controllers/notificationController");
-const menuItemFeedbackController = require("./controllers/menuItemFeedbackController");
 
 const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
-const { authenticateToken, attachUserIfPresent } = require("./middlewares/LogInValidation");
+const { authenticateToken, attachUserIfPresent, checkRole } = require("./middlewares/LogInValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
@@ -86,6 +85,15 @@ app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
 // token to call authenticateToken-protected routes below, so this makes
 // that login usable from the same server (port 3000) everything else runs on.
 app.post("/Vendors/login", VendorController.LogInVendor);
+
+// Same reasoning as the Vendor login above: the Patron login page (Patron.js)
+// needs a real token from this same server, and only had a route on the
+// separate authServer.js (port 4000, which nothing points at either).
+app.post("/Patrons/login", PatronController.LogInPatron);
+
+// Same reasoning again: MainPage.js calls this right after login to decide
+// which navbar to show, but it also only ever lived on authServer.js/4000.
+app.get("/UserRole", checkRole);
 
 //Stalls routes - Savion
 /**
@@ -321,10 +329,6 @@ app.get("/patrons/:patronId/orders/tracking", validateIdParam("patronId"), order
 app.put("/orders/:id/status", authenticateToken, validateIdParam("id"), validateOrderStatus, orderController.updateOrderStatus);
 app.get("/stalls/:stallId/orders/active", validateIdParam("stallId"), orderController.getActiveOrdersForStall);
 
-// Menu item feedback (1-4 stars) - Jeffy, deliberately separate from Zong You's stall-level Feedback
-app.post("/feedback", validateFeedbackBody, menuItemFeedbackController.createFeedback);
-app.get("/menu-items/:id/feedback", validateIdParam("id"), menuItemFeedbackController.getFeedbackByMenuItem);
-app.get("/stalls/:stallId/feedback/items", validateIdParam("stallId"), menuItemFeedbackController.getFeedbackByStall);
 
 //favorites routes - Savion
 /**

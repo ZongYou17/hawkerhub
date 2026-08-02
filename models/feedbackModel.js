@@ -10,9 +10,11 @@ async function getFeedbackByStall(stallId) {
     const feedbackResult = await connection.request()
         .input("StallID", sql.Int, stallId)
         .query(`
-            SELECT * FROM Feedback
-            WHERE StallID = @StallID
-            ORDER BY FeedbackID DESC
+            SELECT f.*, m.ItemName
+            FROM Feedback f
+            LEFT JOIN MenuItem m ON f.MenuItemID = m.MenuItemID
+            WHERE f.StallID = @StallID
+            ORDER BY f.FeedbackID DESC
         `);
 
     const repliesResult = await connection.request()
@@ -74,18 +76,19 @@ async function getSatisfactionSummary(stallId) {
 }
 
 // Create (customer submits feedback or a complaint) - Rating is compulsory for both types
-async function create({ stallId, type, customerName, content, rating }) {
+async function create({ stallId, menuItemId, type, customerName, content, rating }) {
     const connection = await sql.connect(connectionConfig);
     const result = await connection.request()
         .input("StallID", sql.Int, stallId)
+        .input("MenuItemID", sql.Int, menuItemId || null)
         .input("Type", sql.VarChar, type)
         .input("CustomerName", sql.VarChar, customerName)
         .input("Content", sql.VarChar, content)
         .input("Rating", sql.Int, rating)
         .query(`
-            INSERT INTO Feedback (StallID, Type, CustomerName, Content, Rating)
+            INSERT INTO Feedback (StallID, MenuItemID, Type, CustomerName, Content, Rating)
             OUTPUT INSERTED.FeedbackID
-            VALUES (@StallID, @Type, @CustomerName, @Content, @Rating)
+            VALUES (@StallID, @MenuItemID, @Type, @CustomerName, @Content, @Rating)
         `);
     return result.recordset[0].FeedbackID;
 }
