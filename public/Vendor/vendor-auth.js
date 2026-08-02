@@ -1,25 +1,14 @@
-// Jeffy: vendor authentication for my pages (vendor-promotions.html,
-// vendor-orders.html). The rest of the app's vendor login page
-// (Vendor.js) is wired to Firebase, not this backend's own JWT/Vendors
-// login - which already works (VendorController.LogInVendor), it's just
-// never been called from any page. Rather than touch Taylon's login page,
-// this is a small, self-contained login gate scoped to my own pages only,
-// so my authenticateToken-protected routes (create/edit/delete promotion,
-// update order status) have a real token to send.
-const VENDOR_TOKEN_KEY = 'vendorAccessToken';
-const VENDOR_ID_KEY = 'vendorId';
+// Vendor authentication for my pages (vendor-promotions.html, vendor-orders.html).
+// Shares the same "accessToken" localStorage key as the main Vendor-LogIn.html
+// flow (Vendor.js) - previously this used its own separate "vendorAccessToken"
+// key, so a vendor who'd already logged in via Vendor-LogIn.html would still
+// get a second login popup here since this code had no idea that token
+// existed. Falls back to its own login overlay only if there's truly no
+// session yet (e.g. a page reached directly without logging in first).
+const VENDOR_TOKEN_KEY = 'accessToken';
 
 function getVendorToken() {
     return localStorage.getItem(VENDOR_TOKEN_KEY);
-}
-
-function getStoredVendorId() {
-    return localStorage.getItem(VENDOR_ID_KEY);
-}
-
-function vendorAuthHeader() {
-    const token = getVendorToken();
-    return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 // Decodes the JWT payload segment to pull out the vendorID it was issued
@@ -40,9 +29,18 @@ function decodeVendorIdFromToken(token) {
     }
 }
 
+function getStoredVendorId() {
+    const token = getVendorToken();
+    return token ? decodeVendorIdFromToken(token) : null;
+}
+
+function vendorAuthHeader() {
+    const token = getVendorToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 function clearVendorAuth() {
     localStorage.removeItem(VENDOR_TOKEN_KEY);
-    localStorage.removeItem(VENDOR_ID_KEY);
 }
 
 function showVendorLoginOverlay(onSuccess) {
@@ -68,26 +66,25 @@ function showVendorLoginOverlay(onSuccess) {
     document.body.appendChild(overlay);
 
     document.getElementById('vendorLoginSubmit').addEventListener('click', async () => {
-        const vendorEmail = document.getElementById('vendorLoginEmail').value.trim();
-        const vendorPassword = document.getElementById('vendorLoginPassword').value;
+        const VendorEmail = document.getElementById('vendorLoginEmail').value.trim();
+        const VendorPassword = document.getElementById('vendorLoginPassword').value;
         const errorEl = document.getElementById('vendorLoginError');
 
         try {
             const res = await fetch('/Vendors/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ vendorEmail, vendorPassword })
+                body: JSON.stringify({ VendorEmail, VendorPassword })
             });
 
             if (!res.ok) {
                 throw new Error('Invalid email or password');
             }
 
-            const { accessToken } = await res.json();
+            const accessToken = await res.json();
             const vendorId = decodeVendorIdFromToken(accessToken);
 
             localStorage.setItem(VENDOR_TOKEN_KEY, accessToken);
-            if (vendorId) localStorage.setItem(VENDOR_ID_KEY, vendorId);
 
             overlay.remove();
             onSuccess(accessToken, vendorId);

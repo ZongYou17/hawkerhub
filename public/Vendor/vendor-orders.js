@@ -1,24 +1,11 @@
 document.addEventListener('DOMContentLoaded', function () {
     const API_BASE = '';
-    const POLL_INTERVAL_MS = 5000; // near real-time, matches the tracking feature's polling design
+    const POLL_INTERVAL_MS = 5000; // near real-time
     let STALL_ID = null;
 
-    const NEXT_STATUS = {
-        'Pending': 'Preparing',
-        'Preparing': 'Ready',
-        'Ready': 'Completed'
-    };
-
-    async function resolveStallId() {
-        const res = await fetch(`${API_BASE}/stalls/vendorid`, {
-            headers: {
-                "authorization": "Bearer " + localStorage.getItem("accessToken")
-            }
-        });
-        const json = await res.json();
-        if (!json) throw new Error('No stalls found in the database');
-        return json.StallID;
-    }
+    // resolveStallId() now comes from vendor-session.js (shared script,
+    // loaded before this file) - it auto-refreshes the access token on
+    // expiry instead of silently returning an undefined StallID.
 
     async function populateStallHeader(stallId) {
         try {
@@ -42,69 +29,173 @@ document.addEventListener('DOMContentLoaded', function () {
         link.href = url.toString();
     });
 
-    const container = document.getElementById('ordersContainer');
+    const activeOrdersList = document.getElementById('activeOrdersList');
+    const orderHistoryList = document.getElementById('orderHistoryList');
+
+    // Cancelled orders stay in Active until the vendor actually processes
+    // the refund - Order History is only for orders that reached a truly
+    // final, settled state (Completed or Refunded).
+    const ACTIVE_STATUSES = ['Pending', 'Preparing', 'Ready', 'Cancelled'];
+    const STATUS_CLASS = {
+        Pending: 'status-pending',
+        Preparing: 'status-preparing',
+        Ready: 'status-ready',
+        Completed: 'status-completed',
+        Cancelled: 'status-cancelled',
+        Refunded: 'status-refunded',
+    };
+
+    // Statuses a vendor is allowed to move an order INTO via the dropdown.
+    // Cancelled/Refunded are deliberately excluded - only the patron can
+    // cancel their own order (while it's still Pending), and "Refunded"
+    // only ever happens through the dedicated Refund button/action below.
+    const VENDOR_STATUSES = ['Preparing', 'Ready', 'Completed'];
+
+    function formatMoney(amount) {
+        return `$${Number(amount).toFixed(2)}`;
+    }
+
+    function formatDateTime(dateStr) {
+        return new Date(dateStr).toLocaleString('en-GB', {
+            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Renders an order's line items as a bulleted list, one item per line,
+    // with the quantity bolded:
+    // • 3x Rice
+    // • 2x Soup
+    function formatItems(items) {
+        if (!items || items.length === 0) return '-';
+        return `<ul style="margin:0; padding-left:18px;">${items
+            .map(i => `<li><strong>${i.Quantity}x</strong> ${escapeHtml(i.ItemName)}</li>`)
+            .join('')}</ul>`;
+    }
+
+    function columnsHeaderHtml() {
+        return `
+            <li class="order-record order-record-columns-header">
+                <span class="order-col order-col-id">Order ID</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-customer">Customer</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-items">Order</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-total">Total</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-status">Status</span>
+            </li>
+        `;
+    }
+
+    // Active order rows:
+    // - Pending / Preparing / Ready: a dropdown the vendor uses to advance
+    //   the order forward.
+    // - Cancelled: a static badge plus a Refund button underneath - this
+    //   is the vendor's only way to move it out of Active, into History.
+    function buildActiveStatusHtml(order) {
+        if (order.OrderStatus === 'Cancelled') {
+            return `
+                <span class="status-wrapper">
+                    <span class="status-badge status-cancelled">Cancelled</span>
+                    <button class="refund-button" data-order-id="${order.OrderID}">Refund</button>
+                </span>
+            `;
+        }
+
+        const allOptions = [order.OrderStatus, ...VENDOR_STATUSES.filter(s => s !== order.OrderStatus)];
+        const seen = new Set();
+        const optionsHtml = allOptions
+            .filter(s => (seen.has(s) ? false : seen.add(s)))
+            .map(s => `<option value="${s}" ${s === order.OrderStatus ? 'selected' : ''}>${s}</option>`)
+            .join('');
+
+        return `<select class="status-select ${STATUS_CLASS[order.OrderStatus] || ''}" data-order-id="${order.OrderID}">${optionsHtml}</select>`;
+    }
+
+    // History order rows: Completed or Refunded - both final, both just a
+    // plain static badge, nothing left for the vendor to do.
+    function buildHistoryStatusHtml(order) {
+        return `<span class="status-badge ${STATUS_CLASS[order.OrderStatus] || ''}">${order.OrderStatus}</span>`;
+    }
+
+    function buildRow(order, statusHtml) {
+        return `
+            <li class="order-record" data-order-id="${order.OrderID}">
+                <span class="order-col order-col-id">${order.OrderID}</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-customer">${escapeHtml(order.CustomerName)}<br><small style="color:#888;">${formatDateTime(order.OrderDateTime)}</small></span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-items">${formatItems(order.Items)}</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-total">${formatMoney(order.TotalAmount)}</span>
+                <span class="order-record-divider"></span>
+                <span class="order-col order-col-status">${statusHtml}</span>
+            </li>
+        `;
+    }
 
     async function loadOrders() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/active`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/incoming`);
             const json = await res.json();
-            renderOrders(json.data || []);
+            const orders = json.data || [];
+
+            const active = orders.filter(o => ACTIVE_STATUSES.includes(o.OrderStatus));
+            const history = orders.filter(o => !ACTIVE_STATUSES.includes(o.OrderStatus));
+
+            renderActiveOrders(active);
+            renderOrderHistory(history);
         } catch (err) {
-            console.error('Failed to load active orders', err);
+            activeOrdersList.innerHTML = '<li class="order-record empty-state">Failed to load orders.</li>';
+            orderHistoryList.innerHTML = '<li class="order-record empty-state">Failed to load order history.</li>';
+            console.error(err);
         }
     }
 
-    function renderOrders(orders) {
+    function renderActiveOrders(orders) {
         if (orders.length === 0) {
-            container.innerHTML = '<div class="empty-state">No active orders right now.</div>';
+            activeOrdersList.innerHTML = '<li class="order-record empty-state">No active orders right now.</li>';
             return;
         }
+        activeOrdersList.innerHTML = columnsHeaderHtml() + orders.map(o => buildRow(o, buildActiveStatusHtml(o))).join('');
 
-        container.innerHTML = orders.map(order => {
-            const itemsHtml = order.items.map(i => `<li>${i.ItemName} x${i.Quantity}</li>`).join('');
-            const nextStatus = NEXT_STATUS[order.OrderStatus];
+        activeOrdersList.querySelectorAll('.status-select').forEach(select => {
+            select.addEventListener('change', () => {
+                Object.values(STATUS_CLASS).forEach(c => select.classList.remove(c));
+                select.classList.add(STATUS_CLASS[select.value] || '');
+                updateStatus(select.dataset.orderId, select.value);
+            });
+        });
 
-            const advanceButtonHtml = nextStatus
-                ? `<button class="advance-btn" data-order-id="${order.OrderID}" data-next-status="${nextStatus}">
-                       Mark as ${nextStatus}
-                   </button>`
-                : '';
-
-            const cancelButtonHtml = order.OrderStatus === 'Pending'
-                ? `<button class="cancel-btn" data-order-id="${order.OrderID}" data-next-status="Cancelled">Cancel</button>`
-                : '';
-
-            return `
-                <div class="order-card">
-                    <div class="order-card-header">
-                        <div>
-                            <div class="order-id">Order #${order.OrderID} - ${order.CustomerName}</div>
-                            <div class="order-meta">${new Date(order.OrderDateTime).toLocaleString()} &middot; $${Number(order.TotalAmount).toFixed(2)}</div>
-                        </div>
-                        <span class="status-badge ${order.OrderStatus.toLowerCase()}">${order.OrderStatus}</span>
-                    </div>
-                    <ul class="order-items">${itemsHtml}</ul>
-                    <div class="order-actions">
-                        ${advanceButtonHtml}
-                        ${cancelButtonHtml}
-                    </div>
-                </div>
-            `;
-        }).join('');
+        activeOrdersList.querySelectorAll('.refund-button').forEach(btn => {
+            btn.addEventListener('click', () => processRefund(btn.dataset.orderId));
+        });
     }
 
-    container.addEventListener('click', async function (e) {
-        const btn = e.target.closest('button[data-order-id]');
-        if (!btn) return;
+    function renderOrderHistory(orders) {
+        if (orders.length === 0) {
+            orderHistoryList.innerHTML = '<li class="order-record empty-state">No order history yet.</li>';
+            return;
+        }
+        orderHistoryList.innerHTML = orders.map(o => buildRow(o, buildHistoryStatusHtml(o))).join('');
+    }
 
-        const orderId = btn.dataset.orderId;
-        const nextStatus = btn.dataset.nextStatus;
-
+    async function updateStatus(orderId, status) {
         try {
             const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', ...vendorAuthHeader() },
-                body: JSON.stringify({ status: nextStatus })
+                headers: {
+                    'Content-Type': 'application/json',
+                    authorization: 'Bearer ' + localStorage.getItem('vendorAccessToken'),
+                },
+                body: JSON.stringify({ status }),
             });
             if (res.status === 401 || res.status === 403) {
                 throw new Error('Your vendor session expired - please log in again.');
@@ -116,18 +207,31 @@ document.addEventListener('DOMContentLoaded', function () {
             await loadOrders();
         } catch (err) {
             alert(err.message);
+            console.error(err);
         }
-    });
+    }
 
-    (async function init() {
+    async function processRefund(orderId) {
+        if (!confirm('Process refund for this cancelled order? This will remove it from your sales figures.')) return;
         try {
-            await requireVendorAuth();
-            STALL_ID = await resolveStallId();
-            await populateStallHeader(STALL_ID);
+            const res = await fetch(`${API_BASE}/orders/${orderId}/refund`, { method: 'POST' });
+            if (!res.ok) {
+                const json = await res.json().catch(() => ({}));
+                throw new Error(json.error || json.message || 'Failed to process refund');
+            }
             await loadOrders();
-            setInterval(loadOrders, POLL_INTERVAL_MS);
         } catch (err) {
-            console.error('Failed to initialise orders page', err);
+            alert(err.message);
+            console.error(err);
         }
-    })();
+    }
+
+    async function init() {
+        STALL_ID = await resolveStallId();
+        await populateStallHeader(STALL_ID);
+        await loadOrders();
+        setInterval(loadOrders, POLL_INTERVAL_MS);
+    }
+
+    init().catch(err => console.error('Failed to initialise orders page', err));
 });

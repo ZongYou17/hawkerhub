@@ -145,6 +145,79 @@ async function logOut() {
     }
 };
 
+// Live order tracking: polls GET /patrons/:patronId/orders/tracking (built
+// on the backend's existing 15-min ReadyBy countdown) and shows a section
+// on MainPage only while the patron has orders still Pending/Preparing/Ready.
+const TRACKING_POLL_INTERVAL_MS = 5000;
+let trackingCountdownIntervalId = null;
+
+function initLiveTracking(patronId) {
+    async function poll() {
+        try {
+            const res = await fetch(`/patrons/${patronId}/orders/tracking`);
+            const orders = await res.json();
+            renderTracking(Array.isArray(orders) ? orders : []);
+        } catch (err) {
+            console.error('Failed to load order tracking', err);
+        }
+    }
+
+    poll();
+    setInterval(poll, TRACKING_POLL_INTERVAL_MS);
+}
+
+function renderTracking(orders) {
+    const section = document.getElementById('liveTrackingSection');
+    const grid = document.getElementById('trackingGrid');
+    if (!section || !grid) return;
+
+    if (orders.length === 0) {
+        section.style.display = 'none';
+        grid.innerHTML = '';
+        return;
+    }
+
+    section.style.display = '';
+    grid.innerHTML = orders.map(order => {
+        const itemsText = (order.items || []).map(i => `${i.ItemName} x${i.Quantity}`).join(', ');
+        return `
+            <div class="tracking-card">
+                <h3>${order.StallName}</h3>
+                <span class="tracking-status">${order.OrderStatus}</span>
+                <p class="tracking-items">${itemsText}</p>
+                ${order.ReadyBy
+                    ? `<p><strong>Ready in:</strong> <span class="tracking-countdown" data-ready-by="${order.ReadyBy}">--:--</span></p>`
+                    : ''}
+            </div>
+        `;
+    }).join('');
+
+    updateTrackingCountdowns();
+}
+
+// Ticks every tracking-countdown element on the page once a second, same
+// approach as OrderHistory.js's updateAllCountdowns.
+function updateTrackingCountdowns() {
+    if (trackingCountdownIntervalId) clearInterval(trackingCountdownIntervalId);
+
+    function tick() {
+        document.querySelectorAll('.tracking-countdown').forEach(el => {
+            const readyBy = new Date(el.dataset.readyBy);
+            const msLeft = readyBy.getTime() - Date.now();
+            if (msLeft <= 0) {
+                el.textContent = 'Ready!';
+                return;
+            }
+            const minutes = Math.floor(msLeft / 60000);
+            const seconds = Math.floor((msLeft % 60000) / 1000);
+            el.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        });
+    }
+
+    tick();
+    trackingCountdownIntervalId = setInterval(tick, 1000);
+}
+
 function updateCartCount() {
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -182,6 +255,8 @@ document.addEventListener('DOMContentLoaded', async function() {
             console.log("logged in");
             vendorlogin.remove();
             patronlogin.remove();
+            const patronId = user.userID;
+            if (patronId) initLiveTracking(patronId);
         } else if (role === "Vendor") {
             console.log("logged in");
             patronlogin.remove();

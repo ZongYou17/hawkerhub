@@ -15,14 +15,6 @@ async function getAllVendors() {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -39,14 +31,6 @@ async function getVendorbyId(id) {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 }
 async function searchVendors(searchTerm) {
@@ -60,18 +44,10 @@ async function searchVendors(searchTerm) {
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
-        return result.recordset[0];
+        return result.recordset;
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -96,14 +72,6 @@ async function createVendor(Vendor) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -127,14 +95,6 @@ async function updateVendor(id, updatedVendor) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -150,14 +110,6 @@ async function deleteVendor(id) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -203,14 +155,6 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 

@@ -67,10 +67,6 @@ async function createOrders(ordersData) {
         }
         console.error("Error in createOrders:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -102,10 +98,6 @@ async function getOrderById(orderId) {
     } catch (err) {
         console.error("Error in getOrderById:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -144,10 +136,6 @@ async function getOrdersByIds(orderIds) {
     } catch (err) {
         console.error("Error in getOrdersByIds:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -179,10 +167,6 @@ async function cancelOrder(orderId) {
     } catch (err) {
         console.error("Error in cancelOrder:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -253,10 +237,6 @@ async function updateOrderItems(orderId, newItems) {
         }
         console.error("Error in updateOrderItems:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -270,10 +250,6 @@ async function updateOrderItems(orderId, newItems) {
     } catch (err) {
         console.error("Error in deleteOrder:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 */
@@ -304,10 +280,6 @@ async function getOrdersByPatronId(patronId) {
     } catch (err) {
         console.error("Error in getOrdersByPatronId:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -357,10 +329,6 @@ async function getActiveOrdersByPatron(patronId) {
     } catch (err) {
         console.error("Error in getActiveOrdersByPatron:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -396,10 +364,6 @@ async function updateOrderStatus(orderId, newStatus) {
     } catch (err) {
         console.error("Error in updateOrderStatus:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -446,10 +410,6 @@ async function getActiveOrdersByStall(stallId) {
     } catch (err) {
         console.error("Error in getActiveOrdersByStall:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
