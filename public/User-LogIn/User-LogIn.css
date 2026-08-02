@@ -358,6 +358,9 @@ input:focus::placeholder {
     font-weight: bold;
     color: #000000;
 }
+.accountCreationForm {
+    z-index: 2;
+}
 .Account-Create-space {
     height:40px;
     width:308px;

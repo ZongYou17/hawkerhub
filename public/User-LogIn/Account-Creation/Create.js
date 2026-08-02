@@ -71,6 +71,7 @@ function goNext() {
         panel2.classList.remove("hidden");
     }
 }
+
 function goBack2() {
     panel2.classList.add("hidden");
     panel.classList.remove("hidden");
