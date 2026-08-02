@@ -41,10 +41,6 @@ function showOrderHistory() {
 function showFavorites() {
     window.location.href = "/Ordering & Checkout/Favorite/Favorite.html";
 }
-// alias - the logged-in navbar's injected buttons use the American spelling
-function showFavorites() {
-    showFavourites();
-}
 
 // Simulated cart (only for demo)
 function viewCart() {
@@ -70,57 +66,14 @@ function viewCart() {
     window.location.href = '/Ordering & Checkout/Cart/cart.html';
 }
 
-async function sessionRefresh() {
+async function getTokenUser(accessToken) {
     try {
-        const retry = await fetch("http://localhost:4000/token", {
-            headers : {
-                "content-type" : "application/json",
-            },
-            method : "POST",
-            credentials : "include"
-        });
-        if (!retry.ok) {
-            const responseBody = retry.headers
-                .get("content-type")
-                ?.includes("application/json")
-                ? await retry.json()
-                : { message : retry.statusText };
-
-            if (retry.status === 404) {
-                console.log(responseBody.message);
-                alert("Refresh Token not found! Please log in again");
-                localStorage.removeItem("accessToken");
-                location.refresh();
-            } else if (retry.status === 403) {
-                console.log(responseBody.message);
-                alert("Refresh Token not valid!");
-                window.location.href = `/User-LogIn/Patron/Patron-LogIn.html`;
-            } else if (retry.status === 500) {
-                console.log(responseBody.message);
-            } else {
-                throw new Error(
-                    `API Error! status: ${roleRequest.status}, message : ${responseBody.message}`
-                );
-            }
-        }
-            const token = await retry.json();
-            localStorage.removeItem("accessToken");
-            localStorage.setItem("accessToken", token);
-            console.log("token refreshed")
-            location.reload();
-    } catch (err) {
-        console.log(err);
-        console.error("Error Creating Token", err);
-        alert("Failed to make access token: ", err);
-    }
-};
-
-async function getTokenRole(accessToken) {
-    try {
-        const roleRequest = await fetch("http://localhost:4000/UserRole", {
+        const roleRequest = await fetch("http://localhost:4000/User", {
         headers : {
             "authorization" : "Bearer " + accessToken
-        }});
+        },
+        credentials : "include"
+    });
 
         if (!roleRequest.ok) {
             const responseBody = roleRequest.headers
@@ -130,7 +83,6 @@ async function getTokenRole(accessToken) {
                 : { message : roleRequest.statusText };
             if (roleRequest.status === 403) {
                 console.log(responseBody.message);
-                await sessionRefresh();
             } else if (roleRequest.status === 500) {
                 console.log(responseBody.message);
             } else {
@@ -139,15 +91,15 @@ async function getTokenRole(accessToken) {
                 );
             }
         } else {
-            const role = await roleRequest.json()
-            console.log(role);
-            return role;
+            const TokenUser = await roleRequest.json()
+            console.log("Role: ", TokenUser.role);
+            return TokenUser;
         }
         return null;
     } catch (error) {
         console.log(error);
         console.error("Error Fetching User:", error);
-        alert(`Failed to Get User: ${error.message}`);
+        alert(`Failed to Get User`);
     };
 };
 
@@ -224,7 +176,8 @@ const patronlogin = document.querySelector(".Normal-login");
 document.addEventListener('DOMContentLoaded', async function() {
     const accessToken = localStorage.getItem("accessToken");
     if (accessToken) {
-        const role = await getTokenRole(accessToken);
+        const user = await getTokenUser(accessToken);
+        const role = user.role;
         if (role === "Patron") {
             console.log("logged in");
             vendorlogin.remove();
@@ -267,3 +220,49 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateCartCount();
 });
+
+
+async function sessionRefresh() {
+    try {
+        const retry = await fetch("http://localhost:4000/token", {
+            headers : {
+                "content-type" : "application/json",
+            },
+            method : "POST",
+            credentials : "include"
+        });
+        if (!retry.ok) {
+            const responseBody = retry.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await retry.json()
+                : { message : retry.statusText };
+
+            if (retry.status === 404) {
+                console.log(responseBody.message);
+                alert("Refresh Token not found! Please log in again");
+                localStorage.removeItem("accessToken");
+                location.refresh();
+            } else if (retry.status === 403) {
+                console.log(responseBody.message);
+                alert("Refresh Token not valid!");
+                window.location.href = `/User-LogIn/Patron/Patron-LogIn.html`;
+            } else if (retry.status === 500) {
+                console.log(responseBody.message);
+            } else {
+                throw new Error(
+                    `API Error! status: ${roleRequest.status}, message : ${responseBody.message}`
+                );
+            }
+        }
+            const token = await retry.json();
+            localStorage.removeItem("accessToken");
+            localStorage.setItem("accessToken", token);
+            console.log("token refreshed")
+            location.reload();
+    } catch (err) {
+        console.log(err);
+        console.error("Error Creating Token", err);
+        alert("Failed to make access token: ", err);
+    }
+};

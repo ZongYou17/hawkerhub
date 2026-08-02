@@ -161,27 +161,15 @@ async function deleteVendor(id) {
     }
 };
 
-const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
 
 async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
-        // FIXED (Jeffy): searchVendors returns an array (it's also used for
-        // multi-result vendor search elsewhere), but this was treating the
-        // array itself as a single vendor record - vendor.VendorPassword
-        // was always undefined, so bcrypt.compare() threw on every login
-        // attempt. Take the first match instead, and fail cleanly if the
-        // email doesn't match any vendor at all.
-        const results = await searchVendors(vendorEmail);
-        const vendor = results.find(v => v.VendorEmail.toLowerCase() === vendorEmail.toLowerCase());
-        if (!vendor) {
-            return null;
-        }
-
+        const vendor = await searchVendors(vendorEmail);
         const vendorObject = { userID : vendor.VendorID, role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
-            const accessToken = generateAccessToken(vendorObject);
-            const refreshToken = generateRefreshToken(vendorObject);
+            const accessToken = jswt.sign(vendorObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
+            const refreshToken = jswt.sign(vendorObject, process.env.REFRESH_TOKEN_SECRET);
             await createToken(refreshToken);
             return { accessToken : accessToken, refreshToken : refreshToken };
         } else {

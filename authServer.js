@@ -1,8 +1,6 @@
 const express = require("express");
 const sql = require("mssql");
 require("dotenv").config();
-const jswt = require("jsonwebtoken");
-const dbConfig = require("./dbConfig");
 const cookieParser = require("cookie-parser");
 
 const app = express();
@@ -26,14 +24,13 @@ app.use((req, res, next) => {
 const PatronController = require("./controllers/PatronController");
 const VendorController = require("./controllers/VendorController");
 const LogInController = require("./controllers/LogInController");
-const { generateAccessToken, checkRole } = require("./middlewares/LogInValidation");
 
 app.post("/Patrons/login", PatronController.LogInPatron);
 app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/Guests/login", LogInController.LogInGuest);
 app.post("/token", LogInController.SessionRefresh);
 app.delete("/logout", LogInController.LogOutUser);
-app.get("/UserRole", checkRole);
+app.get("/User", LogInController.GetUser);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
