@@ -3,15 +3,15 @@ const STALL_ID = 3;
 
 const ITEM_IMAGES = {
     'Plain Porridge': 'images/ZhenZhenPorridge/plain.jpg',
-    'Century Egg and Pork Porridge': 'images/ZhenZhenPorridge/Century Egg and Pork Porridge.jpg',
+    'Century Egg and Pork Porridge': 'images/ZhenZhenPorridge/CenturyEggandPorkPorridge.jpg',
     'Chicken Porridge': 'images/ZhenZhenPorridge/chicken.jpg',
     'Fish Porridge': 'images/ZhenZhenPorridge/Fish.jpg',
     'Mixed Pork Porridge': 'images/ZhenZhenPorridge/pork.jpg',
     'Abalone Porridge': 'images/ZhenZhenPorridge/abalone_congee.jpg',
     'Seafood Porridge': 'images/ZhenZhenPorridge/seafood.jpg',
     'Vegetable Porridge': 'images/ZhenZhenPorridge/vegetable.jpg',
-    'Salted Egg Porridge': 'images/ZhenZhenPorridge/salted egg.jpg',
-    'Pork Porridge': 'images/ZhenZhenPorridge/pork  porridge.jpg'
+    'Salted Egg Porridge': 'images/ZhenZhenPorridge/saltedEgg.jpg',
+    'Pork Porridge': 'images/ZhenZhenPorridge/porkPorridge.jpg'
 };
 
 const ITEM_DESCRIPTIONS = {
