@@ -118,9 +118,11 @@ const { generateAccessToken, generateRefreshToken } = require("../middlewares/Lo
 async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
-        // searchVendors returns a single row (result.recordset[0]), not an
-        // array - fail cleanly if the email doesn't match any vendor at all.
-        const vendor = await searchVendors(vendorEmail);
+        // searchVendors returns an ARRAY of matches (it's also used by the
+        // /Vendors/search endpoint, which needs every match, not just one).
+        // Find the exact email match within it - fail cleanly if none exists.
+        const results = await searchVendors(vendorEmail);
+        const vendor = results.find(v => v.VendorEmail.toLowerCase() === vendorEmail.toLowerCase());
         if (!vendor) {
             return null;
         }
