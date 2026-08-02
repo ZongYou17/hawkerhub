@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - HawkerHub</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" data-i18n="nav.orderHistory">Order History</button>
+            <button class="Cart"><span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>)</button>
+            <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
+        </div>
+    </header>
+
+    <!-- Cart Container -->
+    <div class="cart-container">
+        <h1 class="cart-title" data-i18n="cart.title">Your Cart</h1>
+
+        <div class="cart-content">
+            <!-- Cart Items Section -->
+            <div class="cart-items-section">
+                <div id="cart-items">
+                </div>
+            </div>
+            
+            <!-- Order Summary Sidebar -->
+            <div class="order-summary-card">
+                <h2 data-i18n="payment.orderSummary">Order Summary</h2>
+                
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span data-i18n="cart.subtotal">Subtotal</span>
+                        <span id="subtotal-amount">$0.00</span>
+                    </div>
+
+                    <div class="summary-row" id="discount-row" style="display: none; color: #1a7a1a;">
+                        <span data-i18n="cart.discount">Promo Discount</span>
+                        <span id="discount-amount">-$0.00</span>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="summary-row total-row">
+                        <strong data-i18n="cart.total">Total</strong>
+                        <strong id="total-amount">$0.00</strong>
+                    </div>
+                </div>
+
+                <button class="checkout-btn" onclick="proceedToCheckout()" data-i18n="cart.checkout">Proceed to Checkout</button>
+                <button class="continue-shopping-btn" onclick="continueShopping()" data-i18n="cart.continueShopping">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
+    </footer>
+
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
+    <script src="../../notifications.js"></script>
+    <script src="../api.js"></script>
+    <script src="Cart.js"></script>
+</body>
+</html>

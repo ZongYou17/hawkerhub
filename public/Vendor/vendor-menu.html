@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor - Menu</title>
+    <link rel="stylesheet" href="vendor.css">
+    <style>
+        .section-title {
+            font-size: 36px;
+            margin-bottom: 40px;
+            font-weight: 700;
+            color: #222;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #ccc;
+            text-align: center;
+            width: 100%;
+        }
+        
+        @media (max-width: 1200px) {
+            .section-title {
+                font-size: 32px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .section-title {
+                font-size: 24px;
+            }
+        }
+
+        .menu-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .menu-item-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+            padding: 20px;
+            position: relative;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .menu-item-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            min-height: 95px;
+        }
+        
+        .menu-item-title {
+            flex: 1;
+        }
+
+        .menu-item-divider {
+            width: 2px;
+            align-self: stretch;
+            background: #ddd;
+            margin: 0 20px;
+        }
+        
+        .menu-item-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+        }
+        
+        .menu-item-price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #0066cc;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .item-price-input {
+            width: 90px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #0066cc;
+            border: 2px solid #cfe2f7;
+            border-radius: 4px;
+            background: #f5f9ff;
+            font-family: inherit;
+            padding: 2px 4px 2px 6px;
+        }
+
+        .item-price-input:focus {
+            border-color: #0066cc;
+            outline: none;
+        }
+
+        .edit-price-btn {
+            background: #0066cc;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            transform: scaleX(-1);
+        }
+
+        .edit-price-btn:hover {
+            background: #0052a3;
+        }
+
+        /* Hide the default number input spin arrows for a cleaner look */
+        .item-price-input::-webkit-outer-spin-button,
+        .item-price-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+        .item-price-input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        
+        .menu-item-image {
+            width: 100%;
+            height: 200px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 6px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+        }
+        
+        .menu-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .change-image-btn {
+            width: 100%;
+            background: #f0f0f0;
+            color: #666;
+            border: 2px solid #ccc;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .change-image-btn:hover {
+            background: #e0e0e0;
+            border-color: #999;
+            transform: translateY(-2px);
+        }
+        
+        .menu-item-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .cuisine-types {
+            margin-bottom: 20px;
+        }
+        
+        .cuisine-dropdown {
+            position: relative;
+        }
+
+        .cuisine-dropdown-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 14px;
+            background: #0066cc;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            transition: background 0.2s;
+        }
+
+        .cuisine-dropdown-toggle:hover {
+            background: #0052a3;
+        }
+
+        .cuisine-dropdown-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-right: 8px;
+        }
+
+        .cuisine-dropdown-arrow {
+            flex-shrink: 0;
+            font-size: 12px;
+            color: white;
+            transition: transform 0.2s ease;
+        }
+
+        .cuisine-dropdown.open .cuisine-dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .cuisine-checkboxes {
+            display: none;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 10px;
+            background: white;
+            max-height: 120px;
+            overflow-y: auto;
+            margin-top: 6px;
+        }
+
+        .cuisine-dropdown.open .cuisine-checkboxes {
+            display: block;
+        }
+
+        .cuisine-selected-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .cuisine-tag {
+            background: #eaf2fc;
+            color: #0066cc;
+            border: 1px solid #cfe2f7;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .cuisine-selected-empty {
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        .cuisine-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .cuisine-option:last-child {
+            margin-bottom: 0;
+        }
+        
+        .cuisine-option input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        
+        .cuisine-option label {
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        .likes-count {
+            font-size: 16px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+        
+        .star-icon {
+            color: gold;
+            font-size: 18px;
+        }
+        
+        .likes-number {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .remove-item-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.2);
+        }
+        
+        .remove-item-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+        }
+        
+        .add-item-card {
+            border: 2px dashed #ccc;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 520px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .add-item-card:hover {
+            background: #e9e9e9;
+            border-color: #999;
+            transform: translateY(-2px);
+        }
+        
+        .add-item-content {
+            text-align: center;
+            color: #666;
+        }
+        
+        .add-item-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #0066cc;
+        }
+        
+        .add-item-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .remove-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-modal.show {
+            display: flex;
+        }
+
+        .remove-modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .remove-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            border-bottom: 2px solid #eee;
+            background: #f9f9f9;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .remove-modal-header h3 {
+            margin: 0;
+            font-size: 24px;
+            color: #222;
+        }
+
+        .close-remove-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            line-height: 1;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-remove-modal:hover {
+            background: #eee;
+            color: #222;
+        }
+
+        .remove-modal-body {
+            padding: 25px;
+        }
+
+        .item-to-remove {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+            text-align: center;
+        }
+
+        .item-to-remove h4 {
+            margin: 0 0 10px 0;
+            color: #222;
+            font-size: 20px;
+        }
+
+        .item-to-remove p {
+            margin: 0;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .warning-message {
+            background: #fff5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ffcccc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .warning-message p {
+            margin: 0;
+            color: #e74c3c;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .remove-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            padding: 20px 25px;
+            border-top: 2px solid #eee;
+            background: #f9f9f9;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .remove-modal-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cancel-remove-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .cancel-remove-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .confirm-remove-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .confirm-remove-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* Success message */
+        .remove-success {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-success.show {
+            display: flex;
+        }
+
+        .remove-success-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .remove-success h3 {
+            color: #27ae60;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .remove-success p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .remove-success-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .remove-success-btn:hover {
+            background: #219653;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .menu-grid {
+                gap: 25px;
+            }
+            
+            .menu-item-card {
+                min-height: 500px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .menu-item-card {
+                min-height: 480px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .menu-item-card {
+                min-height: 500px;
+            }
+            
+            .menu-item-image {
+                height: 180px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .menu-item-card {
+                width: 95%;
+                margin: 0 auto;
+            }
+            
+            .menu-item-image {
+                height: 160px;
+            }
+            
+            .change-image-btn,
+            .remove-item-btn {
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            .remove-modal-content {
+                width: 95%;
+            }
+            
+            .remove-modal-header h3 {
+                font-size: 20px;
+            }
+            
+            .remove-modal-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <img src="images/logo.png" alt="Logo" class="logo-img">
+        </div>
+        
+        <div class="stall-info">
+            <h1 id="stallNameHeader">Loading...</h1>
+            <p id="stallLocationHeader"></p>
+        </div>
+</header>
+    
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="vendor-home.html" class="nav-link" data-i18n="vendorNav.home">Home</a>
+        <a href="vendor-menu.html" class="nav-link active" data-i18n="vendorNav.menu">Menu</a>
+        <a href="vendor-promotions.html" class="nav-link" data-i18n="vendorNav.promotions">Promotions</a>
+        <a href="vendor-orders.html" class="nav-link" data-i18n="vendorNav.orders">Orders</a>
+        <a href="vendor-dashboard.html" class="nav-link" data-i18n="vendorNav.dashboard">Dashboard</a>
+        <a href="vendor-hygiene.html" class="nav-link" data-i18n="vendorNav.hygiene">Hygiene</a>
+        <a href="vendor-feedback.html" class="nav-link" data-i18n="vendorNav.feedback">Feedback</a>
+        <a href="vendor-rental.html" class="nav-link" data-i18n="vendorNav.rental">Rental</a>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <h2 class="section-title" data-i18n="vendorNav.menu">Menu</h2>
+        
+        <div class="menu-container">
+            <div class="menu-grid" id="menuGrid">
+                <!-- Menu item cards are rendered here by vendor-menu.js (fetched from /api/menu-items) -->
+            </div>
+        </div>
+    </main>
+    </main>
+    
+    <!-- Remove Confirmation Modal -->
+    <div id="removeModal" class="remove-modal">
+        <div class="remove-modal-content">
+            <div class="remove-modal-header">
+                <h3>Remove Menu Item</h3>
+                <button class="close-remove-modal">&times;</button>
+            </div>
+            <div class="remove-modal-body">
+                <div class="item-to-remove">
+                    <h4 id="itemNameDisplay"></h4>
+                    <p id="itemPriceDisplay"></p>
+                </div>
+                
+                <div class="warning-message">
+                    <p>⚠️ Are you sure you want to remove this item from your menu?</p>
+                    <p>This action cannot be undone.</p>
+                </div>
+            </div>
+            <div class="remove-modal-footer">
+                <button id="cancelRemove" class="remove-modal-btn cancel-remove-btn">Cancel</button>
+                <button id="confirmRemove" class="remove-modal-btn confirm-remove-btn">Remove Item</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Message -->
+    <div id="removeSuccess" class="remove-success">
+        <div class="remove-success-content">
+            <h3>✓ Item Removed!</h3>
+            <p>Menu item <span id="removedItemName" style="font-weight: bold; color: #222;"></span> has been removed successfully.</p>
+            <button id="closeRemoveSuccess" class="remove-success-btn">OK</button>
+        </div>
+    </div>
+    
+    <script src="../i18n/translations.js"></script>
+    <script src="../i18n/i18n.js"></script>
+    <script src="vendor-menu.js"></script>
+</body>
+</html>

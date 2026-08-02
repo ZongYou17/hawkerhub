@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - HawkerHub</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" data-i18n="nav.orderHistory">Order History</button>
+            <button class="Cart" onclick="showCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
+        </div>
+    </header>
+
+    <!-- Stall Header -->
+    <section class="stall-header">
+        <div class="stall-header-content">
+            <button class="back-button" onclick="goBack()">← Back to Stalls</button>
+            <h1 id="stall-name">Zhen Zhen Porridge</h1>
+            <p id="stall-address" class="address">1 Kadayanallur Street, Singapore 069184</p>
+            <div class="opening-hours">
+                <p><strong>Opening Hours</strong></p>
+                <p id="weekday-hours">Weekday: 5:30am - 2:00pm</p>
+                <p id="weekend-hours">Weekend: 6:00am - 2:00pm</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Items Grid -->
+    <!-- CHANGED: hardcoded menu-item divs removed. ZhenZhenPorridge.js now
+         fetches the real menu from GET /stalls/3/menu, using the actual
+         MenuItemID from the database instead of the old 'zzp-001' style IDs. -->
+    <section class="menu-section">
+        <h2>Menu Items</h2>
+        <div class="menu-grid" id="menu-grid">
+            <!-- Populated dynamically by ZhenZhenPorridge.js -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
+    </footer>
+
+    <!-- Add to Cart Notification -->
+    <div id="cart-notification" class="cart-notification">
+        <p data-i18n="foodItem.addedToCart">✓ Item added to cart!</p>
+    </div>
+
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
+    <script src="ZhenZhenPorridge.js"></script>
+</body>
+</html>

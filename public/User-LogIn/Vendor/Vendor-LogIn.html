@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>User Log-In (Vendor)</title>
+        <link href="../../Main-Page/MainPage.css" rel="stylesheet" type="text/css"/>
+        <link href="../User-LogIn.css" rel="stylesheet" type="text/css">
+    </head>
+    <body>
+        <div class="LogIn-background">
+            <header class="navbar">
+                <div class="Logo">
+                    <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
+                    <button class="Normal-login" onclick="showLogin()" data-i18n="auth.patronNav"> Patron Log-in </button>
+                    <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
+                    <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+                </div>
+            </header>
+            <div class="content">
+                <div class="brand-area">
+                    <span class="brand">Hawker<br>Hub</span>
+                </div>
+                <div class="logIn-area">
+                    <form class ="LogIn" id="loginForm">
+                        <div class="text-login-space">
+                            <span class="text-login"> <span data-i18n="auth.vendorRole">Vendor</span> <br> <span style="margin-left:30px;" data-i18n="auth.signIn"> Sign In </span></span>
+                        </div>
+                        <div class="Input-area">
+                            <div class="button-area">
+                                <input id="userEmail" class="UserEmail-Input" name="Email" type="text" placeholder="Email" data-i18n-placeholder="auth.emailPlaceholder">
+                            </div>
+                            <div class="button-area">
+                                <input id="password" class="Password-Input" name="password" type="password" placeholder="Password" data-i18n-placeholder="auth.passwordPlaceholder" value="">
+                            </div>
+                        </div>
+                        <div class="Next-Forgot-space">
+                            <div class="Next-Button-Space">
+                                <button class="Next-button">
+                                    <span class="Next-button-text" data-i18n="auth.next"> Next </span>
+                                </button>
+                            </div>
+                            <div class="Space-between-nextandforgot"></div>
+                            <div class="Forgot-Space">
+                                <div class="Forgot-User-space">
+                                    <button type="button" class="Forgot-User-button" onclick="ResetUser()">
+                                        <div class="Forgot-User-text-space">
+                                            <span class="Forgot-User-text" data-i18n="auth.forgotEmail"> Forgot Email? </span>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="Forgot-Pass-space">
+                                    <button type="button" class="Forgot-Pass-button" onclick="ResetPass()">
+                                        <span class="Forgot-Pass-text" data-i18n="auth.forgotPassword"> Forgot Password? </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="Notregistered-area">
+                            <div class="Notregistered-Text-space">
+                                <span class="Notregistered-text" data-i18n="auth.notRegistered"> Not Registered? </span>
+                            </div>
+                            <div class="Notregistered-Button-area">
+                                <div class="Guest-Continue-area">
+                                    <button type="button" class="Guest-Continue-button" onclick="guestContinue()">
+                                        <span class="Guest-Continue-text" data-i18n="auth.continueAsGuest"> Continue as Guest </span>
+                                    </button>
+                                </div>
+                                <div class="Or-Text-space">
+                                    <span class="Or-text" data-i18n="auth.or"> Or </span>
+                                </div>
+                                <div class="Account-Create-space">
+                                    <button class="Account-Create-button">
+                                        <span class="Account-Create-text" data-i18n="auth.createAccount"> Create Account </span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="ContactNEAspace">
+                                <a class="ContactNEAtext" href="https://www.nea.gov.sg/"> Contact <span class="NEA"> NEA </span> for more details </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <footer class="footer">
+            <p data-i18n="footer.copyright">HawkerHub 2026</p>
+            <p data-i18n="footer.terms">Terms and services</p>
+        </footer>
+        <script src="../../i18n/translations.js"></script>
+        <script src="../../i18n/i18n.js"></script>
+        <script src="Vendor.js"></script>
+    </body>
+</html>

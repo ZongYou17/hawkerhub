@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNow - Payment</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="payment-card">
+            <button class="back-btn" onclick="window.location.href='../PaymentMethod.html'">
+                <span data-i18n="payment.back">← Back</span>
+            </button>
+
+            <h1 class="title" data-i18n="payment.paynowTitle">PayNow</h1>
+            <p class="subtitle" data-i18n="payment.paynowSubtitle">Complete your payment via PayNow</p>
+
+            <form id="payNowForm" class="payment-form">
+                <div class="paynow-info">
+                    <div class="paynow-icon">
+                        <span style="font-size: 48px;">🏦</span>
+                    </div>
+                    <p class="info-text" data-i18n="payment.paynowScanInfo">Scan the QR code with your banking app or enter your details below</p>
+                </div>
+
+                <div class="qr-code-section">
+                    <div class="qr-placeholder">
+                        <p data-i18n="payment.qrCode">QR Code</p>
+                        <p style="font-size: 80px;">⬜</p>
+                        <p class="qr-text" data-i18n="payment.qrScanText">Scan with your mobile banking app</p>
+                    </div>
+                </div>
+
+                <div class="divider">
+                    <span data-i18n="payment.or">OR</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="payNowId" data-i18n="payment.payNowIdLabel">PayNow Mobile/UEN/VPA</label>
+                    <input type="text" id="payNowId" name="payNowId" placeholder="Enter your PayNow ID" data-i18n-placeholder="payment.payNowIdPlaceholder" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="name" data-i18n="payment.fullName">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" data-i18n="payment.email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                </div>
+
+                <div class="order-summary">
+                    <h3 data-i18n="payment.orderSummary">Order Summary</h3>
+                    <div class="summary-row">
+                        <span data-i18n="cart.subtotal">Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span data-i18n="cart.total">Total</span>
+                        <span id="totalAmount">$0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="confirm-btn" data-i18n="payment.confirmPaynow">
+                    Confirm PayNow Payment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../../i18n/translations.js"></script>
+    <script src="../../../i18n/i18n.js"></script>
+    <script src="../../api.js"></script>
+    <script src="Paynow.js"></script>
+</body>
+</html>

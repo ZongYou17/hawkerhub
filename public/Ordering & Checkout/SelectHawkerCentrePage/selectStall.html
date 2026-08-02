@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Stall - HawkerHub</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" onclick="orderHistory()" data-i18n="nav.orderHistory">Order History</button>
+            <button class="favorites-nav-btn" onclick="showFavorites()" data-i18n="nav.favourites">Favorites</button>
+            <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+        </div>
+    </header>
+
+    <!-- Hawker Centre Header -->
+    <section class="hawker-header">
+        <img src="images/maxwell/placeholder-hawker.jpg" alt="Hawker Centre" class="stall-image">
+        <div class="hawker-header-content">
+            <h1 id="hawker-centre-name">Loading...</h1>
+            <p class="location" id="hawker-centre-location"></p>
+        </div>
+    </section>
+
+    <!-- Search -->
+    <section class="filter-section">
+        <div class="filter-container">
+            <input type="text" id="searchBox" placeholder="Search for stall name..." data-i18n-placeholder="selectStall.searchPlaceholder" class="search-bar">
+        </div>
+    </section>
+
+    <!-- Food Stalls Grid (populated by SelectStall.js) -->
+    <section class="stalls-section">
+        <div class="stalls-grid" id="stalls-grid">
+            <p data-i18n="selectStall.loadingStalls">Loading stalls...</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
+    </footer>
+
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
+    <script src="../api.js"></script>
+    <script src="SelectStall.js"></script>
+</body>
+</html>

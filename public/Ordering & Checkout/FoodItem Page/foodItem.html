@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - HawkerHub</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
+            <button class="Normal-login" data-i18n="nav.login">Login</button>
+            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
+            <button class="Order-history" onclick="orderHistory()" data-i18n="nav.orderHistory">Order History</button>
+            <button class="favorites-nav-btn" onclick="showFavorites()" data-i18n="nav.favourites">Favorites</button>
+            <button class="Cart" onclick="showCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+        </div>
+    </header>
+
+    <!-- Stall Header (populated by FoodItem.js) -->
+    <section class="stall-header">
+        <div class="stall-header-content">
+            <button class="back-button" onclick="goBack()" data-i18n="foodItem.backToStalls">← Back to Stalls</button>
+            <button class="favorite-btn" id="favorite-btn" onclick="toggleFavorite()" data-i18n="foodItem.favorite">Favorite</button>
+            <h1 id="stall-name">Loading...</h1>
+            <p id="stall-address" class="address"></p>
+        </div>
+    </section>
+
+    <!-- Menu Items Grid (populated by FoodItem.js) -->
+    <section class="menu-section">
+        <h2 data-i18n="foodItem.menuItems">Menu Items</h2>
+        <div class="menu-grid" id="menu-grid">
+            <p>Loading menu...</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p data-i18n="footer.copyright">HawkerHub 2026</p>
+        <p data-i18n="footer.terms">Terms and services</p>
+    </footer>
+
+    <!-- Add to Cart Notification -->
+    <div id="cart-notification" class="cart-notification">
+        <p data-i18n="foodItem.addedToCart">✓ Item added to cart!</p>
+    </div>
+
+    <script src="../../i18n/translations.js"></script>
+    <script src="../../i18n/i18n.js"></script>
+    <script src="../../notifications.js"></script>
+    <script src="../api.js"></script>
+    <script src="FoodItem.js"></script>
+</body>
+</html>

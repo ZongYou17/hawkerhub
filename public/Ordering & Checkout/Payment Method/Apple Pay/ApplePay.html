@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Pay - Payment</title>
+    <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="payment-card">
+            <button class="back-btn" onclick="window.location.href='../PaymentMethod.html'">
+                <span data-i18n="payment.back">← Back</span>
+            </button>
+
+            <h1 class="title" data-i18n="payment.applePayTitle">Apple Pay</h1>
+            <p class="subtitle" data-i18n="payment.applePaySubtitle">Complete your payment with Apple Pay</p>
+
+            <form id="applePayForm" class="payment-form">
+                <div class="apple-pay-info">
+                    <div class="apple-pay-icon">
+                        <span style="font-size: 48px;">📱</span>
+                    </div>
+                    <p class="info-text" data-i18n="payment.applePayInfo">Touch ID or Face ID will be required to complete this payment</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" data-i18n="payment.email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                </div>
+
+
+                <div class="order-summary">
+                    <h3 data-i18n="payment.orderSummary">Order Summary</h3>
+                    <div class="summary-row">
+                        <span data-i18n="cart.subtotal">Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span data-i18n="payment.serviceFee">Service Fee</span>
+                        <span id="serviceFee">$0.00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span data-i18n="cart.total">Total</span>
+                        <span id="totalAmount">$0.00</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="confirm-btn" data-i18n="payment.payWithApplePay">
+                    Pay with Apple Pay
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../../../i18n/translations.js"></script>
+    <script src="../../../i18n/i18n.js"></script>
+    <script src="../../api.js"></script>
+    <script src="ApplePay.js"></script>
+</body>
+</html>

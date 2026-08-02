@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <title>User Recovery</title>
+        <link href="../../Main-Page/MainPage.css" rel="stylesheet" type="text/css"/>
+        <link href="../User-LogIn.css" rel="stylesheet" type="text/css">
+    </head>
+    <body>
+        <!-- Overlay + popup -->
+        <div class="LogIn-background">
+            <header class="navbar">
+                <div class="Logo">
+                    <button class="home-button" data-i18n="nav.home"> Hawker Hub </button>
+                    <button class="Normal-login" data-i18n="nav.login"> Login </button>
+                    <button class="vendor-login" data-i18n="nav.vendorLogin"> Vendor login </button>
+                    <button class="Order-history" data-i18n="nav.orderHistory"> Order History </button>
+                    <button class="Cart"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
+                    <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
+                </div>
+            </header>
+            <div id="content" class="content">
+                <form id="Form" class="UserID-Forgot-panel">
+                    <div class="Panel-header">
+                        <button type="button" formnovalidate class="Go-Back-button"> X </button>
+                    </div>
+                    <div class="Forgot-area">
+                        <div class="Forgot-Text-area">
+                            <span class="Forgot-User-title" data-i18n="forgotUser.title"> Find Your Account </span>
+                            <span class="Forgot-User-Flavor-text" data-i18n="forgotUser.flavorText"> Enter your Email or Phone associated with your account instead of your UserID to confirm your identity  </span>
+                        </div>
+                        <div class="Input-Cred-area">
+                            <input class="Cred-input" id="Email" type="text" placeholder="Email" data-i18n-placeholder="auth.emailPlaceholder" required>
+                            <input class="Pass-input" id="Password" type="password" placeholder="Password" data-i18n-placeholder="auth.passwordPlaceholder" required>
+                        </div>
+                        <div class="Next-Btn-space">
+                            <button class="Next-btn">
+                                <span class="Next-btn-text" data-i18n="auth.next" type="submit"> Next </span>
+                            </button>
+                            <button type="button" formnovalidate class="Go-Back-btn">
+                                <span class="Back-btn-text" data-i18n="forgotUser.back"> Back </span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <footer class="footer">
+            <p data-i18n="footer.copyright">HawkerHub 2026</p>
+            <p data-i18n="footer.terms">Terms and services</p>
+        </footer>
+        <script src="../../i18n/translations.js"></script>
+        <script src="../../i18n/i18n.js"></script>
+        <script src="./Forgot-User.js" type="module" method="post"></script>
+    </body>
+</html>
