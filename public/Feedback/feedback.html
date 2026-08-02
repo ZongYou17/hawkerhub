@@ -16,7 +16,7 @@
   <main class="feedback-page">
     <section class="feedback-form-card">
       <h2 data-i18n="feedback.formTitle">Leave Feedback</h2>
-      <p class="form-subtitle" data-i18n="feedback.formSubtitle">Rate a dish and let the stall know what you think</p>
+      <p class="form-subtitle" data-i18n="feedback.formSubtitle">Let the stall know what you think</p>
 
       <form id="feedbackForm">
         <div class="field">
@@ -30,8 +30,12 @@
         </div>
 
         <div class="field">
-          <label for="menuItemSelect" data-i18n="feedback.dish">Dish</label>
-          <select id="menuItemSelect" required disabled></select>
+          <label for="feedbackTypeSelect" data-i18n="feedback.category">Category</label>
+          <select id="feedbackTypeSelect" required>
+            <option value="" data-i18n="feedback.selectCategory">Select a category</option>
+            <option value="Feedback" data-i18n="feedback.categoryFeedback">Feedback</option>
+            <option value="Complaint" data-i18n="feedback.categoryComplaint">Complaint</option>
+          </select>
         </div>
 
         <div class="field">
@@ -41,6 +45,7 @@
             <button type="button" class="star" data-value="2">★</button>
             <button type="button" class="star" data-value="3">★</button>
             <button type="button" class="star" data-value="4">★</button>
+            <button type="button" class="star" data-value="5">★</button>
           </div>
           <input type="hidden" id="ratingInput" required>
         </div>
@@ -65,53 +70,8 @@
       <h2 data-i18n="feedback.recentTitle">Recent Feedback</h2>
       <div class="rating-summary" id="ratingSummary"></div>
       <div class="feedback-list" id="feedbackList">
-        <p class="empty" data-i18n="feedback.selectDishPrompt">Select a dish above to see its feedback.</p>
+        <p class="empty" data-i18n="feedback.selectDishPrompt">Select a stall above to see its feedback.</p>
       </div>
-    </section>
-
-    <!-- Stall-level Feedback/Complaint - separate from the dish review above,
-         pushes into Zong You's Feedback table so it shows up (auto-sorted by
-         category) on the vendor feedback dashboard. -->
-    <section class="feedback-form-card" style="grid-column: 1 / -1;">
-      <h2 data-i18n="feedback.stallFormTitle">Leave Stall Feedback or a Complaint</h2>
-      <p class="form-subtitle" data-i18n="feedback.stallFormSubtitle">General feedback about the stall - separate from the dish review above</p>
-
-      <form id="stallFeedbackForm">
-        <div class="field">
-          <label for="feedbackTypeSelect" data-i18n="feedback.category">Category</label>
-          <select id="feedbackTypeSelect" required>
-            <option value="" data-i18n="feedback.selectCategory">Select a category</option>
-            <option value="Feedback" data-i18n="feedback.categoryFeedback">Feedback</option>
-            <option value="Complaint" data-i18n="feedback.categoryComplaint">Complaint</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label data-i18n="feedback.rating">Rating</label>
-          <div class="star-rating" id="stallStarRating">
-            <button type="button" class="star" data-value="1">★</button>
-            <button type="button" class="star" data-value="2">★</button>
-            <button type="button" class="star" data-value="3">★</button>
-            <button type="button" class="star" data-value="4">★</button>
-            <button type="button" class="star" data-value="5">★</button>
-          </div>
-          <input type="hidden" id="stallRatingInput" required>
-        </div>
-
-        <div class="field">
-          <label for="stallNameInput" data-i18n="feedback.yourName">Your Name</label>
-          <input type="text" id="stallNameInput" maxlength="100" required>
-        </div>
-
-        <div class="field">
-          <label for="stallContentInput" data-i18n="feedback.message">Message</label>
-          <textarea id="stallContentInput" maxlength="1000" rows="4" required></textarea>
-        </div>
-
-        <button type="submit" class="submit-btn" data-i18n="feedback.submit">Submit</button>
-
-        <div class="form-message" id="stallFormMessage"></div>
-      </form>
     </section>
   </main>
 

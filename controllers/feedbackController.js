@@ -18,12 +18,13 @@ async function getSatisfactionSummary(req, res, next) {
     }
 }
 
-// POST /stalls/:stallId/feedback  body: { type, customerName, content, rating }
+// POST /stalls/:stallId/feedback  body: { menuItemId, type, customerName, content, rating }
 async function submitFeedback(req, res, next) {
     try {
-        const { type, customerName, content, rating } = req.body;
+        const { menuItemId, type, customerName, content, rating } = req.body;
         const newId = await feedbackModel.create({
             stallId: req.params.stallId,
+            menuItemId,
             type,
             customerName,
             content,

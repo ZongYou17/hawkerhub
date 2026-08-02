@@ -24,14 +24,16 @@ function CreateAccount() {
 }
 
 const Loginform = document.getElementById("loginForm");
-const apiBaseUrl = "http://localhost:4000";
+// Same-origin: the Patrons/login route now lives on this app's own server
+// (app.js, port 3000), not the separate authServer.js on port 4000.
+const apiBaseUrl = "";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
     console.log(LogInDetails);
     if (LogInDetails) {
         try {
-            const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
+            const response = await fetch(`${apiBaseUrl}/Patrons/login`, {
                 method : "POST",
                 headers : {
                     "Content-Type" : "application/json",
@@ -90,7 +92,7 @@ Loginform.addEventListener("submit", async (event) => {
     console.log(LogInDetails);
 
     try {
-        const response = await fetch(`${apiBaseUrl}/patrons/Login`, {
+        const response = await fetch(`${apiBaseUrl}/Patrons/login`, {
             method : "POST",
             headers : {
                 "Content-Type" : "application/json",

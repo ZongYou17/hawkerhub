@@ -1007,6 +1007,7 @@ GO
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
     StallID         INT NOT NULL,
+    MenuItemID      INT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID), -- which dish this review is about
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
@@ -1043,28 +1044,9 @@ CREATE TABLE dbo.FeedbackReply (
 );
 GO
 
--- MenuItemFeedback (Jeffy)
--- Deliberately a separate table from dbo.Feedback above (Zong You's,
--- stall-level Feedback/Complaint) rather than extending it - this is
--- item-level, 1-4 stars, no Feedback/Complaint split, and guest-friendly
--- (PatronID nullable, matching how Orders.PatronID already works).
-CREATE TABLE dbo.MenuItemFeedback (
-    MenuItemFeedbackID INT IDENTITY(1,1) PRIMARY KEY,
-    MenuItemID          INT NOT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
-    PatronID             INT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
-    CustomerName         VARCHAR(100) NOT NULL,
-    Comment              VARCHAR(1000) NOT NULL,
-    Rating               INT NOT NULL,
-    CreatedAt             DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT CHK_MenuItemFeedback_Rating CHECK (Rating BETWEEN 1 AND 4)
-);
-GO
-
-INSERT INTO dbo.MenuItemFeedback (MenuItemID, CustomerName, Comment, Rating) VALUES
-(1, 'HungryHawker', 'Chicken rice was fragrant and the chicken was very tender!', 4),
-(1, 'LunchtimeRegular', 'Good but a bit too oily for my liking today.', 3),
-(13, 'BeeHoonFan22', 'Loved the 1-for-1 promo, will definitely order again.', 4);
-GO
+-- MenuItemFeedback removed - merged into dbo.Feedback above via the
+-- nullable MenuItemID column, so there's one unified feedback/complaint
+-- system per stall (optionally tied to a specific dish) instead of two.
 CREATE TABLE dbo.Refund (
     RefundID     INT IDENTITY(1,1) PRIMARY KEY,
     OrderID      INT NOT NULL UNIQUE,   -- One order = one refund
