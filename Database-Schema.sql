@@ -70,7 +70,7 @@ Create Table Tokens (
     UserId int Not Null,
     UserRole varchar(50) Not Null,
     RefreshToken varchar(255) Not Null,
-    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Admin'))
+    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Guest','Admin'))
 );
 GO
 

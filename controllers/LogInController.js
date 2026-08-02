@@ -1,25 +1,42 @@
+const { TokenExpiredError } = require("jsonwebtoken");
 const LogInModel = require("../models/LogInModel");
 
 async function GetUser(req, res) {
     try {
         const authHeader = req.headers['authorization']
         const token = authHeader && authHeader.split(' ')[1]
-        const refresh = req.cookies.refreshToken;
 
         if (token == null) {
+            console.log("token not found");
             return res.status(404).send("Token not found");
         }
-        if (!refresh) {
-            return res.status(404).send("Cookie not found");
-        }
 
-        const User = await LogInModel.GetUser(token, refresh);
+        const User = await LogInModel.GetUser(token);
         if (!User) {
+            console.log("User not found")
             return res.status(404).send("User Not Found");
         }
         
         res.status(200).json(User);
     } catch (error) {
+        if (error = TokenExpiredError) {
+            const refresh = req.cookies.refreshToken;
+            if (!refresh) {
+                console.log("Cookie not found")
+                return res.status(404).send("Cookie not found");
+            }
+
+            const token = await LogInModel.SessionRefresh(refresh);
+
+            const User = await LogInModel.GetUser(token);
+            if (!User) {
+                console.log("User not found")
+                return res.status(404).send("User Not Found");
+            } else {
+                console.log("token refreshed")
+                return res.status(200).json(User);
+            }
+        }
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Getting User" });
     }
@@ -77,7 +94,7 @@ async function LogInGuest(req, res) {
         const AT = tokens.AT;
         const RT = tokens.RT;
 
-        res.cookie("RefreshToken", RT, {
+        res.cookie("refreshToken", RT, {
             httpOnly : true,
             sameSite : "lax",
             maxAge : 24 * 60 * 60 * 1000

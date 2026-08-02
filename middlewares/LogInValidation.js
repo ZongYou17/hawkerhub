@@ -1,5 +1,5 @@
 const jswt = require("jsonwebtoken");
-const { SessionRefresh } = require("../controllers/LogInController");
+const { SessionRefresh } = require("../models/LogInModel");
 
 function authenticateRole(method, url, role) {
     const authorizedRoles = {
@@ -33,13 +33,19 @@ function authenticateToken(req, res, next) {
     const authHeader = req.headers['authorization']
     const token = authHeader && authHeader.split(' ')[1]
     if (token == null) {
-        return res.status(401).send("Unauthorized");
         console.log("Token is null");
+        return res.status(401).send("Unauthorized");
+    }
+
+    const refresh = req.cookies.refreshToken;
+    if (refresh == null) {
+        console.log("cookie not found")
+        return res.status(401).send("Cookie Not found")
     }
 
     jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, async (err, user) => {
         if (err) {
-            const AnoToken = await SessionRefresh();
+            const AnoToken = await SessionRefresh(refresh);
             if (!AnoToken) {
                 return res.status(403).send("Unauthorised");
             } else {
