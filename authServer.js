@@ -14,6 +14,7 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "http://localhost:3000");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.header("Access-Control-Allow-Credentials", "true");
     if (req.method === "OPTIONS") {
         return res.sendStatus(204); // respond to preflight
     }
@@ -52,11 +53,11 @@ async function SessionRefresh(req, res) {
         if (result.recordset.length === 0) {
             return res.status(403).send();
         } else {
-            jswt.verify(req.body.Token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
+            jswt.verify(req.cookies.refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
                 if (err) {
                     return res.status(403).send();
                 } else {
-                    const accessToken = generateAccessToken({ userID : user.userID });
+                    const accessToken = generateAccessToken({ userID : user.userID, role : user.role });
                     res.json({ accessToken : accessToken });
                 }
             })  

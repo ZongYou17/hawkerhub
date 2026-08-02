@@ -2,16 +2,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // ZY ADDED: dynamic stall header (was hardcoded "Selera Rasa Nasi Lemak" etc in the HTML)
     const API_BASE = 'http://localhost:3000';
 
-    async function resolveStallId() {
-        const res = await fetch(`${API_BASE}/stalls/vendorid`, {
-            headers: {
-                "authorization": "Bearer " + localStorage.getItem("accessToken")
-            }
-        });
-        const json = await res.json();
-        if (!json) throw new Error('No stalls found in the database');
-        return json.StallID;
-    }
+    // resolveStallId() now comes from vendor-session.js (shared script,
+    // loaded before this file) - it auto-refreshes the access token on
+    // expiry instead of silently returning an undefined StallID.
 
     async function populateStallHeader(stallId) {
         try {
