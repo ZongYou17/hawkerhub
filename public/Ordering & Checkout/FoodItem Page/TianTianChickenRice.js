@@ -6,18 +6,18 @@ const STALL_ID = 1;
 // and Description is NULL for all seeded rows). These lookup maps preserve the
 // original page's images/descriptions, keyed by the exact ItemName from the DB.
 const ITEM_IMAGES = {
-    'Steamed Chicken Rice (S)': 'images/TianTian/SteamChickenRice.jpg',
-    'Steamed Chicken Rice (M)': 'images/TianTian/SteamChickenRice.jpg',
-    'Steamed Chicken Rice (L)': 'images/TianTian/SteamChickenRice.jpg',
-    'Roasted Chicken Rice (S)': 'images/TianTian/Roasted Chicken Rice.jpg',
-    'Roasted Chicken Rice (M)': 'images/TianTian/Roasted Chicken Rice.jpg',
-    'Roasted Chicken Rice (L)': 'images/TianTian/Roasted Chicken Rice.jpg',
-    'Lemon Chicken Rice (S)': 'images/TianTian/lemon chicken rice.jpg',
-    'Lemon Chicken Rice (M)': 'images/TianTian/lemon chicken rice.jpg',
-    'Lemon Chicken Rice (L)': 'images/TianTian/lemon chicken rice.jpg',
-    'Egg (Add-on)': 'images/TianTian/Egg(Add Ons).jpg',
-    'Rice (Add-on)': 'images/TianTian/Rice (Add-On).jpg',
-    'Soup (Add-on)': 'images/TianTian/soup (Add-on).jpg'
+    'Steamed Chicken Rice (S)': 'images/TianTian/SteamedChickenRice.jpg',
+    'Steamed Chicken Rice (M)': 'images/TianTian/SteamedChickenRice.jpg',
+    'Steamed Chicken Rice (L)': 'images/TianTian/SteamedChickenRice.jpg',
+    'Roasted Chicken Rice (S)': 'images/TianTian/RoastedChickenRice.jpg',
+    'Roasted Chicken Rice (M)': 'images/TianTian/RoastedChickenRice.jpg',
+    'Roasted Chicken Rice (L)': 'images/TianTian/RoastedChickenRice.jpg',
+    'Lemon Chicken Rice (S)': 'images/TianTian/LemonChickenRice.jpg',
+    'Lemon Chicken Rice (M)': 'images/TianTian/LemonChickenRice.jpg',
+    'Lemon Chicken Rice (L)': 'images/TianTian/LemonChickenRice.jpg',
+    'Egg (Add-on)': 'images/TianTian/Egg(Add-On).jpg',
+    'Rice (Add-on)': 'images/TianTian/Rice(Add-On).jpg',
+    'Soup (Add-on)': 'images/TianTian/Soup(Add-on).jpg'
 };
 
 const ITEM_DESCRIPTIONS = {
@@ -91,7 +91,10 @@ function createMenuItemCard(item) {
     const card = document.createElement('div');
     card.className = 'menu-item';
 
-    const image = ITEM_IMAGES[item.ItemName] || 'images/placeholder.jpg';
+    // Prefer the vendor's actual uploaded image (item.ImagePath from
+    // the DB) over the hardcoded fallback map, so image changes/uploads
+    // made on the vendor side actually show up here.
+    const image = item.ImagePath || ITEM_IMAGES[item.ItemName] || 'images/placeholder.jpg';
     const description = item.Description || ITEM_DESCRIPTIONS[item.ItemName] || '';
     const safeName = item.ItemName.replace(/'/g, "\\'");
 

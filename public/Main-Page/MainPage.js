@@ -126,7 +126,7 @@ async function checkCookie() {
 const Navbar = document.querySelector(".navbar");
 // Load cart count when page loads
 document.addEventListener('DOMContentLoaded', async function() {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("vendorAccessToken") || localStorage.getItem("accessToken");
     const guest = localStorage.getItem("Role");
     if (accessToken) {
         const role = await getTokenRole(accessToken);

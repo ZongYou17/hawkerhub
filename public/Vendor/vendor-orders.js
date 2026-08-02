@@ -9,16 +9,9 @@ document.addEventListener('DOMContentLoaded', function () {
         'Ready': 'Completed'
     };
 
-    async function resolveStallId() {
-        const res = await fetch(`${API_BASE}/stalls/vendorid`, {
-            headers: {
-                "authorization": "Bearer " + localStorage.getItem("accessToken")
-            }
-        });
-        const json = await res.json();
-        if (!json) throw new Error('No stalls found in the database');
-        return json.StallID;
-    }
+    // resolveStallId() now comes from vendor-session.js (shared script,
+    // loaded before this file) - it auto-refreshes the access token on
+    // expiry instead of silently returning an undefined StallID.
 
     async function populateStallHeader(stallId) {
         try {
@@ -103,7 +96,10 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', ...vendorAuthHeader() },
+                headers: {
+                    'Content-Type': 'application/json',
+                    authorization: 'Bearer ' + localStorage.getItem('vendorAccessToken'),
+                },
                 body: JSON.stringify({ status: nextStatus })
             });
             if (res.status === 401 || res.status === 403) {
@@ -121,7 +117,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     (async function init() {
         try {
-            await requireVendorAuth();
             STALL_ID = await resolveStallId();
             await populateStallHeader(STALL_ID);
             await loadOrders();
