@@ -78,7 +78,15 @@ function validateMenuItemBody(req, res, next) {
 }
 
 function validateFeedbackSubmit(req, res, next) {
-    const { type, customerName, content, rating } = req.body;
+    const { menuItemId, type, customerName, content, rating } = req.body;
+
+    // menuItemId is optional - general stall feedback isn't always about one dish
+    if (menuItemId !== undefined && menuItemId !== null && menuItemId !== "") {
+        const menuItemIdNum = Number(menuItemId);
+        if (isNaN(menuItemIdNum) || menuItemIdNum <= 0) {
+            return res.status(400).json({ success: false, message: "menuItemId must be a positive integer" });
+        }
+    }
 
     if (!type || !["Feedback", "Complaint"].includes(type)) {
         return res.status(400).json({ success: false, message: "type must be 'Feedback' or 'Complaint'" });

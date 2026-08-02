@@ -12,7 +12,8 @@ function ResetPass() {
 }
 
 const form = document.getElementById("loginForm");
-const apiBaseUrl = "http://localhost:4000";
+// Same-origin: Vendors/login lives on this app's own server (app.js, port 3000).
+const apiBaseUrl = "";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
@@ -72,7 +73,7 @@ form.addEventListener("submit", async (event) => {
     };
 
     try {
-        const response = await fetch(`${apiBaseUrl}/vendors/login`, {
+        const response = await fetch(`${apiBaseUrl}/Vendors/login`, {
             method : "POST",
             headers : {
                 "Content-Type" : "application/json",

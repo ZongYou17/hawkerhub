@@ -35,6 +35,13 @@
         <div class="content"></div>
     </section>
 
+    <!-- Live Order Tracking - only shown while the patron has orders still
+         in progress (Pending/Preparing/Ready), polling GET /patrons/:patronId/orders/tracking -->
+    <section class="live-tracking-section" id="liveTrackingSection" style="display:none;">
+        <h2 data-i18n="main.trackingTitle">Your Orders in Progress</h2>
+        <div class="tracking-grid" id="trackingGrid"></div>
+    </section>
+
     <!-- Hawker Centres Section -->
     <section class="hawker-centres-section">
         <h2 data-i18n="main.browseTitle">Browse Hawker Centres</h2>

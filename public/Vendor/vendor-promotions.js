@@ -1,33 +1,33 @@
 document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     // CONFIG
-    // Same convention as vendor-menu.js: STALL_ID comes from ?stallId= in
-    // the URL, falling back to the first stall. There's no real vendor
-    // auth wired up anywhere in this app yet (no VendorID is stored after
-    // login), so VENDOR_ID follows the same pattern via ?vendorId=,
-    // falling back to the first vendor returned by GET /Vendors.
+    // STALL_ID resolves to whichever stall the logged-in vendor actually
+    // owns (via /stalls/vendorid, same as every other vendor page) - an
+    // explicit ?stallId= in the URL still overrides it if present.
     // ============================================================
     const API_BASE = '';
     let STALL_ID = null;
     let VENDOR_ID = null;
     let menuItems = [];
 
-    async function resolveStallId() {
+    async function resolveStallIdForPromotions() {
         const params = new URLSearchParams(window.location.search);
         const fromUrl = params.get('stallId');
         if (fromUrl) return Number(fromUrl);
 
-        const res = await fetch(`${API_BASE}/stalls`);
-        const json = await res.json();
-        const stalls = json.data || json || [];
-        if (stalls.length === 0) throw new Error('No stalls found in the database');
-        return stalls[0].StallID || stalls[0].stallId || stalls[0].id;
+        // Shared, refresh-aware version from vendor-session.js
+        return resolveStallId();
+    }
+
+    function authHeader() {
+        return { authorization: 'Bearer ' + getVendorAccessToken() };
     }
 
     async function resolveVendorId() {
-        // Jeffy: prefer the actually-logged-in vendor over the old
-        // guess-from-URL/first-vendor fallback, now that real login exists
-        const authedVendorId = getStoredVendorId();
+        // Prefer the actually-logged-in vendor (decoded from the same
+        // token vendor-session.js manages) over the old guess-from-URL/
+        // first-vendor fallback.
+        const authedVendorId = getVendorIdFromToken();
         if (authedVendorId) return Number(authedVendorId);
 
         const params = new URLSearchParams(window.location.search);
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const res = await fetch(`${API_BASE}/promotions`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', ...vendorAuthHeader() },
+                headers: { 'Content-Type': 'application/json', ...authHeader() },
                 body: JSON.stringify({
                     menuItemId,
                     vendorId: VENDOR_ID,
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const currentlyActive = toggleBtn.dataset.active === 'true';
             await fetch(`${API_BASE}/promotions/${id}`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', ...vendorAuthHeader() },
+                headers: { 'Content-Type': 'application/json', ...authHeader() },
                 body: JSON.stringify({ isActive: !currentlyActive })
             });
             await loadPromotions();
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (deleteBtn) {
             const id = deleteBtn.dataset.id;
             if (!confirm('Delete this promotion?')) return;
-            await fetch(`${API_BASE}/promotions/${id}`, { method: 'DELETE', headers: vendorAuthHeader() });
+            await fetch(`${API_BASE}/promotions/${id}`, { method: 'DELETE', headers: authHeader() });
             await loadPromotions();
         }
     });
@@ -197,8 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     (async function init() {
         try {
-            await requireVendorAuth();
-            STALL_ID = await resolveStallId();
+            STALL_ID = await resolveStallIdForPromotions();
             VENDOR_ID = await resolveVendorId();
             await populateStallHeader(STALL_ID);
             await loadMenuItems();

@@ -10,13 +10,13 @@ DROP TABLE IF EXISTS dbo.HygieneGrade;
 DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
-DROP TABLE IF EXISTS dbo.Cuisine;
-DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.Notifications;
-DROP TABLE IF EXISTS dbo.Promotion;
 DROP TABLE IF EXISTS dbo.OrderItems;
+DROP TABLE IF EXISTS dbo.Promotion;
+DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
+DROP TABLE IF EXISTS dbo.Cuisine;
 DROP TABLE IF EXISTS dbo.Stall;
 DROP TABLE IF EXISTS dbo.Tokens;
 DROP TABLE IF EXISTS dbo.PatronSettings;
@@ -103,7 +103,7 @@ CREATE TABLE dbo.Orders (
     CustomerName NVARCHAR(100) NOT NULL,
     Email NVARCHAR(255) NOT NULL,
     OrderStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending'
-    CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled')),
+    CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled','Refunded')),
     TotalAmount DECIMAL(10,2) NOT NULL CHECK (TotalAmount >= 0),
     OrderDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
@@ -180,9 +180,6 @@ ALTER TABLE dbo.Orders
 ADD ReadyBy AS DATEADD(MINUTE, 15, OrderDateTime);
 GO
 
-    Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
-);
-GO
 
 CREATE TABLE dbo.Favorite (
     FavoriteID INT IDENTITY(1,1) PRIMARY KEY,
@@ -363,24 +360,24 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 -- ===== StallID 1 (Tian Tian Chicken Rice) =====
 -- Today (multiple hours, for Peak Hours chart)
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
+VALUES (1, 1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
+VALUES (2, 1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 2, 7.00),
 (SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (4, 1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (3, 1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00),
 (SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (5, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (4, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
@@ -973,6 +970,7 @@ GO
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
     StallID         INT NOT NULL,
+    MenuItemID      INT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
@@ -1009,28 +1007,6 @@ CREATE TABLE dbo.FeedbackReply (
 );
 GO
 
--- MenuItemFeedback (Jeffy)
--- Deliberately a separate table from dbo.Feedback above (Zong You's,
--- stall-level Feedback/Complaint) rather than extending it - this is
--- item-level, 1-4 stars, no Feedback/Complaint split, and guest-friendly
--- (PatronID nullable, matching how Orders.PatronID already works).
-CREATE TABLE dbo.MenuItemFeedback (
-    MenuItemFeedbackID INT IDENTITY(1,1) PRIMARY KEY,
-    MenuItemID          INT NOT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
-    PatronID             INT NULL FOREIGN KEY REFERENCES dbo.Patrons(PatronID),
-    CustomerName         VARCHAR(100) NOT NULL,
-    Comment              VARCHAR(1000) NOT NULL,
-    Rating               INT NOT NULL,
-    CreatedAt             DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-    CONSTRAINT CHK_MenuItemFeedback_Rating CHECK (Rating BETWEEN 1 AND 4)
-);
-GO
-
-INSERT INTO dbo.MenuItemFeedback (MenuItemID, CustomerName, Comment, Rating) VALUES
-(1, 'HungryHawker', 'Chicken rice was fragrant and the chicken was very tender!', 4),
-(1, 'LunchtimeRegular', 'Good but a bit too oily for my liking today.', 3),
-(13, 'BeeHoonFan22', 'Loved the 1-for-1 promo, will definitely order again.', 4);
-GO
 CREATE TABLE dbo.Refund (
     RefundID     INT IDENTITY(1,1) PRIMARY KEY,
     OrderID      INT NOT NULL UNIQUE,   -- One order = one refund

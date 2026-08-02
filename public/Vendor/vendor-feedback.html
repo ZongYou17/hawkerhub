@@ -22,6 +22,27 @@
             max-width: 1200px;
             margin: 0 auto;
         }
+
+        .feedback-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .feedback-column-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #222;
+            margin: 0 0 16px 0;
+            text-align: center;
+        }
+
+        .feedback-column-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
         
         .feedback-row {
             display: grid;
@@ -390,6 +411,11 @@
                 grid-template-columns: 1fr;
                 gap: 20px;
             }
+
+            .feedback-columns {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
             
             .feedback-box {
                 padding: 20px;
@@ -564,16 +590,6 @@
         <div class="feedback-container" id="feedbackContainer">
             <p style="text-align:center; color:#888;">Loading feedback...</p>
         </div>
-
-        <!-- Menu item reviews (Kyran's customer-facing star + comment feature) -->
-        <h2 class="section-title" style="margin-top:50px;" data-i18n="vendorFeedback.menuItemReviews">Menu Item Reviews</h2>
-        <div class="dashboard-section" style="margin-bottom: 30px; border: 2px solid #ddd; border-radius: 12px; padding: 20px; background: #f9f9f9; text-align:center;">
-            <div style="font-size:32px; font-weight:bold; color:#222;" id="menuItemAvgRatingValue">-</div>
-            <div style="color:#666;"><span data-i18n="vendorFeedback.averageDishRating">Average Dish Rating (out of 4,</span> <span id="menuItemFeedbackCountValue">0</span> <span data-i18n="vendorFeedback.reviews">review(s))</span></div>
-        </div>
-        <div class="feedback-container" id="menuItemFeedbackContainer">
-            <p style="text-align:center; color:#888;">Loading menu item reviews...</p>
-        </div>
     </main>
     
     <!-- Reply Modal -->
@@ -606,6 +622,7 @@
 
     <script src="../i18n/translations.js"></script>
     <script src="../i18n/i18n.js"></script>
+    <script src="vendor-session.js"></script>
     <script src="vendor-feedback.js"></script>
 </body>
 </html>

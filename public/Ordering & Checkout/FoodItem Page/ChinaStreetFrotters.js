@@ -6,13 +6,14 @@ const STALL_ID = 2;
 // ItemName from the DB
 const ITEM_IMAGES = {
     'Bee Hoon (S)': 'images/ChinaStreetFritters/beehoon.jpg',
-    'Bee Hoon (L)': 'images/ChinaStreetFritters/BeeHoon.jpg',
+    'Bee Hoon (M)': 'images/ChinaStreetFritters/beehoon.jpg',
+    'Bee Hoon (L)': 'images/ChinaStreetFritters/beehoon.jpg',
     'Fried Egg': 'images/ChinaStreetFritters/egg.jpg',
     'Bean Curd': 'images/ChinaStreetFritters/beanCurd.jpg',
     'Fishball': 'images/ChinaStreetFritters/fishball.jpg',
-    'Sausage': 'images/ChinaStreetFritters/Sausage.jpg',
-    'Meat Roll (Ngoh Hiang)': 'images/ChinaStreetFritters/ngoh hiang.jpg',
-    'Liver Roll': 'images/ChinaStreetFritters/liver roll.jpg'
+    'Sausage': 'images/ChinaStreetFritters/sausage.jpg',
+    'Meat Roll (Ngoh Hiang)': 'images/ChinaStreetFritters/ngohHiang.jpg',
+    'Liver Roll': 'images/ChinaStreetFritters/liverRoll.jpg'
 };
 
 const ITEM_DESCRIPTIONS = {
@@ -59,7 +60,10 @@ function createMenuItemCard(item) {
     const card = document.createElement('div');
     card.className = 'menu-item';
 
-    const image = ITEM_IMAGES[item.ItemName] || 'images/placeholder.jpg';
+    // Prefer the vendor's actual uploaded image (item.ImagePath from
+    // the DB) over the hardcoded fallback map, so image changes/uploads
+    // made on the vendor side actually show up here.
+    const image = item.ImagePath || ITEM_IMAGES[item.ItemName] || 'images/placeholder.jpg';
     const description = item.Description || ITEM_DESCRIPTIONS[item.ItemName] || '';
     const safeName = item.ItemName.replace(/'/g, "\\'");
 

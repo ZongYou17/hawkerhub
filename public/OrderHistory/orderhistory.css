@@ -145,6 +145,11 @@ body {
   font-weight: bold;
 }
 
+.status.refunded {
+  color: #1c4e80; /* same blue as .status-refunded on the vendor Orders page */
+  font-weight: bold;
+}
+
 .clear-btn {
   background-color: #c62828;
   color: white;
