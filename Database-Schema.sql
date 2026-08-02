@@ -188,9 +188,10 @@ ALTER TABLE dbo.Orders
 ADD ReadyBy AS DATEADD(MINUTE, 15, OrderDateTime);
 GO
 
-    Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
+/*  Subtotal DECIMAL(10,2) NOT NULL CHECK (Subtotal >= 0)
 );
 GO
+*/
 
 CREATE TABLE dbo.Favorite (
     FavoriteID INT IDENTITY(1,1) PRIMARY KEY,
