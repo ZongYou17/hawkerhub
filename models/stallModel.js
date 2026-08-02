@@ -18,7 +18,6 @@ async function getAllStalls(location) {
     } catch (err) {
         console.error("Error in getAllStalls:", err);
         throw err;
-    } finally {
     }
 }
 
@@ -33,7 +32,6 @@ async function getStallById(stallId) {
     } catch (err) {
         console.error("Error in getStallById:", err);
         throw err;
-    } finally {
     }
 }
 
@@ -48,10 +46,6 @@ async function getStallByVendorId(vendorId) {
     } catch (err) {
         console.error("Error in getStallByVendorId:", err);
         throw err;
-    } finally {
-        if (connection) {
-            await connection.close();
-        }
     }
 }
 

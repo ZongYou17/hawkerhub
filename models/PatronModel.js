@@ -15,14 +15,6 @@ async function getAllPatrons() {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -39,14 +31,6 @@ async function getPatronbyId(id) {
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 }
 
@@ -65,14 +49,6 @@ async function searchPatrons(searchTerm) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -96,14 +72,6 @@ async function createPatron(Patron) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -127,14 +95,6 @@ async function updatePatron(id, updatedPatron) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -150,14 +110,6 @@ async function deletePatron(id) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 
@@ -204,14 +156,6 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 

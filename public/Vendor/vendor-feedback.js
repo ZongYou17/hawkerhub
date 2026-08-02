@@ -156,6 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
             </div>
+            ${item.ItemName ? `<div style="color:#888; font-style:italic; margin-bottom:10px;">Re: ${escapeHtml(item.ItemName)}</div>` : ''}
             ${ratingHtml}
             <div class="feedback-content">
                 ${escapeHtml(item.Content)}
@@ -278,65 +279,6 @@ document.addEventListener('DOMContentLoaded', function () {
     successMessage.addEventListener('click', e => { if (e.target === successMessage) closeSuccess(); });
 
     // ============================================================
-    // Load + render menu item reviews (Kyran's star + comment feature,
-    // deliberately separate table/endpoint from the stall-level Feedback
-    // above - see GET /stalls/:stallId/feedback/items)
-    // ============================================================
-    const menuItemFeedbackContainer = document.getElementById('menuItemFeedbackContainer');
-    const menuItemAvgRatingValue = document.getElementById('menuItemAvgRatingValue');
-    const menuItemFeedbackCountValue = document.getElementById('menuItemFeedbackCountValue');
-
-    async function loadMenuItemFeedback() {
-        try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/feedback/items`);
-            const json = await res.json();
-            const { averageRating, count, feedback } = json.data || { averageRating: null, count: 0, feedback: [] };
-
-            menuItemAvgRatingValue.textContent = averageRating !== null ? averageRating : 'N/A';
-            menuItemFeedbackCountValue.textContent = count;
-
-            if (feedback.length === 0) {
-                menuItemFeedbackContainer.innerHTML = '<p style="text-align:center; color:#888;">No menu item reviews yet.</p>';
-                return;
-            }
-
-            menuItemFeedbackContainer.innerHTML = '';
-            for (let i = 0; i < feedback.length; i += 2) {
-                const row = document.createElement('div');
-                row.className = 'feedback-row';
-                row.appendChild(buildMenuItemFeedbackBox(feedback[i]));
-                if (feedback[i + 1]) row.appendChild(buildMenuItemFeedbackBox(feedback[i + 1]));
-                menuItemFeedbackContainer.appendChild(row);
-            }
-        } catch (err) {
-            menuItemFeedbackContainer.innerHTML = '<p style="text-align:center; color:#888;">Failed to load menu item reviews.</p>';
-            console.error(err);
-        }
-    }
-
-    function buildMenuItemFeedbackBox(item) {
-        const box = document.createElement('div');
-        box.className = 'feedback-box';
-
-        const ratingHtml = `<div style="color:#f39c12;">${'★'.repeat(item.Rating)}${'☆'.repeat(4 - item.Rating)}</div>`;
-
-        box.innerHTML = `
-            <div class="feedback-header">
-                <h3 class="feedback-title">${escapeHtml(item.ItemName)}</h3>
-            </div>
-            ${ratingHtml}
-            <div class="feedback-content">
-                ${escapeHtml(item.Comment)}
-            </div>
-            <div class="feedback-author">
-                By: ${escapeHtml(item.CustomerName)} &middot; ${new Date(item.CreatedAt).toLocaleDateString()}
-            </div>
-        `;
-
-        return box;
-    }
-
-    // ============================================================
     // Init
     // ============================================================
     async function init() {
@@ -344,7 +286,6 @@ document.addEventListener('DOMContentLoaded', function () {
         await populateStallHeader(STALL_ID);
         await loadFeedbackList();
         await loadSummary();
-        await loadMenuItemFeedback();
     }
 
     init();
