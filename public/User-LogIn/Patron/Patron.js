@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             } 
             
 
-            const { accessToken } = await response.json();
+            const  accessToken  = await response.json();
 
             // cookies or tokens go here
             localStorage.setItem("accessToken", accessToken);
