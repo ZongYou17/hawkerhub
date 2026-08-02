@@ -59,7 +59,11 @@ const {
     validatePromotionUpdate,
     validateOrderStatus,
 } = require("./middlewares/vendorValidation");
-const { validateFeedbackBody } = require("./middlewares/menuItemFeedbackValidation");
+// (menu-item-level feedback/likes feature and its validation middleware
+// were removed elsewhere in the project - this import was accidentally
+// left behind pointing at a file that no longer exists, crashing the
+// server on startup. Stall-level feedback below is a separate, still-
+// active system using validateFeedbackSubmit/validateFeedbackReply.)
 const swagger = require("./swagger");
 // Routes Start Here vv
 
