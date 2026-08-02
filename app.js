@@ -8,6 +8,7 @@ require("dotenv").config();
 const path = require("path");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./swagger");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.port || 3000;
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use(cookieParser());
 
 // Controllers - Savion
 const stallController = require("./controllers/stallController");
@@ -198,7 +200,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
  *       400:
  *         description: Validation error
  */
-app.post("/orders/checkout", authenticateToken, validateCheckout, orderController.checkout);
+app.post("/orders/checkout", validateCheckout, orderController.checkout);
 /**
  * @swagger
  * /orders/history:
@@ -388,40 +390,538 @@ app.delete("/favorites/:stallId", authenticateToken, validateIdParam("stallId"),
 
 
 // Menu item CRUD (add/edit/delete + image upload + multi-select cuisine tagging) - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/menu-items:
+ *   get:
+ *     summary: Get all menu items for a stall (vendor management view)
+ *     tags: [MenuItems]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Menu items returned successfully
+ *       400:
+ *         description: Invalid stallId
+ */
 app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);
+/**
+ * @swagger
+ * /menu-items/cuisines:
+ *   get:
+ *     summary: Get all available cuisine types
+ *     tags: [MenuItems]
+ *     responses:
+ *       200:
+ *         description: Cuisine list returned successfully
+ */
 app.get("/menu-items/cuisines", menuItemController.getCuisines);
+/**
+ * @swagger
+ * /menu-items/{id}:
+ *   get:
+ *     summary: Get a single menu item by ID
+ *     tags: [MenuItems]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Menu item found
+ *       404:
+ *         description: Menu item not found
+ */
 app.get("/menu-items/:id", validateIdParam("id"), menuItemController.getMenuItemById);
+/**
+ * @swagger
+ * /menu-items:
+ *   post:
+ *     summary: Create a new menu item
+ *     tags: [MenuItems]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [stallId, itemName, price]
+ *             properties:
+ *               stallId:
+ *                 type: integer
+ *               itemName:
+ *                 type: string
+ *               price:
+ *                 type: number
+ *               cuisineIds:
+ *                 type: string
+ *                 description: JSON array string, e.g. "[1,3]"
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       201:
+ *         description: Menu item created successfully
+ *       400:
+ *         description: Missing or invalid itemName/price
+ */
 app.post("/menu-items", upload.single("image"), validateMenuItemBody, menuItemController.createMenuItem);
+/**
+ * @swagger
+ * /menu-items/{id}:
+ *   put:
+ *     summary: Update an existing menu item (price, name, cuisines, and/or image)
+ *     tags: [MenuItems]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               itemName:
+ *                 type: string
+ *               price:
+ *                 type: number
+ *               cuisineIds:
+ *                 type: string
+ *                 description: JSON array string, e.g. "[1,3]"
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Menu item updated successfully
+ *       404:
+ *         description: Menu item not found
+ */
 app.put("/menu-items/:id", validateIdParam("id"), upload.single("image"), menuItemController.updateMenuItem);
+/**
+ * @swagger
+ * /menu-items/{id}:
+ *   delete:
+ *     summary: Soft-delete a menu item (sets IsAvailable to false; past orders referencing it are preserved)
+ *     tags: [MenuItems]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Menu item removed successfully
+ *       404:
+ *         description: Menu item not found
+ */
 app.delete("/menu-items/:id", validateIdParam("id"), menuItemController.deleteMenuItem);
 
 // Rental agreements (active details + history + renew) - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/rentals/active:
+ *   get:
+ *     summary: Get the stall's current active rental agreement
+ *     tags: [Rentals]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Active rental agreement returned
+ *       404:
+ *         description: No active rental agreement for this stall
+ */
 app.get("/stalls/:stallId/rentals/active", validateIdParam("stallId"), rentalController.getActiveRental);
+/**
+ * @swagger
+ * /stalls/{stallId}/rentals/history:
+ *   get:
+ *     summary: Get the stall's full rental agreement history
+ *     tags: [Rentals]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Rental history returned successfully
+ */
 app.get("/stalls/:stallId/rentals/history", validateIdParam("stallId"), rentalController.getRentalHistory);
+/**
+ * @swagger
+ * /rentals/{id}:
+ *   get:
+ *     summary: Get a single rental agreement by ID
+ *     tags: [Rentals]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Rental agreement found
+ *       404:
+ *         description: Rental agreement not found
+ */
 app.get("/rentals/:id", validateIdParam("id"), rentalController.trackRental);
 
 // Dashboard: sales summary, daily chart, popular items, peak hours - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/dashboard/summary:
+ *   get:
+ *     summary: Get the stall's overall sales dashboard summary
+ *     tags: [Dashboard]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Dashboard summary returned successfully
+ */
 app.get("/stalls/:stallId/dashboard/summary", validateIdParam("stallId"), dashboardController.getSummary);
+/**
+ * @swagger
+ * /stalls/{stallId}/dashboard/daily-sales:
+ *   get:
+ *     summary: Get the stall's daily sales for the current rolling 7-day window
+ *     tags: [Dashboard]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Daily sales data returned successfully
+ */
 app.get("/stalls/:stallId/dashboard/daily-sales", validateIdParam("stallId"), dashboardController.getDailySales);
+/**
+ * @swagger
+ * /stalls/{stallId}/dashboard/weekly-performance:
+ *   get:
+ *     summary: Compare this week's sales against last week's for the stall
+ *     tags: [Dashboard]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Weekly performance comparison returned successfully
+ */
 app.get("/stalls/:stallId/dashboard/weekly-performance", validateIdParam("stallId"), dashboardController.getWeeklyPerformance);
+/**
+ * @swagger
+ * /stalls/{stallId}/dashboard/popular-items:
+ *   get:
+ *     summary: Get the stall's best-selling menu items
+ *     tags: [Dashboard]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           default: 5
+ *     responses:
+ *       200:
+ *         description: Popular items returned successfully
+ */
 app.get("/stalls/:stallId/dashboard/popular-items", validateIdParam("stallId"), dashboardController.getPopularItems);
+/**
+ * @swagger
+ * /stalls/{stallId}/dashboard/peak-hours:
+ *   get:
+ *     summary: Get the stall's order volume broken down by hour of day
+ *     tags: [Dashboard]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Peak hours data returned successfully
+ */
 app.get("/stalls/:stallId/dashboard/peak-hours", validateIdParam("stallId"), dashboardController.getPeakHours);
 
 // Inspection history + hygiene grade trends - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/inspections:
+ *   get:
+ *     summary: Get the stall's NEA inspection history
+ *     tags: [Hygiene]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Inspection history returned successfully
+ */
 app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneController.getInspectionHistory);
+/**
+ * @swagger
+ * /stalls/{stallId}/hygiene-grades:
+ *   get:
+ *     summary: Get the stall's historical hygiene grades
+ *     tags: [Hygiene]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Hygiene grade history returned successfully
+ */
 app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
+/**
+ * @swagger
+ * /stalls/{stallId}/hygiene-grades/current:
+ *   get:
+ *     summary: Get the stall's current (most recent, still-valid) hygiene grade
+ *     tags: [Hygiene]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Current hygiene grade returned successfully
+ *       404:
+ *         description: No hygiene grade on record for this stall
+ */
 app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
 
 // Satisfaction dashboard: ratings, complaints, feedback submission + multiple vendor replies - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/feedback:
+ *   get:
+ *     summary: Get all feedback and complaints submitted for a stall, with any vendor replies
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Feedback list returned successfully
+ */
 app.get("/stalls/:stallId/feedback", validateIdParam("stallId"), feedbackController.getFeedbackList);
+/**
+ * @swagger
+ * /stalls/{stallId}/feedback/summary:
+ *   get:
+ *     summary: Get the stall's satisfaction summary (average rating, feedback/complaint counts, unreplied count)
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Satisfaction summary returned successfully
+ */
 app.get("/stalls/:stallId/feedback/summary", validateIdParam("stallId"), feedbackController.getSatisfactionSummary);
+/**
+ * @swagger
+ * /stalls/{stallId}/feedback:
+ *   post:
+ *     summary: Submit feedback or a complaint for a stall
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [type, customerName, content]
+ *             properties:
+ *               type:
+ *                 type: string
+ *                 enum: [Feedback, Complaint]
+ *               customerName:
+ *                 type: string
+ *               content:
+ *                 type: string
+ *               rating:
+ *                 type: integer
+ *                 description: Required when type is Feedback
+ *               menuItemId:
+ *                 type: integer
+ *                 description: Optional - omit for general stall feedback not tied to one dish
+ *     responses:
+ *       201:
+ *         description: Feedback submitted successfully
+ *       400:
+ *         description: Missing or invalid fields
+ */
 app.post("/stalls/:stallId/feedback", validateIdParam("stallId"), validateFeedbackSubmit, feedbackController.submitFeedback);
+/**
+ * @swagger
+ * /feedback/replies/{replyId}:
+ *   get:
+ *     summary: Get a single vendor reply by ID
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: replyId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Reply found
+ *       404:
+ *         description: Reply not found
+ */
 app.get("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.getReply);
+/**
+ * @swagger
+ * /feedback/{id}/replies:
+ *   post:
+ *     summary: Add a vendor reply to a piece of feedback or a complaint
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [replyMessage]
+ *             properties:
+ *               replyMessage:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Reply added successfully
+ *       400:
+ *         description: replyMessage is required
+ */
 app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
+/**
+ * @swagger
+ * /feedback/replies/{replyId}:
+ *   put:
+ *     summary: Edit an existing vendor reply
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: replyId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [replyMessage]
+ *             properties:
+ *               replyMessage:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Reply updated successfully
+ *       404:
+ *         description: Reply not found
+ */
 app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
+/**
+ * @swagger
+ * /feedback/replies/{replyId}:
+ *   delete:
+ *     summary: Delete a vendor reply
+ *     tags: [Feedback]
+ *     parameters:
+ *       - in: path
+ *         name: replyId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Reply deleted successfully
+ *       404:
+ *         description: Reply not found
+ */
 app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.deleteReply);
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/home-summary:
+ *   get:
+ *     summary: Get the vendor home page overview (alerts, today's sales, upcoming items)
+ *     tags: [Home]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Home summary returned successfully
+ */
 app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
 
 // Promotions: vendor creates/manages, checkout auto-applies - Jeffy
@@ -436,12 +936,64 @@ app.get("/notifications/broadcast", notificationController.getBroadcastNotificat
 app.get("/patrons/:patronId/notifications", validateIdParam("patronId"), notificationController.getNotifications);
 app.put("/notifications/:id/read", validateIdParam("id"), notificationController.markRead);
 // Vendor Orders + Refunds (Vendor Management) - Zong You
+/**
+ * @swagger
+ * /stalls/{stallId}/orders/incoming:
+ *   get:
+ *     summary: Get every order for a stall (all statuses), used by the vendor Orders page
+ *     tags: [VendorOrders]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Orders returned successfully
+ */
 app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
 // (Order status updates go through /orders/:id/status registered earlier -
 // a duplicate registration of this same route used to exist here pointing
 // at a second, unreachable controller. Removed since Express only ever
 // runs the first-registered match for a given path+method anyway.)
+/**
+ * @swagger
+ * /orders/{id}/refund:
+ *   post:
+ *     summary: Process a refund for a cancelled order (moves it to Refunded status)
+ *     tags: [VendorOrders]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       201:
+ *         description: Refund processed successfully
+ *       400:
+ *         description: Order is not in Cancelled status, or was already refunded
+ *       404:
+ *         description: Order not found
+ */
 app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
+/**
+ * @swagger
+ * /stalls/{stallId}/refunds:
+ *   get:
+ *     summary: Get the stall's refund history
+ *     tags: [VendorOrders]
+ *     parameters:
+ *       - in: path
+ *         name: stallId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Refund history returned successfully
+ */
 app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 
 app.listen(port, () => {
