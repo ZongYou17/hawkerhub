@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     // CONFIG
-    // Same convention as vendor-menu.js: STALL_ID comes from ?stallId= in
-    // the URL, falling back to the first stall. There's no real vendor
-    // auth wired up anywhere in this app yet (no VendorID is stored after
-    // login), so VENDOR_ID follows the same pattern via ?vendorId=,
-    // falling back to the first vendor returned by GET /Vendors.
+    // STALL_ID resolves to whichever stall the logged-in vendor actually
+    // owns (via /stalls/vendorid, same as every other vendor page) - an
+    // explicit ?stallId= in the URL still overrides it if present.
     // ============================================================
     const API_BASE = '';
     let STALL_ID = null;
@@ -17,11 +15,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const fromUrl = params.get('stallId');
         if (fromUrl) return Number(fromUrl);
 
-        const res = await fetch(`${API_BASE}/stalls`);
+        const res = await fetch(`${API_BASE}/stalls/vendorid`, { headers: vendorAuthHeader() });
         const json = await res.json();
-        const stalls = json.data || json || [];
-        if (stalls.length === 0) throw new Error('No stalls found in the database');
-        return stalls[0].StallID || stalls[0].stallId || stalls[0].id;
+        if (!json || !json.StallID) throw new Error('No stall found for this vendor');
+        return json.StallID;
     }
 
     async function resolveVendorId() {

@@ -22,8 +22,6 @@ async function createNotificationForPromotion({ promotionId, title, message, pat
     } catch (err) {
         console.error("Error in createNotificationForPromotion:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -52,8 +50,6 @@ async function getActiveNotificationsForPatron(patronId) {
     } catch (err) {
         console.error("Error in getActiveNotificationsForPatron:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -71,8 +67,6 @@ async function markNotificationRead(notificationId) {
     } catch (err) {
         console.error("Error in markNotificationRead:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 

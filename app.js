@@ -35,7 +35,6 @@ const homeController = require("./controllers/homeController");
 // Controllers - Jeffy
 const promotionController = require("./controllers/promotionController");
 const notificationController = require("./controllers/notificationController");
-const menuItemFeedbackController = require("./controllers/menuItemFeedbackController");
 
 const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
@@ -60,7 +59,6 @@ const {
     validatePromotionUpdate,
     validateOrderStatus,
 } = require("./middlewares/vendorValidation");
-const { validateFeedbackBody } = require("./middlewares/menuItemFeedbackValidation");
 const swagger = require("./swagger");
 // Routes Start Here vv
 
@@ -330,10 +328,6 @@ app.get("/patrons/:patronId/orders/tracking", validateIdParam("patronId"), order
 app.put("/orders/:id/status", authenticateToken, validateIdParam("id"), validateOrderStatus, orderController.updateOrderStatus);
 app.get("/stalls/:stallId/orders/active", validateIdParam("stallId"), orderController.getActiveOrdersForStall);
 
-// Menu item feedback (1-4 stars) - Jeffy, deliberately separate from Zong You's stall-level Feedback
-app.post("/feedback", validateFeedbackBody, menuItemFeedbackController.createFeedback);
-app.get("/menu-items/:id/feedback", validateIdParam("id"), menuItemFeedbackController.getFeedbackByMenuItem);
-app.get("/stalls/:stallId/feedback/items", validateIdParam("stallId"), menuItemFeedbackController.getFeedbackByStall);
 
 //favorites routes - Savion
 /**

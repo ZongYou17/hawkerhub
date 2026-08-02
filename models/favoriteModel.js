@@ -19,8 +19,6 @@ async function createFavorite(patronId, stallId) {
         }
         console.error("Error in createFavorite:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -39,8 +37,6 @@ async function getFavoritesByPatronId(patronId) {
     } catch (err) {
         console.error("Error in getFavoritesByPatronId:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 
@@ -58,8 +54,6 @@ async function deleteFavorite(patronId, stallId) {
     } catch (err) {
         console.error("Error in deleteFavorite:", err);
         throw err;
-    } finally {
-        if (connection) connection.close();
     }
 }
 

@@ -64,14 +64,6 @@ async function SessionRefresh(req, res) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        } 
     }
 };
 
@@ -98,14 +90,6 @@ async function LogOutUser(req, res) {
     } catch (error) {
         console.log("Database Error: ", error);
         res.status(500).json({ message : "Error deleting Token" });
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.log("Error closing database connection, ", err);
-            }
-        }
     }
 };
 

@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (role === "Patron") {
             console.log("logged in");
             Navbar.innerHTML = `<div class="Logo">
-                <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
+                <button class="home-button" onclick="goHome()"> Hawker Hub </button>
                 <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
                 <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
                 <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
@@ -143,6 +143,8 @@ document.addEventListener('DOMContentLoaded', async function() {
                     <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
                 </button>
             </div>`;
+            const patronId = decodePatronIdFromToken(accessToken);
+            if (patronId) initLiveTracking(patronId);
         } else if (role === "Vendor") {
             console.log("logged in");
             Navbar.innerHTML = `<div class="Logo">
@@ -165,6 +167,94 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateCartCount();
 });
+
+// Decodes the JWT payload to pull out the patron's userID, same technique
+// as vendor-auth.js's decodeVendorIdFromToken - not verifying the signature
+// client-side, the server already does that on every protected request.
+function decodePatronIdFromToken(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
+        const payload = JSON.parse(atob(padded));
+        return payload.userID || null;
+    } catch (err) {
+        return null;
+    }
+}
+
+// Live order tracking: polls GET /patrons/:patronId/orders/tracking (built
+// on the backend's existing 15-min ReadyBy countdown) and shows a section
+// on MainPage only while the patron has orders still Pending/Preparing/Ready.
+const TRACKING_POLL_INTERVAL_MS = 5000;
+let trackingCountdownIntervalId = null;
+
+function initLiveTracking(patronId) {
+    async function poll() {
+        try {
+            const res = await fetch(`/patrons/${patronId}/orders/tracking`);
+            const orders = await res.json();
+            renderTracking(Array.isArray(orders) ? orders : []);
+        } catch (err) {
+            console.error('Failed to load order tracking', err);
+        }
+    }
+
+    poll();
+    setInterval(poll, TRACKING_POLL_INTERVAL_MS);
+}
+
+function renderTracking(orders) {
+    const section = document.getElementById('liveTrackingSection');
+    const grid = document.getElementById('trackingGrid');
+    if (!section || !grid) return;
+
+    if (orders.length === 0) {
+        section.style.display = 'none';
+        grid.innerHTML = '';
+        return;
+    }
+
+    section.style.display = '';
+    grid.innerHTML = orders.map(order => {
+        const itemsText = (order.items || []).map(i => `${i.ItemName} x${i.Quantity}`).join(', ');
+        return `
+            <div class="tracking-card">
+                <h3>${order.StallName}</h3>
+                <span class="tracking-status">${order.OrderStatus}</span>
+                <p class="tracking-items">${itemsText}</p>
+                ${order.ReadyBy
+                    ? `<p><strong>Ready in:</strong> <span class="tracking-countdown" data-ready-by="${order.ReadyBy}">--:--</span></p>`
+                    : ''}
+            </div>
+        `;
+    }).join('');
+
+    updateTrackingCountdowns();
+}
+
+// Ticks every tracking-countdown element on the page once a second, same
+// approach as OrderHistory.js's updateAllCountdowns.
+function updateTrackingCountdowns() {
+    if (trackingCountdownIntervalId) clearInterval(trackingCountdownIntervalId);
+
+    function tick() {
+        document.querySelectorAll('.tracking-countdown').forEach(el => {
+            const readyBy = new Date(el.dataset.readyBy);
+            const msLeft = readyBy.getTime() - Date.now();
+            if (msLeft <= 0) {
+                el.textContent = 'Ready!';
+                return;
+            }
+            const minutes = Math.floor(msLeft / 60000);
+            const seconds = Math.floor((msLeft % 60000) / 1000);
+            el.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        });
+    }
+
+    tick();
+    trackingCountdownIntervalId = setInterval(tick, 1000);
+}
 
 function updateCartCount() {
     const cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
