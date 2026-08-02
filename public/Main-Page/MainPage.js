@@ -141,7 +141,7 @@ async function logOut() {
             sessionStorage.removeItem("guestToken");
         }
         alert("Come again soon!");
-        location.reload();
+        window.location.href = `/Main-Page/MainPage.html`;
     }
 };
 
@@ -264,7 +264,6 @@ document.addEventListener('DOMContentLoaded', async function() {
             vendorlogin.innerHTML = `Vendor Management`;
             vendorlogin.addEventListener("click", goVendor);
         } else if (role === "Guest") {
-            console.log("Guest");
             const Favourites = document.querySelector(".favorites-nav-btn");
             const Feedback = document.querySelector(".Feedback");
             const Account = document.querySelector(".Account");
@@ -274,8 +273,24 @@ document.addEventListener('DOMContentLoaded', async function() {
             Account.setAttribute("onclick", "javascript: loginAlert()");
             dropdowns[0].setAttribute("onclick", "javascript: loginAlert()");
             dropdowns[1].setAttribute("onclick", "javascript: loginAlert()");
+        } else {
+            console.log("token exists, role doesn't")
+            const Favourites = document.querySelector(".favorites-nav-btn");
+            const OrderHistory = document.querySelector(".Order-history");
+            const Cart = document.querySelector(".Cart");
+            const Feedback = document.querySelector(".Feedback");
+            const Account = document.querySelector(".Account");
+            const dropdowns = document.querySelectorAll(".dropDownbtn");
+            Favourites.setAttribute("onclick", "javascript: guestAlert()");
+            OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+            Cart.setAttribute("onclick", "javascript: guestAlert()");
+            Feedback.setAttribute("onclick", "javascript: guestAlert()");
+            Account.setAttribute("onclick", "javascript: guestAlert()");
+            dropdowns[0].remove();
+            dropdowns[1].remove();
         }
     } else {
+        console.log("token doesn't exist")
         const Favourites = document.querySelector(".favorites-nav-btn");
         const OrderHistory = document.querySelector(".Order-history");
         const Cart = document.querySelector(".Cart");

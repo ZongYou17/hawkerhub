@@ -15,9 +15,7 @@ function CreateAccount() {
 }
 
 const Loginform = document.getElementById("loginForm");
-// Same-origin: the Patrons/login route now lives on this app's own server
-// (app.js, port 3000), not the separate authServer.js on port 4000.
-const apiBaseUrl = "";
+const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
@@ -130,7 +128,7 @@ Loginform.addEventListener("submit", async (event) => {
 
 async function guestContinue() {
         try {
-        const response = await fetch(`${apiBaseUrl}/guests/Login`, {
+        const response = await fetch(`${apiBaseUrl}/Guests/login`, {
             method : "POST",
             headers : {
                 "Content-Type" : "application/json",
@@ -160,7 +158,7 @@ async function guestContinue() {
         
         const accessToken = await response.json();
         alert("✅ Continuing as Guest!");
-        sessionStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("accessToken", accessToken);
         window.location.href = "/Main-Page/MainPage.html";
     } catch (err) {
         alert("❌ " + err.message);

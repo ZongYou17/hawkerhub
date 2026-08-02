@@ -12,8 +12,7 @@ function ResetPass() {
 }
 
 const form = document.getElementById("loginForm");
-// Same-origin: Vendors/login lives on this app's own server (app.js, port 3000).
-const apiBaseUrl = "";
+const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
