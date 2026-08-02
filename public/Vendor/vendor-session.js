@@ -21,6 +21,27 @@ function getVendorAccessToken() {
     return localStorage.getItem(VENDOR_SESSION_TOKEN_KEY);
 }
 
+// Decodes the JWT payload segment to pull out the vendorID it was issued
+// for (VendorController.LogInVendor signs { userID: vendor.VendorID, ... }).
+// Not verifying the signature client-side - the server already does that
+// on every protected request; this is just so the frontend knows which
+// vendor is logged in, e.g. for the Promotions page's VendorID field.
+// JWTs use base64url encoding (- and _ instead of + and /, no padding),
+// which plain atob() doesn't handle - convert to standard base64 first.
+function getVendorIdFromToken() {
+    const token = getVendorAccessToken();
+    if (!token) return null;
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
+        const payload = JSON.parse(atob(padded));
+        return payload.userID || null;
+    } catch (err) {
+        return null;
+    }
+}
+
 async function refreshVendorAccessToken() {
     try {
         const res = await fetch(`${AUTH_BASE}/token`, {

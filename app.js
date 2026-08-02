@@ -461,6 +461,20 @@ app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
 });
 
+// Global error handler - MUST be registered last, after every route.
+// Without this, any route that calls next(err) (feedbackController,
+// promotionController, etc.) falls through to Express's default handler,
+// which returns an HTML error page instead of JSON. The frontend always
+// does `await res.json()` on its responses, so an HTML page there throws
+// a JSON-parse SyntaxError client-side - which is exactly what surfaces
+// as generic "Failed to load ..." messages with no real information about
+// what actually went wrong. This returns a proper JSON error instead, and
+// logs the real error server-side so it's visible in the terminal too.
+app.use((err, req, res, next) => {
+    console.error("Unhandled error:", err);
+    res.status(500).json({ success: false, error: err.message || "Internal server error" });
+});
+
 process.on("SIGINT", async () => {
     console.log("Server is shutting down");
     await sql.close();
