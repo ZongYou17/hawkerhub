@@ -161,16 +161,14 @@ async function deletePatron(id) {
     }
 };
 
-const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
-
 async function LogInPatron(Patron) {
     const patronEmail = Patron.PatronEmail;
     try {
         const patron = await searchPatrons(patronEmail);
         const patronObject = { userID : patron.PatronID , role : "Patron" };
         if (await bcrypt.compare(Patron.PatronPassword, patron.PatronPassword)) {
-            const accessToken = generateAccessToken(patronObject);
-            const refreshToken = generateRefreshToken(patronObject);
+            const accessToken = jswt.sign(patronObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
+            const refreshToken = jswt.sign(patronObject, process.env.REFRESH_TOKEN_SECRET);
             await createToken(refreshToken);
             return { accessToken : accessToken, refreshToken : refreshToken };
         } else {

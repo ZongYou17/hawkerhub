@@ -4,15 +4,6 @@ function goHome() {
 function showLogin() {
     window.location.href = '../Patron/Patron-LogIn.html';
 }
-function showOrderHistory() {
-    alert('Only Available for logged In Vendors!');
-}
-function feedback() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function viewCart() {
-    alert('Please Log In or Continue as a Guest first!');
-}
 function ResetUser() {
     window.location.href = "../Reset-Details/Forgot-User.html"
 }
@@ -68,7 +59,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
 });
 
-Loginform.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     let Errormessage;
@@ -87,6 +78,7 @@ Loginform.addEventListener("submit", async (event) => {
                 "Content-Type" : "application/json",
             },
             body : JSON.stringify(LogInDetails),
+            credentials : "include",
         });
 
         if (!response.ok) {

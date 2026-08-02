@@ -281,13 +281,13 @@ input:focus::placeholder {
 }
 .Notregistered-area {
     align-self:center;
-    justify-content: center;
     align-items: center;
     display:flex;
     flex-direction: column;
     width:310px;
     height:192px;
     gap:17px;
+    margin-bottom: 10px;
 }
 .Notregistered-Text-space {
     display:flex;
@@ -346,6 +346,7 @@ input:focus::placeholder {
 .Account-Create-space {
     height:40px;
     width:308px;
+    display: flex;
 }
 .Account-Create-button {
     display:flex;

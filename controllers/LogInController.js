@@ -1,5 +1,30 @@
 const LogInModel = require("../models/LogInModel");
 
+async function GetUser(req, res) {
+    try {
+        const authHeader = req.headers['authorization']
+        const token = authHeader && authHeader.split(' ')[1]
+        const refresh = req.cookies.refreshToken;
+
+        if (token == null) {
+            return res.status(404).send("Token not found");
+        }
+        if (!refresh) {
+            return res.status(404).send("Cookie not found");
+        }
+
+        const User = await LogInModel.GetUser(token, refresh);
+        if (!User) {
+            return res.status(404).send("User Not Found");
+        }
+        
+        res.status(200).json(User);
+    } catch (error) {
+        console.log("Controller Error: ", error);
+        res.status(500).json({ error : "Error Getting User" });
+    }
+};
+
 async function SessionRefresh(req, res) {
     try {
         const Token = req.cookies.refreshToken
@@ -19,8 +44,8 @@ async function SessionRefresh(req, res) {
         }
         
         res.status(200).json(anoToken);
-    } catch (err) {
-        console.log("Controller Error: ", err);
+    } catch (error) {
+        console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Refreshing Session "});
     }
 };
@@ -64,6 +89,7 @@ async function LogInGuest(req, res) {
 };
 
 module.exports = {
+    GetUser,
     SessionRefresh,
     LogOutUser,
     LogInGuest,

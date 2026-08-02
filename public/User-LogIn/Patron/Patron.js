@@ -4,15 +4,6 @@ function goHome() {
 function showVendorLogin() {
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
-function showOrderHistory() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function feedback() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function viewCart() {
-    alert('Please Log In or Continue as a Guest first!');
-}
 function ResetUser() {
     window.location.href = "../Reset-Details/Forgot-User.html"
 }

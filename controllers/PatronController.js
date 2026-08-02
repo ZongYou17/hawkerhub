@@ -78,6 +78,8 @@ async function LogInPatron(req, res) {
         if (Tokens == null) {
             return res.status(404).send("Log-In Failed")
         }
+        const access = Tokens.accessToken;
+        const refresh = Tokens.refreshToken;
         
         res.cookie("refreshToken", refresh, {
             httpOnly: true,
