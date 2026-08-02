@@ -33,7 +33,7 @@ const apiBaseUrl = "http://localhost:4000";
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const Email = document.getElementById("userID");
+    const Email = document.getElementById("userEmail");
     const password = document.getElementById("password");
     const LogInDetails = {
         VendorEmail : Email.value.trim(),
