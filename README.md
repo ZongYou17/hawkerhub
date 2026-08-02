@@ -102,7 +102,7 @@ BED-SPM-ASSIGNMENT/
 │   ├── vendorOrderController.js       (Zong You)
 │   ├── promotionController.js         (Kyran)
 │   ├── notificationController.js      (Kyran)
-│   ├── menuItemFeedbackController.js  (Jeffy)
+│   ├── menuItemFeedbackController.js  (Kyran)
 │   ├── PatronController.js            (Taylon)
 │   └── VendorController.js            (Taylon)
 │
@@ -111,7 +111,7 @@ BED-SPM-ASSIGNMENT/
 │   ├── favoriteValidation.js          (Savion)
 │   ├── upload.js                      (Zong You)
 │   ├── vendorValidation.js            (Zong You — also holds promotion/order-status validators)
-│   ├── menuItemFeedbackValidation.js  (Jeffy)
+│   ├── menuItemFeedbackValidation.js  (Kyran)
 │   ├── PatronValidation.js            (Taylon)
 │   └── LogInValidation.js             (Taylon — JWT auth: `authenticateToken`, `attachUserIfPresent`)
 │
@@ -206,7 +206,7 @@ BED-SPM-ASSIGNMENT/
 | POST | `/orders/:id/refund` | Process a refund |
 | GET | `/stalls/:stallId/refunds` | Refund history for a stall |
 
-### Order Tracking, Promotions, Notifications & Item Feedback — *Jeffy / Kyron*
+### Order Tracking, Promotions, Notifications & Item Feedback — *Kyran*
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/patrons/:patronId/orders/tracking` | Real-time multi-order tracking, polled by the frontend |
@@ -249,4 +249,9 @@ BED-SPM-ASSIGNMENT/
 
 - ### Challenges faced
   The biggest challenges faced were time-management and a lack of team communication. Our team failed to communicate tasks and set proper deadlines from the start and delayed certain tasks and expectations to near the end of the project deadline. Additionally, most of us were also delaying the progression of said tasks which would later on backfire as we had to rush for bug fixes and incorporation of our pages near the end of the deadline.
-  
+
+  ### Kyran
+- ### What went well
+  Overall, I was able to complete all the basic requirements for the Customer Engagement module and implement the core functionalities for the Promotion and Feedback features. For the Promotion feature, I developed a   notification system that displays pop-up alerts to inform customers about ongoing promotions and special offers, making them aware of available deals while using the application. For the Feedback feature, I implemented functionalities that allow customers to submit feedback and ratings based on their experience. These features help improve customer engagement by keeping users informed about promotions while also giving them a platform to share their opinions and experiences. Working on these features also helped me gain a better understanding of creating interactive and user-friendly application functionalities.
+- ### Challenges faced
+  The biggest challenges throughout the project were time management and team communication. Our team did not communicate tasks effectively or set clear deadlines, causing several components to be delayed until near the submission date. This resulted in a rushed state, leaving us with limited time for testing and bug fixes.
