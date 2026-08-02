@@ -35,7 +35,8 @@ async function markRead(req, res) {
 // created without an explicit patronId.
 async function getBroadcastNotifications(req, res) {
     try {
-        const notifications = await notificationModel.getActiveNotificationsForPatron(null);
+        const patronId = parseInt(req.params.patronId);
+        const notifications = await notificationModel.getActiveNotificationsForPatron(patronId);
         res.status(200).json({ success: true, data: notifications });
     } catch (err) {
         console.error("Error fetching broadcast notifications:", err);

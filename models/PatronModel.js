@@ -113,8 +113,6 @@ async function deletePatron(id) {
     }
 };
 
-const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
-
 async function LogInPatron(Patron) {
     const patronEmail = Patron.PatronEmail;
     try {
@@ -124,8 +122,8 @@ async function LogInPatron(Patron) {
         }
         const patronObject = { userID : patron.PatronID , role : "Patron" };
         if (await bcrypt.compare(Patron.PatronPassword, patron.PatronPassword)) {
-            const accessToken = generateAccessToken(patronObject);
-            const refreshToken = generateRefreshToken(patronObject);
+            const accessToken = jswt.sign(patronObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
+            const refreshToken = jswt.sign(patronObject, process.env.REFRESH_TOKEN_SECRET);
             await createToken(refreshToken);
             return { accessToken : accessToken, refreshToken : refreshToken };
         } else {
@@ -141,7 +139,7 @@ async function createToken(token) {
     let connection; 
     try {
         connection = await sql.connect(dbConfig);
-        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token);`;
+        const query = `INSERT INTO Tokens(UserId, UserRole, RefreshToken) Values(@id, @role, @token); Select SCOPE_IDENTITY() as TokenId;`;
         const request = connection.request();
         const temp = token;
         jswt.verify(token, process.env.REFRESH_TOKEN_SECRET, (err, user) => {

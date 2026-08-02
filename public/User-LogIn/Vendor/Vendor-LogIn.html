@@ -13,12 +13,16 @@
                 <div class="Logo">
                     <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
                     <button class="Normal-login" onclick="showLogin()" data-i18n="auth.patronNav"> Patron Log-in </button>
-                    <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
-                    <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
-                    <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+                    <div class="dropDown"> 
+                        <button class="Account">
+                            <img id="avatar" src="/Main-Page/Images/User-Icon.png" alt="User Icon">
+                        </button>
+                    </div>
+                    <span id="lang-switcher-slot"></span>
                 </div>
             </header>
             <div class="content">
+                <div class="blackBox"></div>
                 <div class="brand-area">
                     <span class="brand">Hawker<br>Hub</span>
                 </div>
@@ -58,23 +62,8 @@
                             </div>
                         </div>
                         <div class="Notregistered-area">
-                            <div class="Notregistered-Text-space">
+                            <div class="Notregistered-Text-space"> 
                                 <span class="Notregistered-text" data-i18n="auth.notRegistered"> Not Registered? </span>
-                            </div>
-                            <div class="Notregistered-Button-area">
-                                <div class="Guest-Continue-area">
-                                    <button type="button" class="Guest-Continue-button" onclick="guestContinue()">
-                                        <span class="Guest-Continue-text" data-i18n="auth.continueAsGuest"> Continue as Guest </span>
-                                    </button>
-                                </div>
-                                <div class="Or-Text-space">
-                                    <span class="Or-text" data-i18n="auth.or"> Or </span>
-                                </div>
-                                <div class="Account-Create-space">
-                                    <button class="Account-Create-button">
-                                        <span class="Account-Create-text" data-i18n="auth.createAccount"> Create Account </span>
-                                    </button>
-                                </div>
                             </div>
                             <div class="ContactNEAspace">
                                 <a class="ContactNEAtext" href="https://www.nea.gov.sg/"> Contact <span class="NEA"> NEA </span> for more details </a>

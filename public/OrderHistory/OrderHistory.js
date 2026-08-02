@@ -147,7 +147,6 @@ const sortFilter = document.getElementById("sortFilter");
 
 async function loadOrderHistory() {
   const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
-  console.log(authToken);
   try {
     let rawOrders;
 

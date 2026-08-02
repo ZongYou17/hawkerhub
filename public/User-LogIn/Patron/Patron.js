@@ -4,15 +4,6 @@ function goHome() {
 function showVendorLogin() {
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
-function showOrderHistory() {
-    alert('Only Available for logged In Patrons!');
-}
-function feedback() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function viewCart() {
-    alert('Please Log In or Continue as a Guest first!');
-}
 function ResetUser() {
     window.location.href = "../Reset-Details/Forgot-User.html"
 }
@@ -24,13 +15,10 @@ function CreateAccount() {
 }
 
 const Loginform = document.getElementById("loginForm");
-// Same-origin: the Patrons/login route now lives on this app's own server
-// (app.js, port 3000), not the separate authServer.js on port 4000.
-const apiBaseUrl = "";
+const apiBaseUrl = "http://localhost:4000";
 
 document.addEventListener('DOMContentLoaded', async function() {
     const LogInDetails = localStorage.getItem("Remember?");
-    console.log(LogInDetails);
     if (LogInDetails) {
         try {
             const response = await fetch(`${apiBaseUrl}/Patrons/login`, {
@@ -39,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async function() {
                     "Content-Type" : "application/json",
                 },
                 body : LogInDetails,
+                credentials : "include"
             });
 
             if (!response.ok) {
@@ -50,10 +39,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
                 if (response.status === 404) {
                     console.log(responseBody.message);
-                    alert(`Validation Error: ${responseBody.message}`);
                 } else if (response.status === 500) {
                     console.log(responseBody.message);
-                    alert(`Internal Server Error!`)
                 } else {
                     throw new Error(
                         `API Error! status: ${response.status}, message : ${responseBody.message}`
@@ -63,17 +50,15 @@ document.addEventListener('DOMContentLoaded', async function() {
             
 
             const { accessToken } = await response.json();
-            console.log("accesstoken : ", accessToken);
 
             // cookies or tokens go here
             localStorage.setItem("accessToken", accessToken);
 
-            window.location.href = "../../Main-Page/MainPage.html";
+            window.location.href = "/Main-Page/MainPage.html";
 
         } catch (error) {
             console.log(error);
             console.error("Error Logging Patron In:", error);
-            alert(`Failed to Log-In Patron: ${error.message}`);
         }
     }
 });
@@ -89,7 +74,6 @@ Loginform.addEventListener("submit", async (event) => {
         PatronEmail : Email.value.trim(),
         PatronPassword : password.value
     };
-    console.log(LogInDetails);
 
     try {
         const response = await fetch(`${apiBaseUrl}/Patrons/login`, {
@@ -98,48 +82,85 @@ Loginform.addEventListener("submit", async (event) => {
                 "Content-Type" : "application/json",
             },
             body : JSON.stringify(LogInDetails),
+            credentials : "include",
         });
 
-        const responseBody = response.headers
-        .get("content-type")
-        ?.includes("application/json")
-        ? await response.json()
-        : { message : response.statusText };
+        if (!response.ok) {
+            const responseBody = response.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await response.json()
+                : { message : response.statusText };
 
-        if (response.status === 200 || response.status === 205) {
-            const { accessToken } = responseBody;
-            localStorage.setItem("accessToken", accessToken);
-
-            const choice = confirm("Would you like the site to remember your details?");
-            if (choice) {
-                localStorage.setItem("Remember?", JSON.stringify(LogInDetails));
+            if (response.status === 404) {
+                console.log(responseBody.message);
+                alert(`Validation Error: ${responseBody.message}`);
+            } else if (response.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                );
             }
+        } 
+        
 
-            alert(`Logged In Successfully!`);
-            window.location.href = "../../Main-Page/MainPage.html";
-        } else if (response.status === 404) {
-            console.log(responseBody.message);
-            alert(`Validation Error: ${responseBody.message}`);
-        } else if (response.status === 500) {
-            console.log(responseBody.message);
-            alert(`Internal Server Error!`)
-        } else {
-            throw new Error(
-                `API Error! status: ${response.status}, message : ${responseBody.message}`
-            );
+        const accessToken = await response.json();
+        alert(`Logged In Successfully!`);
+        const choice = confirm("Would you like the site to remember your details?");
+        if (choice) {
+            const rmbDetails = {
+                PatronEmail : Email.value.trim(),
+                PatronPassword : password.value
+            };
+            localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
+        // cookies or tokens go here
+        localStorage.setItem("accessToken", accessToken);
+        
+        window.location.href = "/Main-Page/MainPage.html"; 
+
     } catch (error) {
         console.log(error);
-        console.error("Error Logging Patron In:", error);
-        alert(`Failed to Log-In Patron: ${error.message}`);
     }
 });
 
-function guestContinue() {
-    alert("✅ Continuing as Guest!");
-    localStorage.setItem("Role", "Guest");
-    window.location.href = "../../Main-Page/MainPage.html";
-}
+async function guestContinue() {
+        try {
+        const response = await fetch(`${apiBaseUrl}/Guests/login`, {
+            method : "POST",
+            headers : {
+                "Content-Type" : "application/json",
+            },
+            credentials : "include"
+        });
 
-const guestBtn = document.querySelector(".Guest-Continue-button");
-guestBtn.addEventListener("click", guestContinue);
+        if (!response.ok) {
+            const responseBody = response.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await response.json()
+                : { message : response.statusText };
+
+            if (response.status === 404) {
+                console.log(responseBody.message);
+                alert(`Validation Error: ${responseBody.message}`);
+            } else if (response.status === 500) {
+                console.log(responseBody.message);
+                alert(`Internal Server Error!`)
+            } else {
+                throw new Error(
+                    `API Error! status: ${response.status}, message : ${responseBody.message}`
+                );
+            }
+        } 
+        
+        const accessToken = await response.json();
+        alert("✅ Continuing as Guest!");
+        localStorage.setItem("accessToken", accessToken);
+        window.location.href = "/Main-Page/MainPage.html";
+    } catch (err) {
+        alert("❌ " + err.message);
+    }
+} 

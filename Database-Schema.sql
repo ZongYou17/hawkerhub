@@ -18,9 +18,9 @@ DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
 DROP TABLE IF EXISTS dbo.Cuisine;
 DROP TABLE IF EXISTS dbo.Stall;
-DROP TABLE IF EXISTS dbo.VendorSettings;
-DROP TABLE IF EXISTS dbo.PatronSettings;
 DROP TABLE IF EXISTS dbo.Tokens;
+DROP TABLE IF EXISTS dbo.PatronSettings;
+DROP TABLE IF EXISTS dbo.VendorSettings;
 DROP TABLE IF EXISTS dbo.Vendors;
 DROP TABLE IF EXISTS dbo.Patrons;
 GO
@@ -34,6 +34,7 @@ CREATE TABLE Patrons
     PatronContactNo  char(8)    NULL,
     PatronEmail    varchar(50)    not NULL,
     DOB DateTime2 Null,
+    AvatarUrl varchar(255) Null,
     PatronPassword  varchar(100) Not Null,
     CONSTRAINT PK_Patrons PRIMARY KEY (PatronID),
     CONSTRAINT CHK_Patrons_PatronsEmail Check (PatronEmail Like '%@%'),
@@ -52,6 +53,7 @@ CREATE TABLE Vendors
     VendorContactNo  char(8)    not NULL,
     VendorEmail    varchar(50)    not NULL,
     DOB DateTime2 Null,
+    AvatarUrl varchar(255) Null,
     VendorPassword  varchar(100) Not Null,
     CONSTRAINT PK_Vendors PRIMARY KEY (VendorID),
     CONSTRAINT CHK_Vendors_VendorEmail Check (VendorEmail Like '%@%'),
@@ -63,22 +65,12 @@ CREATE UNIQUE INDEX UQ_Vendors_VendorEmail
 ON dbo.Vendors(VendorEmail)
 GO
 
-Create Table PatronSettings (
-    PatronId int PRIMARY KEY FOREIGN KEY REFERENCES Patrons(PatronID),
-    -- Add other settings columns as needed
-);
-
-Create Table VendorSettings (
-    VendorId int PRIMARY KEY FOREIGN KEY REFERENCES Vendors(VendorID),
-    -- Add other settings columns as needed
-);
-
 Create Table Tokens (
     TokenId int identity(1,1) PRIMARY KEY,
     UserId int Not Null,
     UserRole varchar(50) Not Null,
     RefreshToken varchar(255) Not Null,
-    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Admin'))
+    CONSTRAINT CHK_Tokens_UserRole CHECK (UserRole IN ('Patron', 'Vendor', 'Guest','Admin'))
 );
 GO
 
@@ -198,7 +190,7 @@ CREATE TABLE dbo.Favorite (
 );
 GO
 
--- Passwords may not work because they are not hashed here so u can try the route manually
+-- Passwords are testingpassword123
 
 INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, DOB, VendorPassword)
 VALUES
@@ -231,6 +223,17 @@ VALUES
 ('testing27', 91234587, 'jiakali@email.com', NULL,'$2b$10$b6/xxWvNZPW7v3/P9/I8NO5H4xLIpydLFt00aLiIMhBJ83ZKXxoHi');
 GO
 
+-- Passwords are 1234124213
+INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
+Values
+('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
+('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
+('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
+('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
+('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
+('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
+('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
+('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
 
 -- Populating the tables with data
 
@@ -311,39 +314,6 @@ INSERT INTO dbo.MenuItem (StallID, ItemName, Price, IsAvailable, ImagePath) VALU
 (3, 'Pork Porridge', 4.00, 1, '/Ordering & Checkout/FoodItem Page/images/ZhenZhenPorridge/porkPorridge.jpg');
 GO
 
-
-INSERT INTO dbo.Patrons(PatronName, PatronContactNo, PatronEmail, PatronPassword)
-Values
-('Testing123','10238122','test@testmail.com','$2b$10$u9f7xXLTY0rF1Xt6.ocw9OcfoRUDw7n87EEjWGh1FnA/mJQeVlErS'),
-('Testing223','10238122','testing@testmail.com','$2b$10$qFxTA0Ns7B2YcVcsk0bPr.vk5LJNccx4SbWg3Sj8s4rzHncShhaxm'),
-('Testing323','10238122','testin@testmail.com','$2b$10$.VsjLAOweo222SEu8jFBUurEG32NEc4/jq3VxhkfpcoN5bLfvWJ9e'),
-('Testing323','10238122','testi@testmail.com','$2b$10$4c8GCsmx7dhKHISTf8NaauT3DLNas4h.vnXEzw0729fCa0pzh5f8e'),
-('Testing323','10238122','test1@testmail.com','$2b$10$m/0XiUaxsnKCpJW2sJNc4ubmPcno9wTr5AsAmTVWUsaJA.p4NNstC'),
-('Testing623','10238122','test2@testmail.com','$2b$10$G/TBWFu7.pPrQXIUkEFZj.Wh6IfZKBmHmoqoOo8JvjBkW3O8iLNKu'),
-('Testing723','10238122','test3@testmail.com','$2b$10$it4ZZSGoll6vm3OMyNxF2.tQ4nSdSiyyzy56Oog66/DclQ/D8YqZ.'),
-('Testing823','10238122','test4@testmail.com','$2b$10$qBKAxLKTKMVgBKugGvrJWerGSiv/AAjzIP0mg6kSlEWGQCQkBADG6');
-
--- FIXED (Jeffy): this INSERT previously used NULL for VendorContactNo on
--- 3 rows, but that column is NOT NULL - the whole INSERT failed silently
--- (all 5 rows in one statement), so no vendors ever actually got seeded.
--- Also switched passwords from plaintext to real bcrypt hashes, since
--- LogInVendor uses bcrypt.compare() - a plaintext value can never match.
--- Test login credentials for all 5 seeded vendors: password is Password123!
-INSERT INTO dbo.Vendors(VendorName, VendorContactNo, VendorEmail, VendorPassword)
-Values
-('Lorem Ipsum1','91234561','testing123@email.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
-('Lorem Ipsum2','12987363','testing223@testmail.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
-('Lorem Ipsum3','91234563','testing323@freeemail.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
-('Lorem Ipsum4','21863131','testing423@gg.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe'),
-('Lorem Ipsum5','91234565','testing123@wowie.com','$2b$10$9NyKnVDWytX1hPM7n4WgU.lH3VEoIf0Q9Q5EWHcFLveDQ4rESnnpe');
-
--- Sample promotions (Jeffy) - a couple of active promos so the checkout
--- auto-apply logic and vendor promotions page have something to show
-INSERT INTO dbo.Promotion (MenuItemID, VendorID, PromoType, IsActive) VALUES
-(1, 1, '10PCT', 1),  -- Steamed Chicken Rice (S) - 10% off
-(13, 1, '1FOR1', 1); -- Bee Hoon (S) - 1-for-1
-GO
-
 INSERT INTO dbo.Favorite (PatronID, StallID) VALUES
 (1, 1),    -- Lorem Ipsum1 → Tian Tian Chicken Rice (Maxwell)
 (1, 3),    -- Lorem Ipsum1 → Zhen Zhen Porridge (Maxwell)
@@ -410,13 +380,6 @@ INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAm
 VALUES (4, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
-
-INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (5, 1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
-INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
-(SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
-(SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
-(SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 1, 1.00);
 
 -- This week - every day covered (Mon through Sun), StallID 1
 INSERT INTO Orders (StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
