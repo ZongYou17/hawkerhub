@@ -22,13 +22,19 @@ function ResetPass() {
 function CreateAccount() {
     window.location.href = "../Account-Creation/Account-Create.html"
 }
+function guestContinue() {
+    alert("✅ Continuing as Guest!");
+    localStorage.setItem("Role", "Guest");
+    window.location.href = "../../Main-Page/MainPage.html";
+}
 
 document.querySelector(".Forgot-User-button").addEventListener("click", ResetUser)
 document.querySelector(".Forgot-Pass-button").addEventListener("click", ResetPass)
 document.querySelector(".Account-Create-button").addEventListener("click", CreateAccount)
 
 const form = document.getElementById("loginForm");
-const apiBaseUrl = "http://localhost:4000";
+// Same-origin: Vendors/login lives on this app's own server (app.js, port 3000).
+const apiBaseUrl = "";
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -41,7 +47,7 @@ form.addEventListener("submit", async (e) => {
     };
 
     try {
-        const response = await fetch(`${apiBaseUrl}/vendors/login`, {
+        const response = await fetch(`${apiBaseUrl}/Vendors/login`, {
             method : "POST",
             headers : {
                 "Content-Type" : "application/json",

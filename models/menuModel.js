@@ -20,10 +20,6 @@ async function getMenuByStall(stallId) {
     } catch (err) {
         console.error("Error in getMenuByStall:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
@@ -40,10 +36,6 @@ async function getMenuItemById(menuItemId) {
     } catch (err) {
         console.error("Error in getMenuItemById:", err);
         throw err;
-    } finally {
-        if (connection) {
-            connection.close();
-        }
     }
 }
 
