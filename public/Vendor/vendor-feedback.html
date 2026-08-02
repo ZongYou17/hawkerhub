@@ -22,6 +22,27 @@
             max-width: 1200px;
             margin: 0 auto;
         }
+
+        .feedback-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .feedback-column-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #222;
+            margin: 0 0 16px 0;
+            text-align: center;
+        }
+
+        .feedback-column-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
         
         .feedback-row {
             display: grid;
@@ -387,6 +408,11 @@
             }
             
             .feedback-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .feedback-columns {
                 grid-template-columns: 1fr;
                 gap: 20px;
             }

@@ -105,14 +105,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            feedbackContainer.innerHTML = '';
-            // group into rows of 2, matching the original layout
-            for (let i = 0; i < list.length; i += 2) {
-                const row = document.createElement('div');
-                row.className = 'feedback-row';
-                row.appendChild(buildFeedbackBox(list[i]));
-                if (list[i + 1]) row.appendChild(buildFeedbackBox(list[i + 1]));
-                feedbackContainer.appendChild(row);
+            const complaints = list.filter(item => item.Type === 'Complaint');
+            const feedbackItems = list.filter(item => item.Type !== 'Complaint');
+
+            feedbackContainer.innerHTML = `
+                <div class="feedback-columns">
+                    <div class="feedback-column">
+                        <h3 class="feedback-column-title">Complaints</h3>
+                        <div class="feedback-column-list" id="complaintsColumn"></div>
+                    </div>
+                    <div class="feedback-column">
+                        <h3 class="feedback-column-title">Feedback</h3>
+                        <div class="feedback-column-list" id="feedbackColumn"></div>
+                    </div>
+                </div>
+            `;
+
+            const complaintsColumn = document.getElementById('complaintsColumn');
+            const feedbackColumn = document.getElementById('feedbackColumn');
+
+            if (complaints.length === 0) {
+                complaintsColumn.innerHTML = '<p style="text-align:center; color:#888;">No complaints yet.</p>';
+            } else {
+                complaints.forEach(item => complaintsColumn.appendChild(buildFeedbackBox(item)));
+            }
+
+            if (feedbackItems.length === 0) {
+                feedbackColumn.innerHTML = '<p style="text-align:center; color:#888;">No feedback yet.</p>';
+            } else {
+                feedbackItems.forEach(item => feedbackColumn.appendChild(buildFeedbackBox(item)));
             }
         } catch (err) {
             feedbackContainer.innerHTML = '<p style="text-align:center; color:#888;">Failed to load feedback.</p>';
@@ -144,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
         `).join('');
 
         box.innerHTML = `
-            <button class="reply-button">Reply</button>
+            <button class="reply-button">Add Reply</button>
             <div class="feedback-header">
                 <img src="${icon}" alt="${item.Type}" class="feedback-icon">
                 <h3 class="feedback-title">${item.Type}</h3>
