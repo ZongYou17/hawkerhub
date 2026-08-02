@@ -1,0 +1,70 @@
+// Shared across every vendor page. Fixes the "navigate to any tab after
+// ~10 min and it just hangs on Loading..." bug: the access token expires
+// after 10 minutes (see generateAccessToken in LogInValidation.js), and
+// every vendor page's resolveStallId() call used to silently ignore a
+// failed/expired-token response - StallID ended up undefined, and every
+// fetch depending on it (menu, orders, dashboard, etc.) quietly failed
+// inside a swallowed try/catch, leaving the page stuck.
+//
+// This version actually checks res.ok. On a 401/403 it tries once to
+// silently refresh the access token (using the httpOnly refreshToken
+// cookie set at login, via authServer.js's POST /token), then retries.
+// Only if that refresh also fails does it send the vendor back to login.
+const AUTH_BASE = 'http://localhost:4000';
+
+async function refreshVendorAccessToken() {
+    try {
+        const res = await fetch(`${AUTH_BASE}/token`, {
+            method: 'POST',
+            credentials: 'include', // required to send the httpOnly refreshToken cookie cross-origin
+        });
+        if (!res.ok) return null;
+        const { accessToken } = await res.json();
+        if (!accessToken) return null;
+        localStorage.setItem('accessToken', accessToken);
+        return accessToken;
+    } catch (err) {
+        console.error('Token refresh failed', err);
+        return null;
+    }
+}
+
+function redirectToVendorLogin() {
+    localStorage.removeItem('accessToken');
+    alert('Your session has expired. Please log in again.');
+    window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
+}
+
+// Resolves the current vendor's StallID, refreshing the access token
+// once and retrying if the first attempt comes back expired/invalid.
+// Redirects to login only if the refresh itself fails.
+async function resolveStallId() {
+    const API_BASE = 'http://localhost:3000';
+
+    async function attempt() {
+        return fetch(`${API_BASE}/stalls/vendorid`, {
+            headers: {
+                authorization: 'Bearer ' + localStorage.getItem('accessToken'),
+            },
+        });
+    }
+
+    let res = await attempt();
+
+    if (res.status === 401 || res.status === 403) {
+        const newToken = await refreshVendorAccessToken();
+        if (!newToken) {
+            redirectToVendorLogin();
+            throw new Error('Session expired');
+        }
+        res = await attempt();
+    }
+
+    if (!res.ok) {
+        throw new Error('Failed to resolve stall for this vendor');
+    }
+
+    const json = await res.json();
+    if (!json || !json.StallID) throw new Error('No stalls found in the database');
+    return json.StallID;
+}
