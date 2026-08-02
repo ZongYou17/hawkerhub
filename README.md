@@ -231,7 +231,7 @@ BED-SPM-ASSIGNMENT/
 |---|---|
 | **Savion** | Stalls, menu, and Orders&Checkout, Order History, Favorite stall feature|
 | **Taylon** | Patrons, Vendors, and authentication |
-| **Zong You** | Vendor Management and Analytics & Reporting |
+| **Zong You** | Vendor Management + Analytics & Reporting |
 | **Kyran** | Customer Engagement |
 
 
@@ -242,4 +242,11 @@ BED-SPM-ASSIGNMENT/
 
 - ### Challenges faced
   The biggest recurring issue was schema drift. The model files referencing columns that didn't actually exist in the local database, which taught me to always check the model code directly rather than trusting the schema   doc. I also ran into a subtle authentication bug where my controller expected req.user.patronId but the JWT payload actually used userID, which silently left every order's PatronID as NULL until I traced it. Working       across two VS Code workspace folders for the same repo caused a few edits to land in the wrong file without any obvious error, which cost debugging time until I confirmed which workspace the live server was actually       running from. Wiring the frontend checkout flow to the backend order endpoint was the largest remaining gap, and coordinating around routes that overlapped with teammates' work showed how easy it is for scope boundaries   to blur on a shared app.js.
+
+### Zong You
+- ### What went well
+  What went well was being able to finish all basic and being able to implement a few advanced functionalities for the Vendor Management and the Analytics & Reporting features at the end of the project. Making the Menu and Feedback pages have multiple functionalities like updating the cuisine, image, price, adding a new menu item, and replying to feedback or complaints felt like a well-done overview of multiple functionalities vendors should be able to perform.
+
+- ### Challenges faced
+  The biggest challenges faced were time-management and a lack of team communication. Our team failed to communicate tasks and set proper deadlines from the start and delayed certain tasks and expectations to near the end of the project deadline. Additionally, most of us were also delaying the progression of said tasks which would later on backfire as we had to rush for bug fixes and incorporation of our pages near the end of the deadline.
   
