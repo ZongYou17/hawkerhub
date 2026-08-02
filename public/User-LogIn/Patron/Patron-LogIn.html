@@ -9,16 +9,21 @@
     </head>
     <body>
         <div class="LogIn-background">
-            <header class="navbar">
-                <div class="Logo">
-                    <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
-                    <button class="vendor-login" onclick="showVendorLogin()" data-i18n="auth.vendorNav"> Vendor Log-in </button>
-                    <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
-                    <button class="Cart" onclick="viewCart()"> <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>) </button>
-                    <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
-                </div>
-            </header>
+<header class="navbar">
+        <div class="Logo">
+            <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
+            <button class="vendor-login" onclick="showVendorLogin()" data-i18n="nav.vendorLogin"> Vendor Login </button>
+
+            <div class="dropDown"> 
+                <button class="Account">
+                    <img id="avatar" src="/Main-Page/Images/User-Icon.png" alt="User Icon">
+                </button>
+            </div>
+            <span id="lang-switcher-slot"></span>
+        </div>
+    </header>
             <div class="content">
+                <div class="blackBox"></div>
                 <div class="brand-area">
                     <span class="brand">Hawker<br>Hub</span>
                     <div class="error-popup" hidden>

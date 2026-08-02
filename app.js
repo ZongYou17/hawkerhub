@@ -40,7 +40,7 @@ const vendorOrderController = require("./controllers/vendorOrderController");
 // Middlewares - Taylon
 const { validatePatron, validatePatronSearch } = require("./middlewares/PatronValidation");
 const { validateVendor, validateVendorSearch } = require("./middlewares/vendorValidation");
-const { authenticateToken, attachUserIfPresent, checkRole } = require("./middlewares/LogInValidation");
+const { authenticateToken } = require("./middlewares/LogInValidation");
 // Middlewares - Savion
 const {
     validateCheckout,
@@ -83,21 +83,8 @@ app.post("/Vendors", validateVendor, VendorController.createVendor);
 app.put("/Vendors/:id", validateVendorSearch, validateVendor, VendorController.updateVendor);
 app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
 
-// Jeffy: mounting the existing (working) vendor login here too, since it
-// only lived on authServer.js (a separate server on port 4000) which
-// nothing in the frontend actually points at. My vendor pages need a real
-// token to call authenticateToken-protected routes below, so this makes
-// that login usable from the same server (port 3000) everything else runs on.
-app.post("/Vendors/login", VendorController.LogInVendor);
+// USE NPM RUN authStart to actually log in...
 
-// Same reasoning as the Vendor login above: the Patron login page (Patron.js)
-// needs a real token from this same server, and only had a route on the
-// separate authServer.js (port 4000, which nothing points at either).
-app.post("/Patrons/login", PatronController.LogInPatron);
-
-// Same reasoning again: MainPage.js calls this right after login to decide
-// which navbar to show, but it also only ever lived on authServer.js/4000.
-app.get("/UserRole", checkRole);
 
 //Stalls routes - Savion
 /**
@@ -211,7 +198,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
  *       400:
  *         description: Validation error
  */
-app.post("/orders/checkout", attachUserIfPresent, validateCheckout, orderController.checkout);
+app.post("/orders/checkout", authenticateToken, validateCheckout, orderController.checkout);
 /**
  * @swagger
  * /orders/history:

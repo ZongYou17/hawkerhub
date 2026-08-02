@@ -16,35 +16,30 @@ function goToHawkerCentre(hawkerId) {
 
 // Home button - go back to main page
 function goHome() {
-    window.location.href = 'MainPage.html';
+    window.location.href = '/Main-Page/MainPage.html';
 }
 
 // Login button functionality
 function showLogin() {
-    window.location.href = '../User-LogIn/Patron/Patron-LogIn.html';
+    window.location.href = '/User-LogIn/Patron/Patron-LogIn.html';
 }
 
 // Vendor login button functionality
 function goVendor() {
-    window.location.href = '../Vendor/vendor-home.html';
+    window.location.href = '/Vendor/vendor-home.html';
 }
 
 function showVendorLogin() {
-    window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
+    window.location.href = '/User-LogIn/Vendor/Vendor-LogIn.html';
 }
 
 // Order history button functionality
 function showOrderHistory() {
-    window.location.href = "../OrderHistory/OrderHistory.html";
+    window.location.href = "/OrderHistory/OrderHistory.html";
 }
 
-// Favourites button functionality - Jeffy
-function showFavourites() {
-    window.location.href = "../Ordering & Checkout/Favorite/Favorite.html";
-}
-// alias - the logged-in navbar's injected buttons use the American spelling
 function showFavorites() {
-    showFavourites();
+    window.location.href = "/Ordering & Checkout/Favorite/Favorite.html";
 }
 
 // Simulated cart (only for demo)
@@ -58,30 +53,27 @@ function viewCart() {
     alert("Cart loaded with sample items.");
 }
 
-function goAccountSettings(role) {
-    if (role === "Guest") {
-        alert("Currently logged in as a guest! Please make an account to show account details.")
-    } else {
-        window.location.href = '../User-LogIn/Account-Details/Account-Details.html'
-    }
+function goAccountSettings() {
+    window.location.href = '/User-LogIn/Account-Details/Account-Details.html'
 }
 
 // Feedback button functionality
 function feedback() {
-    window.location.href = '../Feedback/feedback.html';
+    window.location.href = '/Feedback/feedback.html';
 }
 // Cart button functionality
 function viewCart() {
-    window.location.href = '../Ordering & Checkout/Cart/cart.html';
+    window.location.href = '/Ordering & Checkout/Cart/cart.html';
 }
 
-
-async function getTokenRole(accessToken) {
+async function getTokenUser(accessToken) {
     try {
-        const roleRequest = await fetch("/UserRole", {
+        const roleRequest = await fetch("http://localhost:4000/User", {
         headers : {
             "authorization" : "Bearer " + accessToken
-        }});
+        },
+        credentials : "include"
+    });
 
         if (!roleRequest.ok) {
             const responseBody = roleRequest.headers
@@ -89,99 +81,69 @@ async function getTokenRole(accessToken) {
                 ?.includes("application/json")
                 ? await roleRequest.json()
                 : { message : roleRequest.statusText };
-
             if (roleRequest.status === 403) {
                 console.log(responseBody.message);
-                alert(`Unauthorised: ${responseBody.message}`);
-                window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
             } else if (roleRequest.status === 500) {
                 console.log(responseBody.message);
-                alert(`Internal Server Error!`)
             } else {
                 throw new Error(
                     `API Error! status: ${roleRequest.status}, message : ${responseBody.message}`
                 );
             }
+        } else {
+            const TokenUser = await roleRequest.json()
+            console.log("Role: ", TokenUser.role);
+            return TokenUser;
         }
-        const role = await roleRequest.json()
-        return role;
+        return null;
     } catch (error) {
         console.log(error);
         console.error("Error Fetching User:", error);
-        alert(`Failed to Get User: ${error.message}`);
+        alert(`Failed to Get User`);
     };
 };
 
-async function checkCookie() {
-    try {
-        const cookie = await fetch("http://localhost:4000/");
-        console.log(cookie.json());
-    } catch (error) {
-        console.log(error);
-        console.error("Error getting Cookie:", error);
-        alert(`Failed to Get Cookie: ${error.message}`);
+async function logOut() {
+    const Token = {
+        Token : localStorage.getItem("accessToken"),
+    }
+    const result = await fetch("http://localhost:4000/logout", {
+        method : "Delete",
+        headers : {
+            "Content-Type" : "application/json",
+        },
+        body : JSON.stringify(Token),
+        credentials : "include"
+    })
+    if (!result.ok) {
+        const responseBody = result.headers
+            .get("content-type")
+            ?.includes("application/json")
+            ? await result.json()
+            : { message : result.statusText };
+        if (result.status === 403) {
+            console.log(responseBody.message);
+        } else if (result.status === 500) {
+            console.log(responseBody.message);
+        } else {
+            throw new Error(
+                `API Error! status: ${result.status}, message : ${responseBody.message}`
+            );
+        }
+    } else {
+        if (localStorage.getItem("accessToken")) {
+            localStorage.removeItem("accessToken");
+        }
+        if (localStorage.getItem("Remember?")) {
+            localStorage.removeItem("Remember?");
+        }
+        if (sessionStorage.getItem("guestToken")) {
+            sessionStorage.removeItem("guestToken");
+        }
+        alert("Come again soon!");
+        window.location.href = `/Main-Page/MainPage.html`;
     }
 };
-
-const Navbar = document.querySelector(".navbar");
-// Load cart count when page loads
-document.addEventListener('DOMContentLoaded', async function() {
-    const accessToken = localStorage.getItem("vendorAccessToken") || localStorage.getItem("accessToken");
-    const guest = localStorage.getItem("Role");
-    if (accessToken) {
-        const role = await getTokenRole(accessToken);
-        console.log(role);
-        if (role === "Patron") {
-            console.log("logged in");
-            Navbar.innerHTML = `<div class="Logo">
-                <button class="home-button" onclick="goHome()"> Hawker Hub </button>
-                <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
-                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
-                <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-                <button class="Feedback" onclick="feedback()"> Feedback </button>
-                <button class="Account" onclick="goAccountSettings(role)">
-                    <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
-                </button>
-            </div>`;
-            const patronId = decodePatronIdFromToken(accessToken);
-            if (patronId) initLiveTracking(patronId);
-        } else if (role === "Vendor") {
-            console.log("logged in");
-            Navbar.innerHTML = `<div class="Logo">
-                <button class="home-button" onclick="goHome()"> Hawker Hub </button>   
-                <button class="vendor-management" onclick="goVendor()"> Vendor Management </button>
-                <button class="Order-history" onclick="showOrderHistory()"> Order History </button>
-                <button class="favorites-nav-btn" onclick="showFavorites()">Favorites</button>
-                <button class="Cart" onclick="viewCart()"> Cart (<span id="cart-count">0</span>) </button>
-                <button class="Feedback" onclick="feedback()"> Feedback </button>
-                <button class="Account" onclick="goAccountSettings(role)">
-                    <img id="avatar" src="Images/User-Icon.png" alt="User Icon">
-                </button>
-            </div>`;
-        }
-    } else if (guest === "Guest") {
-        console.log(guest);
-    } else {
-        alert("Please Log In Or choose to continue as a guest!");
-        // window.location.href = `../User-LogIn/Patron/Patron-LogIn.html`;
-    }
-    updateCartCount();
-});
-
-// Decodes the JWT payload to pull out the patron's userID, same technique
-// as vendor-auth.js's decodeVendorIdFromToken - not verifying the signature
-// client-side, the server already does that on every protected request.
-function decodePatronIdFromToken(token) {
-    try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
-        const payload = JSON.parse(atob(padded));
-        return payload.userID || null;
-    } catch (err) {
-        return null;
-    }
-}
 
 // Live order tracking: polls GET /patrons/:patronId/orders/tracking (built
 // on the backend's existing 15-min ReadyBy countdown) and shows a section
@@ -269,4 +231,128 @@ function updateCartCount() {
             cartButton.textContent = 'Cart';
         }
     }
-}
+};
+
+function guestAlert() {
+    alert("Please log in or choose to continue as a guest!");
+};
+
+function loginAlert() {
+    alert("Please log in to use this feature!");
+};
+
+const Navbar = document.querySelector(".navbar");
+const vendorlogin = document.querySelector(".vendor-login");
+const patronlogin = document.querySelector(".Normal-login");
+
+// Load cart count when page loads
+document.addEventListener('DOMContentLoaded', async function() {
+    const accessToken = localStorage.getItem("accessToken");
+    if (accessToken) {
+        const user = await getTokenUser(accessToken);
+        const role = user.role;
+        if (role === "Patron") {
+            console.log("logged in");
+            vendorlogin.remove();
+            patronlogin.remove();
+            const patronId = user.userID;
+            if (patronId) initLiveTracking(patronId);
+        } else if (role === "Vendor") {
+            console.log("logged in");
+            patronlogin.remove();
+            vendorlogin.className = "vendor-management";
+            vendorlogin.innerHTML = `Vendor Management`;
+            vendorlogin.addEventListener("click", goVendor);
+        } else if (role === "Guest") {
+            const Favourites = document.querySelector(".favorites-nav-btn");
+            const Feedback = document.querySelector(".Feedback");
+            const Account = document.querySelector(".Account");
+            const dropdowns = document.querySelectorAll(".dropDownbtn");
+            Favourites.setAttribute("onclick", "javascript: loginAlert()");
+            Feedback.setAttribute("onclick", "javascript: loginAlert()");
+            Account.setAttribute("onclick", "javascript: loginAlert()");
+            dropdowns[0].setAttribute("onclick", "javascript: loginAlert()");
+            dropdowns[1].setAttribute("onclick", "javascript: loginAlert()");
+        } else {
+            console.log("token exists, role doesn't")
+            const Favourites = document.querySelector(".favorites-nav-btn");
+            const OrderHistory = document.querySelector(".Order-history");
+            const Cart = document.querySelector(".Cart");
+            const Feedback = document.querySelector(".Feedback");
+            const Account = document.querySelector(".Account");
+            const dropdowns = document.querySelectorAll(".dropDownbtn");
+            Favourites.setAttribute("onclick", "javascript: guestAlert()");
+            OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+            Cart.setAttribute("onclick", "javascript: guestAlert()");
+            Feedback.setAttribute("onclick", "javascript: guestAlert()");
+            Account.setAttribute("onclick", "javascript: guestAlert()");
+            dropdowns[0].remove();
+            dropdowns[1].remove();
+        }
+    } else {
+        console.log("token doesn't exist")
+        const Favourites = document.querySelector(".favorites-nav-btn");
+        const OrderHistory = document.querySelector(".Order-history");
+        const Cart = document.querySelector(".Cart");
+        const Feedback = document.querySelector(".Feedback");
+        const Account = document.querySelector(".Account");
+        const dropdowns = document.querySelectorAll(".dropDownbtn");
+        Favourites.setAttribute("onclick", "javascript: guestAlert()");
+        OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+        Cart.setAttribute("onclick", "javascript: guestAlert()");
+        Feedback.setAttribute("onclick", "javascript: guestAlert()");
+        Account.setAttribute("onclick", "javascript: guestAlert()");
+        dropdowns[0].remove();
+        dropdowns[1].remove();
+        // idk whether to make it so newcomers cant see or jst tell them log in if they click it
+        // dropdowns[0].setAttribute("onclick", "javascript: guestAlert()");
+        // dropdowns[1].setAttribute("onclick", "javascript: guestAlert()");
+    }
+    updateCartCount();
+});
+
+
+async function sessionRefresh() {
+    try {
+        const retry = await fetch("http://localhost:4000/token", {
+            headers : {
+                "content-type" : "application/json",
+            },
+            method : "POST",
+            credentials : "include"
+        });
+        if (!retry.ok) {
+            const responseBody = retry.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await retry.json()
+                : { message : retry.statusText };
+
+            if (retry.status === 404) {
+                console.log(responseBody.message);
+                alert("Refresh Token not found! Please log in again");
+                localStorage.removeItem("accessToken");
+                location.refresh();
+            } else if (retry.status === 403) {
+                console.log(responseBody.message);
+                alert("Refresh Token not valid!");
+                window.location.href = `/User-LogIn/Patron/Patron-LogIn.html`;
+            } else if (retry.status === 500) {
+                console.log(responseBody.message);
+            } else {
+                throw new Error(
+                    `API Error! status: ${roleRequest.status}, message : ${responseBody.message}`
+                );
+            }
+        }
+            const token = await retry.json();
+            localStorage.removeItem("accessToken");
+            localStorage.setItem("accessToken", token);
+            console.log("token refreshed")
+            location.reload();
+    } catch (err) {
+        console.log(err);
+        console.error("Error Creating Token", err);
+        alert("Failed to make access token: ", err);
+    }
+};

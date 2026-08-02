@@ -44,7 +44,7 @@ async function searchVendors(searchTerm) {
         request.input("searchTerm", sql.NVarChar, searchTerm);   
         const result = await request.query(query);
 
-        return result.recordset;
+        return result.recordset[0];
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
@@ -113,24 +113,15 @@ async function deleteVendor(id) {
     }
 };
 
-const { generateAccessToken, generateRefreshToken } = require("../middlewares/LogInValidation");
 
 async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
-        // searchVendors returns an ARRAY of matches (it's also used by the
-        // /Vendors/search endpoint, which needs every match, not just one).
-        // Find the exact email match within it - fail cleanly if none exists.
-        const results = await searchVendors(vendorEmail);
-        const vendor = results.find(v => v.VendorEmail.toLowerCase() === vendorEmail.toLowerCase());
-        if (!vendor) {
-            return null;
-        }
-
+        const vendor = await searchVendors(vendorEmail);
         const vendorObject = { userID : vendor.VendorID, role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
-            const accessToken = generateAccessToken(vendorObject);
-            const refreshToken = generateRefreshToken(vendorObject);
+            const accessToken = jswt.sign(vendorObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
+            const refreshToken = jswt.sign(vendorObject, process.env.REFRESH_TOKEN_SECRET);
             await createToken(refreshToken);
             return { accessToken : accessToken, refreshToken : refreshToken };
         } else {
