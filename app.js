@@ -59,6 +59,7 @@ const {
     validatePromotionUpdate,
     validateOrderStatus,
 } = require("./middlewares/vendorValidation");
+const { validateFeedbackBody } = require("./middlewares/menuItemFeedbackValidation");
 const swagger = require("./swagger");
 // Routes Start Here vv
 
@@ -445,7 +446,10 @@ app.get("/patrons/:patronId/notifications", validateIdParam("patronId"), notific
 app.put("/notifications/:id/read", validateIdParam("id"), notificationController.markRead);
 // Vendor Orders + Refunds (Vendor Management) - Zong You
 app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
-app.put("/orders/:id/status", validateIdParam("id"), validateOrderStatus, vendorOrderController.updateOrderStatus);
+// (Order status updates go through /orders/:id/status registered earlier -
+// a duplicate registration of this same route used to exist here pointing
+// at a second, unreachable controller. Removed since Express only ever
+// runs the first-registered match for a given path+method anyway.)
 app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
 app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
 

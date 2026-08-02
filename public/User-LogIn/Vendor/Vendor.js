@@ -76,7 +76,7 @@ form.addEventListener("submit", async (e) => {
         }
 
         const accessToken = responseBody;
-        localStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("vendorAccessToken", accessToken);
 
         const choice = confirm("Would you like the site to remember your details?");
         if (choice) {

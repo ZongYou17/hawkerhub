@@ -119,6 +119,9 @@ async function LogInPatron(Patron) {
     const patronEmail = Patron.PatronEmail;
     try {
         const patron = await searchPatrons(patronEmail);
+        if (!patron) {
+            return null; // no account with that email
+        }
         const patronObject = { userID : patron.PatronID , role : "Patron" };
         if (await bcrypt.compare(Patron.PatronPassword, patron.PatronPassword)) {
             const accessToken = generateAccessToken(patronObject);

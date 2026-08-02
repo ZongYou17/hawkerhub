@@ -10,20 +10,17 @@ DROP TABLE IF EXISTS dbo.HygieneGrade;
 DROP TABLE IF EXISTS dbo.Inspection;
 DROP TABLE IF EXISTS dbo.RentalAgreement;
 DROP TABLE IF EXISTS dbo.MenuItemCuisine;
-DROP TABLE IF EXISTS dbo.Cuisine;
-DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.Notifications;
-DROP TABLE IF EXISTS dbo.Promotion;
--- Leftover from an older schema iteration (plural table name, distinct from
--- Promotion above) - still held an FK on Stall, silently blocking its drop.
-DROP TABLE IF EXISTS dbo.Promotions;
 DROP TABLE IF EXISTS dbo.OrderItems;
+DROP TABLE IF EXISTS dbo.Promotion;
+DROP TABLE IF EXISTS dbo.Favorite;
 DROP TABLE IF EXISTS dbo.Orders;
 DROP TABLE IF EXISTS dbo.MenuItem;
+DROP TABLE IF EXISTS dbo.Cuisine;
 DROP TABLE IF EXISTS dbo.Stall;
-DROP TABLE IF EXISTS dbo.Tokens;
 DROP TABLE IF EXISTS dbo.VendorSettings;
 DROP TABLE IF EXISTS dbo.PatronSettings;
+DROP TABLE IF EXISTS dbo.Tokens;
 DROP TABLE IF EXISTS dbo.Vendors;
 DROP TABLE IF EXISTS dbo.Patrons;
 GO
@@ -190,6 +187,7 @@ GO
 ALTER TABLE dbo.Orders
 ADD ReadyBy AS DATEADD(MINUTE, 15, OrderDateTime);
 GO
+
 
 CREATE TABLE dbo.Favorite (
     FavoriteID INT IDENTITY(1,1) PRIMARY KEY,
@@ -392,29 +390,29 @@ INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subt
 -- ===== StallID 1 (Tian Tian Chicken Rice) =====
 -- Today (multiple hours, for Peak Hours chart)
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (2, 1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
+VALUES (1, 1, 'Han Wei Lim', 'hanwei.lim@gmail.com', 'Completed', 4.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 1, 'Steamed Chicken Rice (S)', 3.50, 1, 3.50);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (3, 1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
+VALUES (2, 1, 'Priya Nair', 'priya.nair@gmail.com', 'Preparing', 8.00, DATEADD(HOUR, -4, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 4, 'Roasted Chicken Rice (S)', 3.50, 2, 7.00),
 (SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (4, 1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (3, 1, 'Jason Ong', 'jason.ong@gmail.com', 'Ready', 10.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 5, 'Roasted Chicken Rice (M)', 4.00, 2, 8.00),
 (SCOPE_IDENTITY(), 12, 'Soup (Add-on)', 1.00, 2, 2.00);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (5, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
+VALUES (4, 1, 'Farah Aziz', 'farah.aziz@gmail.com', 'Cancelled', 9.00, DATEADD(HOUR, -1, GETDATE()));
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 7, 'Lemon Chicken Rice (S)', 4.50, 2, 9.00);
 
 INSERT INTO Orders (PatronID, StallID, CustomerName, Email, OrderStatus, TotalAmount, OrderDateTime)
-VALUES (1, 1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
+VALUES (5, 1, 'Kevin Tan', 'kevin.tan@gmail.com', 'Completed', 6.00, GETDATE());
 INSERT INTO OrderItems (OrderID, MenuItemID, ItemName, UnitPrice, Quantity, Subtotal) VALUES
 (SCOPE_IDENTITY(), 2, 'Steamed Chicken Rice (M)', 4.00, 1, 4.00),
 (SCOPE_IDENTITY(), 10, 'Egg (Add-on)', 1.00, 1, 1.00),
