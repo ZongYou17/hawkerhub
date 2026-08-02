@@ -12,6 +12,8 @@
         <header class="navbar">
             <div class="Logo">
                 <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
+                <button class="Normal-login" onclick="showLogin()" data-i18n="nav.login"> Login </button>
+                <button class="vendor-login" onclick="showVendorLogin()" data-i18n="nav.vendorLogin"> Vendor Login </button>
 
                 <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
                 <button class="favorites-nav-btn" onclick="showFavorites()" data-i18n="nav.favourites"> Favorites </button>
@@ -40,44 +42,44 @@
                         <span class="detailTitle"> UserName </span>
                         <span class="detail" id="User"> Loading... </span>
                         <button class="editBtn" type="button" onclick="showEdituser()"> 
-                            Edit
+                            <img src="/User-LogIn/Images/edit-tool-pencil-svgrepo-com.svg" width="45px" height="45px">
                         </button>
-                        <input class="edit-input" id="editUser" type="text" name="editUser" placeholder="Enter New User" hidden>
+                        <input class="edit-input hidden" id="editUser" type="text" name="editUser" placeholder="Enter New User" oninput="showSubmit()">
                     </div>
                     <div class="detailArea">
                         <span class="detailTitle"> Email </span>
                         <span class="detail" id="Email"> Loading... </span>
                         <button class="editBtn" type="button" onclick="showEditemail()">
-                            Edit 
+                            <img src="/User-LogIn/Images/edit-tool-pencil-svgrepo-com.svg" width="45px" height="45px">
                         </button>
-                        <input class="edit-input" id="editEmail" type="text" name="editEmail" placeholder="Enter New Email" hidden>
+                        <input class="edit-input hidden" id="editEmail" type="text" name="editEmail" placeholder="Enter New Email" oninput="showSubmit()">
                     </div>
                     <div class="detailArea">
                         <span class="detailTitle"> Contact Number </span>
                         <span class="detail" id="Number"> Loading... </span>
                         <button class="editBtn" type="button" onclick="showEditno()">
-                            Edit 
+                            <img src="/User-LogIn/Images/edit-tool-pencil-svgrepo-com.svg" width="45px" height="45px">
                         </button>
-                        <input class="edit-input" id="editNo" type="tel" name="editNo" placeholder="Enter New Contact Number" hidden>
+                        <input class="edit-input hidden" id="editNo" type="tel" name="editNo" placeholder="Enter New Contact Number" oninput="showSubmit()">
                     </div>
                     <div class="detailArea">
                         <span class="detailTitle"> Date of Birth </span>
                         <span class="detail" id="DOB"> Loading... </span>
                         <button class="editBtn" type="button" onclick="showEditDOB()">
-                            Edit 
+                            <img src="/User-LogIn/Images/edit-tool-pencil-svgrepo-com.svg" width="45px" height="45px">
                         </button>
-                        <input class="edit-input" id="editDOB" type="datetime" name="editDOB" placeholder="Enter Date of Birth" hidden>
+                        <input class="edit-input hidden" id="editDOB" type="datetime" name="editDOB" placeholder="Enter Date of Birth" oninput="showSubmit()">
                     </div>
                     <div class="detailArea">
                         <span class="detailTitle"> Password </span>
-                        <span class="detail" id="Pass"> Loading... </span>
+                        <span class="detail" id="Pass"> •••••••••••••••• </span>
                         <button class="editBtn" type="button" onclick="showEditPass()">
-                            Edit
+                            <img src="/User-LogIn/Images/edit-tool-pencil-svgrepo-com.svg" width="45px" height="45px">
                         </button>
-                        <input class="edit-input" id="editPass" type="Password" name="editPass" placeholder="Enter New Password" hidden>
+                        <input class="edit-input hidden" id="editPass" type="Password" name="editPass" placeholder="Enter New Password" oninput="showSubmit()">
                     </div>
 
-                    <button class="Changebtn" type="submit" hidden> Save Changes </button>
+                    <button class="Changebtn hidden" type="submit" id="SubmitBtn"> Save Changes </button>
                 </form>
             </div>
             <div class="AvatarDiv">

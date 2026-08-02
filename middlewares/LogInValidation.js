@@ -4,7 +4,9 @@ const { SessionRefresh } = require("../models/LogInModel");
 function authenticateRole(method, url, role) {
     const authorizedRoles = {
         "GET /Patrons": ["Patron", "Vendor", "Admin"], 
-        "PUT /Patrons/[0-9]+": ["Patron"], 
+        "PUT /patrons/[0-9]+": ["Patron"], 
+        "GET /Vendors": ["Vendor", "Admin"],
+        "PUT /Vendors/[0-9]+": ["Vendor"],
         "GET /orders/my-history": ["Patron"],
         "GET /favorites":["Patron", "Vendor"],
         "POST /favorites":["Patron", "Vendor"],
@@ -19,6 +21,8 @@ function authenticateRole(method, url, role) {
     const requestedEndpoint = `${method} ${url}`; // Include method in endpointl;
     const userRole = role;
 
+    console.log(requestedEndpoint)
+    console.log(userRole)
     const authorizedRole = Object.entries(authorizedRoles).find(
         ([endpoint, roles]) => {
             const regex = new RegExp(`^${endpoint}$`); // Create RegExp from endpoint
@@ -38,6 +42,7 @@ function authenticateToken(req, res, next) {
     }
 
     const refresh = req.cookies.refreshToken;
+
     if (refresh == null) {
         console.log("cookie not found")
         return res.status(401).send("Cookie Not found")
@@ -45,6 +50,8 @@ function authenticateToken(req, res, next) {
 
     jswt.verify(token, process.env.ACCESS_TOKEN_SECRET, async (err, user) => {
         if (err) {
+
+
             const AnoToken = await SessionRefresh(refresh);
             if (!AnoToken) {
                 return res.status(403).send("Unauthorised");

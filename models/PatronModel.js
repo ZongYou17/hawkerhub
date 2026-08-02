@@ -79,16 +79,27 @@ async function updatePatron(id, updatedPatron) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Update Patrons 
+        let query = `Update Patrons 
             Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password
             Where PatronID = @id;`;
         const request = connection.request();
-        const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
-        request.input("name", updatedPatron.PatronName);
-        request.input("number", updatedPatron.PatronContactNo);
-        request.input("email", updatedPatron.PatronEmail);
-        request.input("password", hashedPassword);
-        request.input("id", id);
+        
+        if (!updatedPatron.PatronPassword) {
+            query = `Update Patrons 
+            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email
+            Where PatronID = @id;`;
+            request.input("name", updatedPatron.PatronName);
+            request.input("number", updatedPatron.PatronContactNo);
+            request.input("email", updatedPatron.PatronEmail);
+            request.input("id", id);
+        } else {
+            const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+            request.input("name", updatedPatron.PatronName);
+            request.input("number", updatedPatron.PatronContactNo);
+            request.input("email", updatedPatron.PatronEmail);
+            request.input("password", hashedPassword);
+            request.input("id", id);
+        }
         const result = await request.query(query);
 
         return await getPatronbyId(id);
