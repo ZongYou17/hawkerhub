@@ -6,15 +6,33 @@
 const menuModel = require("../models/menuItemModel");
 const orderModel = require("../models/orderModel");
 const emailService = require("../services/emailService");
+const jswt = require("jsonwebtoken");
 // Jeffy - auto-apply active promotions at checkout
 const promotionModel = require("../models/promotionModel");
 const { applyPromotion } = require("../utils/promotionUtils");
+
+function getUserFromToken(req) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    console.log("Raw auth header:", authHeader);
+    console.log("Extracted token:", token);
+    if (!token) return null;
+
+    try {
+        return jswt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    } catch (err) {
+        console.error("Token verification failed:", err.message);
+        return null;
+    }
+}
 
 // POST /orders/checkout
 async function checkout(req, res) {
     try {
         const { customerName, customerEmail, items } = req.body;
-        const patronId = req.user?.userID || null;
+        const user = getUserFromToken(req);
+        console.log("Decoded user from token:", user);
+        const patronId = user?.userID || null;
 
         const stallGroups = {};
 
@@ -347,6 +365,8 @@ async function getActiveOrdersForStall(req, res) {
         res.status(500).json({ success: false, message: "Failed to fetch active orders" });
     }
 }
+
+
 
 module.exports = {
     checkout,

@@ -8,6 +8,7 @@ require("dotenv").config();
 const path = require("path");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./swagger");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 const port = process.env.port || 3000;
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use(cookieParser());
 
 // Controllers - Savion
 const stallController = require("./controllers/stallController");
@@ -198,7 +200,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
  *       400:
  *         description: Validation error
  */
-app.post("/orders/checkout", authenticateToken, validateCheckout, orderController.checkout);
+app.post("/orders/checkout", validateCheckout, orderController.checkout);
 /**
  * @swagger
  * /orders/history:
