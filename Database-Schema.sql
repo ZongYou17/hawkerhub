@@ -111,7 +111,7 @@ CREATE TABLE dbo.Orders (
     CustomerName NVARCHAR(100) NOT NULL,
     Email NVARCHAR(255) NOT NULL,
     OrderStatus NVARCHAR(20) NOT NULL DEFAULT 'Pending'
-    CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled')),
+    CHECK (OrderStatus IN ('Pending','Preparing','Ready','Completed','Cancelled','Refunded')),
     TotalAmount DECIMAL(10,2) NOT NULL CHECK (TotalAmount >= 0),
     OrderDateTime DATETIME2 NOT NULL DEFAULT SYSDATETIME()
 );
@@ -1007,7 +1007,7 @@ GO
 CREATE TABLE dbo.Feedback (
     FeedbackID      INT IDENTITY(1,1) PRIMARY KEY,
     StallID         INT NOT NULL,
-    MenuItemID      INT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID), -- which dish this review is about
+    MenuItemID      INT NULL FOREIGN KEY REFERENCES dbo.MenuItem(MenuItemID),
     Type            VARCHAR(20) NOT NULL,   -- 'Feedback' or 'Complaint'
     CustomerName    VARCHAR(100) NOT NULL,
     Content         VARCHAR(1000) NOT NULL,
@@ -1044,9 +1044,6 @@ CREATE TABLE dbo.FeedbackReply (
 );
 GO
 
--- MenuItemFeedback removed - merged into dbo.Feedback above via the
--- nullable MenuItemID column, so there's one unified feedback/complaint
--- system per stall (optionally tied to a specific dish) instead of two.
 CREATE TABLE dbo.Refund (
     RefundID     INT IDENTITY(1,1) PRIMARY KEY,
     OrderID      INT NOT NULL UNIQUE,   -- One order = one refund

@@ -32,19 +32,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const activeOrdersList = document.getElementById('activeOrdersList');
     const orderHistoryList = document.getElementById('orderHistoryList');
 
-    const ACTIVE_STATUSES = ['Pending', 'Preparing', 'Ready'];
+    // Cancelled orders stay in Active until the vendor actually processes
+    // the refund - Order History is only for orders that reached a truly
+    // final, settled state (Completed or Refunded).
+    const ACTIVE_STATUSES = ['Pending', 'Preparing', 'Ready', 'Cancelled'];
     const STATUS_CLASS = {
         Pending: 'status-pending',
         Preparing: 'status-preparing',
         Ready: 'status-ready',
         Completed: 'status-completed',
         Cancelled: 'status-cancelled',
+        Refunded: 'status-refunded',
     };
 
-    // Statuses a vendor is allowed to move an order INTO. Cancelled is
-    // deliberately excluded - only the patron can cancel their own order
-    // (while it's still Pending); the vendor's job for a cancelled order
-    // is to process the refund, not to cancel orders themselves.
+    // Statuses a vendor is allowed to move an order INTO via the dropdown.
+    // Cancelled/Refunded are deliberately excluded - only the patron can
+    // cancel their own order (while it's still Pending), and "Refunded"
+    // only ever happens through the dedicated Refund button/action below.
     const VENDOR_STATUSES = ['Preparing', 'Ready', 'Completed'];
 
     function formatMoney(amount) {
@@ -90,9 +94,21 @@ document.addEventListener('DOMContentLoaded', function () {
         `;
     }
 
-    // Active order rows: Status column is a dropdown the vendor uses to
-    // advance the order (Pending -> Preparing -> Ready -> Completed).
+    // Active order rows:
+    // - Pending / Preparing / Ready: a dropdown the vendor uses to advance
+    //   the order forward.
+    // - Cancelled: a static badge plus a Refund button underneath - this
+    //   is the vendor's only way to move it out of Active, into History.
     function buildActiveStatusHtml(order) {
+        if (order.OrderStatus === 'Cancelled') {
+            return `
+                <span class="status-wrapper">
+                    <span class="status-badge status-cancelled">Cancelled</span>
+                    <button class="refund-button" data-order-id="${order.OrderID}">Refund</button>
+                </span>
+            `;
+        }
+
         const allOptions = [order.OrderStatus, ...VENDOR_STATUSES.filter(s => s !== order.OrderStatus)];
         const seen = new Set();
         const optionsHtml = allOptions
@@ -103,22 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
         return `<select class="status-select ${STATUS_CLASS[order.OrderStatus] || ''}" data-order-id="${order.OrderID}">${optionsHtml}</select>`;
     }
 
-    // History order rows: static badge only. Cancelled ones also get a
-    // Refund button (or a "Refunded" label if already processed) stacked
-    // underneath, since patron-initiated cancellations are the vendor's
-    // cue to issue a refund - the vendor never sets Cancelled themselves.
+    // History order rows: Completed or Refunded - both final, both just a
+    // plain static badge, nothing left for the vendor to do.
     function buildHistoryStatusHtml(order) {
-        if (order.OrderStatus === 'Cancelled') {
-            const belowHtml = order.IsRefunded
-                ? '<span class="refunded-label">Refunded</span>'
-                : `<button class="refund-button" data-order-id="${order.OrderID}">Refund</button>`;
-            return `
-                <span class="status-wrapper">
-                    <span class="status-badge status-cancelled">Cancelled</span>
-                    ${belowHtml}
-                </span>
-            `;
-        }
         return `<span class="status-badge ${STATUS_CLASS[order.OrderStatus] || ''}">${order.OrderStatus}</span>`;
     }
 
@@ -170,6 +173,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateStatus(select.dataset.orderId, select.value);
             });
         });
+
+        activeOrdersList.querySelectorAll('.refund-button').forEach(btn => {
+            btn.addEventListener('click', () => processRefund(btn.dataset.orderId));
+        });
     }
 
     function renderOrderHistory(orders) {
@@ -178,10 +185,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         orderHistoryList.innerHTML = orders.map(o => buildRow(o, buildHistoryStatusHtml(o))).join('');
-
-        orderHistoryList.querySelectorAll('.refund-button').forEach(btn => {
-            btn.addEventListener('click', () => processRefund(btn.dataset.orderId));
-        });
     }
 
     async function updateStatus(orderId, status) {

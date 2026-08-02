@@ -77,17 +77,38 @@ async function getRefundByOrderId(orderId) {
 
 // Create: vendor presses "Refund" on a cancelled order. Amount is ALWAYS pulled
 // directly from the order's own TotalAmount - never entered manually.
+// Also moves OrderStatus from Cancelled to Refunded, atomically with the
+// Refund row insert, so "refunded" is a real order state, not just an
+// inferred fact from a row existing in the Refund table.
 async function createRefund(orderId) {
     const connection = await sql.connect(connectionConfig);
-    const result = await connection.request()
-        .input("OrderID", sql.Int, orderId)
-        .query(`
-            INSERT INTO Refund (OrderID, Amount)
-            OUTPUT INSERTED.RefundID
-            SELECT OrderID, TotalAmount
-            FROM Orders WHERE OrderID = @OrderID
-        `);
-    return result.recordset[0].RefundID;
+    const transaction = new sql.Transaction(connection);
+    try {
+        await transaction.begin();
+
+        const insertRequest = new sql.Request(transaction);
+        const result = await insertRequest
+            .input("OrderID", sql.Int, orderId)
+            .query(`
+                INSERT INTO Refund (OrderID, Amount)
+                OUTPUT INSERTED.RefundID
+                SELECT OrderID, TotalAmount
+                FROM Orders WHERE OrderID = @OrderID
+            `);
+
+        const statusRequest = new sql.Request(transaction);
+        await statusRequest
+            .input("OrderID", sql.Int, orderId)
+            .query(`UPDATE Orders SET OrderStatus = 'Refunded' WHERE OrderID = @OrderID`);
+
+        await transaction.commit();
+        return result.recordset[0].RefundID;
+    } catch (err) {
+        try { await transaction.rollback(); } catch (rollbackErr) {
+            console.error("Error rolling back refund transaction:", rollbackErr);
+        }
+        throw err;
+    }
 }
 
 async function getRefundsByStall(stallId) {
