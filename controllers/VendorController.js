@@ -18,7 +18,7 @@ async function getVendorbyId(req,res) {
 
     try {
         const Vendor = await VendorModel.getVendorbyId(vendorID);
-        res.status(201).json(Vendor);
+        res.status(200).json(Vendor);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Retrieving User" });
@@ -32,7 +32,7 @@ async function searchVendors(req, res) {
     
     try {
         const Vendor = await VendorModel.searchVendors(searchTerm);
-        res.status(201).json(Vendor);
+        res.status(200).json(Vendor);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Retrieving User" });
@@ -42,7 +42,7 @@ async function searchVendors(req, res) {
 async function createVendor(req, res) {
     try {
         const newVendor = await VendorModel.createVendor(req.body);
-        res.status(202).json(newVendor);
+        res.status(201).json(newVendor);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Creating User" });
@@ -53,7 +53,7 @@ async function updateVendor(req, res) {
     try {
         const vendorId = parseInt(req.params.id);
         const updatedVendor = await VendorModel.updateVendor(vendorId, req.body);
-        res.status(203).json(updatedVendor);
+        res.status(200).json(updatedVendor);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Updating User" });
