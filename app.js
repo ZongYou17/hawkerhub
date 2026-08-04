@@ -70,20 +70,340 @@ const swagger = require("./swagger");
 // Routes Start Here vv
 
 //Patron routes - Taylon
+/**
+ * @swagger
+ * /Patrons/search?searchTerm:
+ *   get:
+ *     summary: Get the Patrons by the searchTerm of Email or username
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: searchTerm
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Patron Found
+ *       404:
+ *         description: Patron Not Found
+ *       500:
+ *         description: Internal Server Error
+ */
 app.get("/Patrons/search", validatePatronSearch, PatronController.searchPatrons);
+/**
+ * @swagger
+ * /Patrons/:id:
+ *   get:
+ *     summary: Get the Patron by the Patronid
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Patron Found
+ *       404:
+ *         description: Patron Not Found or Invalid PatronId
+ *       500:
+ *         description: Internal Server Error
+ */
 app.get("/Patrons/:id", validatePatronSearch, PatronController.getPatronbyId);
+/**
+ * @swagger
+ * /Patrons:
+ *   get:
+ *     summary: Get all Patrons
+ *     tags: [Patrons]
+ *     responses:
+ *       200:
+ *         description: List of Patrons returned successfully
+ *       500: 
+ *         description: Internal Server Error
+ */
 app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
+/**
+ * @swagger
+ * /Patrons/:id:
+ *   post:
+ *     summary: Create a Patron
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [PatronName, PatronEmail, PatronPassword]
+ *             properties:
+ *               PatronName:
+ *                 type: string
+ *               PatronEmail:
+ *                 type: string
+ *               PatronContactNo:
+ *                 type: integer
+ *               AvatarURL:
+ *                 type: string
+ *               DOB:
+ *                 type: datetime2
+ *               PatronPassword:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Patron created successfully
+ *       404:
+ *         description: Missing or invalid Patron Detail
+ *       500:
+ *         description: Internal Server Error
+ */
 app.post("/Patrons", validatePatron, PatronController.createPatron);
+/**
+ * @swagger
+ * /Patrons/:id:
+ *   put:
+ *     summary: Update a Patron
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [PatronName, PatronEmail]
+ *             properties:
+ *               PatronName:
+ *                 type: string
+ *               PatronEmail:
+ *                 type: string
+ *               PatronContactNo:
+ *                 type: integer
+ *               AvatarURL:
+ *                 type: string
+ *               DOB:
+ *                 type: datetime2
+ *               PatronPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Patron Updated successfully
+ *       401:
+ *         description: Unauthorised
+ *       403: 
+ *         description: Unauthorised
+ *       404:
+ *         description: Missing or invalid Patron Detail
+ *       500:
+ *         description: Internal Server Error
+ */
 app.put("/Patrons/:id", authenticateToken, validatePatronSearch, validatePatron, PatronController.updatePatron);
-app.delete("/Patrons/:id", validatePatronSearch, PatronController.deletePatron);
+/**
+ * @swagger
+ * /Patrons/:id:
+ *   delete:
+ *     summary: Delete a Patron
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Patron Deleted successfully
+ *       401:
+ *         description: Unauthorised
+ *       403: 
+ *         description: Unauthorised
+ *       404:
+ *         description: Missing or invalid PatronId
+ *       500:
+ *         description: Internal Server Error
+ */
+app.delete("/Patrons/:id", authenticateToken, validatePatronSearch, PatronController.deletePatron);
 
 //Vendor routes - Taylon
+/**
+ * @swagger
+ * /Vendors/search?searchTerm:
+ *   get:
+ *     summary: Get the Vendor by the searchTerm of Email or username
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: searchTerm
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Vendor Found
+ *       404:
+ *         description: Vendor Not Found
+ *       500:
+ *         description: Internal Server Error
+ */
 app.get("/Vendors/search", validateVendorSearch, VendorController.searchVendors);
+/**
+ * @swagger
+ * /Vendors/:id:
+ *   get:
+ *     summary: Get the Vendor by the Patronid
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: VendorFound
+ *       404:
+ *         description: Invalid VendorId or Vendor Not Found
+ *       500:
+ *         description: Internal Server Error
+ */
 app.get("/Vendors/:id", validateVendorSearch, VendorController.getVendorbyId);
+/**
+ * @swagger
+ * /Vendors:
+ *   get:
+ *     summary: Get all Vendors
+ *     tags: [Vendors]
+ *     responses:
+ *       200:
+ *         description: List of Vendors returned successfully
+ *       500: 
+ *         description: Internal Server Error
+ */
 app.get("/Vendors", VendorController.getAllVendors);
+/**
+ * @swagger
+ * /Vendors/:id:
+ *   post:
+ *     summary: Create a Vendor
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [VendorName, VendorEmail, VendorContactNo, VendorPassword]
+ *             properties:
+ *               VendorName:
+ *                 type: string
+ *               VendorEmail:
+ *                 type: string
+ *               VendorContactNo:
+ *                 type: integer
+ *               AvatarURL:
+ *                 type: string
+ *               DOB:
+ *                 type: datetime2
+ *               VendorPassword:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Vendor created successfully
+ *       404:
+ *         description: Missing or invalid Vendor Detail
+ *       500:
+ *         description: Internal Server Error
+ */
 app.post("/Vendors", validateVendor, VendorController.createVendor);
+/**
+ * @swagger
+ * /Vendors/:id:
+ *   put:
+ *     summary: Update a Vendor
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [VendorName, VendorEmail]
+ *             properties:
+ *               VendorName:
+ *                 type: string
+ *               VendorEmail:
+ *                 type: string
+ *               VendorContactNo:
+ *                 type: integer
+ *               AvatarURL:
+ *                 type: string
+ *               DOB:
+ *                 type: datetime2
+ *               VendorPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Vendor Updated successfully
+ *       401:
+ *         description: Unauthorised
+ *       403: 
+ *         description: Unauthorised
+ *       404:
+ *         description: Missing or invalid Vendor Detail
+ *       500:
+ *         description: Internal Server Error
+ */
 app.put("/Vendors/:id", authenticateToken, validateVendorSearch, validateVendor, VendorController.updateVendor);
-app.delete("/Vendors/:id", validateVendorSearch, VendorController.deleteVendor);
+/**
+ * @swagger
+ * /Vendors/:id:
+ *   delete:
+ *     summary: Delete a Vendor
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       204:
+ *         description: Vendor Deleted successfully
+ *       401:
+ *         description: Unauthorised
+ *       403: 
+ *         description: Unauthorised
+ *       404:
+ *         description: Missing or invalid VendorId
+ *       500:
+ *         description: Internal Server Error
+ */
+app.delete("/Vendors/:id", authenticateToken, validateVendorSearch, VendorController.deleteVendor);
 
 // USE NPM RUN authStart to actually log in...
 
