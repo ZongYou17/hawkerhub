@@ -292,21 +292,15 @@ document.addEventListener('DOMContentLoaded', async function() {
     } else {
         console.log("token doesn't exist")
         const Favourites = document.querySelector(".favorites-nav-btn");
-        //const OrderHistory = document.querySelector(".Order-history");
-        //const Cart = document.querySelector(".Cart");
         const Feedback = document.querySelector(".Feedback");
         const Account = document.querySelector(".Account");
         const dropdowns = document.querySelectorAll(".dropDownbtn");
         Favourites.setAttribute("onclick", "javascript: guestAlert()");
-        //OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
-        //Cart.setAttribute("onclick", "javascript: guestAlert()");
         Feedback.setAttribute("onclick", "javascript: guestAlert()");
         Account.setAttribute("onclick", "javascript: guestAlert()");
         dropdowns[0].remove();
         dropdowns[1].remove();
-        // idk whether to make it so newcomers cant see or jst tell them log in if they click it
-        // dropdowns[0].setAttribute("onclick", "javascript: guestAlert()");
-        // dropdowns[1].setAttribute("onclick", "javascript: guestAlert()");
+        
     }
     updateCartCount();
 });
