@@ -3,9 +3,12 @@ const { SessionRefresh } = require("../models/LogInModel");
 
 function authenticateRole(method, url, role) {
     const authorizedRoles = {
-        "GET /Patrons": ["Patron", "Vendor", "Admin"], 
-        "PUT /Patrons/[0-9]+": ["Patron"], 
-        "GET /Vendors": ["Vendor", "Admin"],
+        "GET /Patrons": ["Patron", "Vendor"], 
+        "Get /Patrons/[0-9]+":["Patron", "Vendor"],
+        "PUT /Patrons/[0-9]+": ["Patron"],  
+        "DELETE /Patrons/[0-9]+": ["Patron"],
+        "GET /Vendors": ["Vendor"],
+        "GET /Vendors/[0-9]+": ["Vendor"],
         "PUT /Vendors/[0-9]+": ["Vendor"],
         "GET /orders/my-history": ["Patron", "Vendor"],
         "GET /favorites":["Patron", "Vendor"],
