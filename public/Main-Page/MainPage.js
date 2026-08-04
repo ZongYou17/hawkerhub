@@ -292,14 +292,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     } else {
         console.log("token doesn't exist")
         const Favourites = document.querySelector(".favorites-nav-btn");
-        const OrderHistory = document.querySelector(".Order-history");
-        const Cart = document.querySelector(".Cart");
+        //const OrderHistory = document.querySelector(".Order-history");
+        //const Cart = document.querySelector(".Cart");
         const Feedback = document.querySelector(".Feedback");
         const Account = document.querySelector(".Account");
         const dropdowns = document.querySelectorAll(".dropDownbtn");
         Favourites.setAttribute("onclick", "javascript: guestAlert()");
-        OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
-        Cart.setAttribute("onclick", "javascript: guestAlert()");
+        //OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+        //Cart.setAttribute("onclick", "javascript: guestAlert()");
         Feedback.setAttribute("onclick", "javascript: guestAlert()");
         Account.setAttribute("onclick", "javascript: guestAlert()");
         dropdowns[0].remove();
