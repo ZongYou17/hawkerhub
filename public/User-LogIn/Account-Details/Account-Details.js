@@ -133,7 +133,7 @@ async function updatePatronDetails(token, PatronId, updateDetails) {
         ? await response.json()
         : {message : response.statusText};
         if (response.status = 203) {
-            alert("Detais Updated Successfully!");
+            alert("Details Updated Successfully!");
             form.reset();
             console.log("Updated Patron:", responseBody);
         } else if (response.status = 404) {
@@ -156,7 +156,7 @@ async function updatePatronDetails(token, PatronId, updateDetails) {
 async function updateVendorDetails(token, VendorId, updateDetails) {
     console.log("updating vendor")
     console.log(VendorId);
-    console.lop(updateDetails);
+    console.log(updateDetails);
     try {
         const response = await fetch(`${apiBaseUrl}/Vendors/${VendorId}`, {
             method : "PUT",
@@ -173,7 +173,7 @@ async function updateVendorDetails(token, VendorId, updateDetails) {
         ? await response.json()
         : {message : response.statusText};
         if (response.status = 203) {
-            alert("Detais Updated Successfully!");
+            alert("Details Updated Successfully!");
             form.reset();
             console.log("Updated Vendor:", responseBody);
         } else if (response.status = 404) {
@@ -252,7 +252,7 @@ form.addEventListener("submit", async (event) => {
         finalEmail = editEmail.value;
     };
     if (!editPass.value) {
-        finalPassword = Pass.textContent;
+        finalPassword = null;
     } else {
         finalPassword = editPass.value;
     }; 
@@ -263,23 +263,44 @@ form.addEventListener("submit", async (event) => {
     const role = user.role;
 
     if (role === "Patron") {
-        const UpdateDetails = {
-            PatronName : finalName,
-            PatronContactNo : finalNo,
-            DOB : finalDOB,
-            PatronEmail : finalEmail,
-            PatronPassword : finalPassword,
-        }; 
+        let UpdateDetails;
+        if (DOB == "null") {
+            UpdateDetails = {
+                PatronName : finalName,
+                PatronContactNo : finalNo,
+                PatronEmail : finalEmail,
+                PatronPassword : finalPassword,
+            }; 
+        } else {
+            UpdateDetails = {
+                PatronName : finalName,
+                PatronContactNo : finalNo,
+                DOB : finalDOB,
+                PatronEmail : finalEmail,
+                PatronPassword : finalPassword,
+            }; 
+        }
 
         await updatePatronDetails(token, ID, UpdateDetails)
     } else if (role === "Vendor") {
-        const UpdateDetails = {
-            VendorName : finalName,
-            VendorContactNo : finalNo,
-            DOB : finalDOB,
-            VendorEmail : finalEmail,
-            VendorPassword : finalPassword, 
-        };
+        let UpdateDetails;
+        if (!DOB) {
+            UpdateDetails = {
+                VendorName : finalName,
+                VendorContactNo : finalNo,
+                VendorEmail : finalEmail,
+                VendorPassword : finalPassword, 
+            };
+        } else {
+            UpdateDetails = {
+                VendorName : finalName,
+                VendorContactNo : finalNo,
+                DOB : finalDOB,
+                VendorEmail : finalEmail,
+                VendorPassword : finalPassword, 
+            };
+        }
+        
         await updateVendorDetails(token, ID, UpdateDetails)
     } else if (role === "Guest") {
         alert("Account Settings are only for registered Users!");

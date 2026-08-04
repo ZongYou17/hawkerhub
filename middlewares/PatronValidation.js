@@ -27,7 +27,7 @@ const patronSchema = Joi.object({
         "string.pattern.base": "PatronEmail must include @ and .",
         "any.required": "PatronEmail is required",
     }),
-    PatronPassword : Joi.string().min(8).max(100).required()
+    PatronPassword : Joi.string().min(8).max(100)
 });
 
 function validatePatron(req, res, next) {

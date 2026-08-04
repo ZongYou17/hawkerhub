@@ -27,7 +27,7 @@ const vendorSchema = Joi.object({
         "string.pattern.base": "VendorEmail must include @ and .",
         "any.required": "VendorEmail is required",
     }),
-    VendorPassword : Joi.string().min(8).max(100).required()
+    VendorPassword : Joi.string().min(8).max(100)
 });
 
 function validateVendor(req, res, next) {

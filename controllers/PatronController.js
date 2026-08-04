@@ -18,7 +18,7 @@ async function getPatronbyId(req,res) {
 
     try {
         const Patron = await PatronModel.getPatronbyId(patronID);
-        res.status(201).json(Patron);
+        res.status(200).json(Patron);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Retrieving User" });
@@ -32,7 +32,7 @@ async function searchPatrons(req, res) {
     
     try {
         const Patron = await PatronModel.searchPatrons(searchTerm);
-        res.status(201).json(Patron);
+        res.status(200).json(Patron);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Retrieving User" });
@@ -42,7 +42,7 @@ async function searchPatrons(req, res) {
 async function createPatron(req, res) {
     try {
         const newPatron = await PatronModel.createPatron(req.body);
-        res.status(202).json(newPatron);
+        res.status(201).json(newPatron);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Creating User" });
@@ -53,7 +53,7 @@ async function updatePatron(req, res) {
     try {
         const patronId = parseInt(req.params.id);
         const updatedPatron = await PatronModel.updatePatron(patronId, req.body);
-        res.status(203).json(updatedPatron);
+        res.status(200).json(updatedPatron);
     } catch (error) {
         console.log("Controller Error: ", error);
         res.status(500).json({ error : "Error Updating User" });
