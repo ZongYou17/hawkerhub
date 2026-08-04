@@ -318,6 +318,25 @@ app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderControll
 app.delete("/orders/:id/cancel", validateIdParam("id"), orderController.cancelOrder);
 
 // Multi-order tracking (real-time status, polled by the frontend) - Kyran/Jeffy
+/**
+ * @swagger
+ * /patrons/{patronId}/orders/tracking:
+ *   get:
+ *     summary: Get every order still in progress for a patron
+ *     description: Powers the "Orders in Progress" section on MainPage - returns every order not yet Completed/Cancelled, each with its items and the server-computed ReadyBy countdown timestamp. Meant to be polled every few seconds by the frontend.
+ *     tags: [Tracking]
+ *     parameters:
+ *       - in: path
+ *         name: patronId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Active orders returned (empty array if none in progress)
+ *       400:
+ *         description: Invalid patron ID
+ */
 app.get("/patrons/:patronId/orders/tracking", validateIdParam("patronId"), orderController.trackOrders);
 app.put("/orders/:id/status", authenticateToken, validateIdParam("id"), validateOrderStatus, orderController.updateOrderStatus);
 app.get("/stalls/:stallId/orders/active", validateIdParam("stallId"), orderController.getActiveOrdersForStall);
@@ -932,8 +951,55 @@ app.put("/promotions/:id", authenticateToken, validateIdParam("id"), validatePro
 app.delete("/promotions/:id", authenticateToken, validateIdParam("id"), promotionController.deletePromotion);
 
 // Pop-up notifications, pushed when a vendor creates a promotion - Jeffy/Kyran
+/**
+ * @swagger
+ * /notifications/broadcast:
+ *   get:
+ *     summary: Get active broadcast notifications (visible to every patron)
+ *     description: Polled every 15s by the frontend toast popup - returns currently-running promo notifications with no specific PatronID (i.e. sent to everyone).
+ *     tags: [Notifications]
+ *     responses:
+ *       200:
+ *         description: Broadcast notifications returned successfully
+ */
 app.get("/notifications/broadcast", notificationController.getBroadcastNotifications);
+/**
+ * @swagger
+ * /patrons/{patronId}/notifications:
+ *   get:
+ *     summary: Get active notifications targeted at a specific patron, plus all broadcast notifications
+ *     tags: [Notifications]
+ *     parameters:
+ *       - in: path
+ *         name: patronId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Notifications returned successfully
+ *       400:
+ *         description: Invalid patron ID
+ */
 app.get("/patrons/:patronId/notifications", validateIdParam("patronId"), notificationController.getNotifications);
+/**
+ * @swagger
+ * /notifications/{id}/read:
+ *   put:
+ *     summary: Mark a notification as read
+ *     tags: [Notifications]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Notification marked as read
+ *       404:
+ *         description: Notification not found
+ */
 app.put("/notifications/:id/read", validateIdParam("id"), notificationController.markRead);
 // Vendor Orders + Refunds (Vendor Management) - Zong You
 /**
