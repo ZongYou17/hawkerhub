@@ -145,7 +145,7 @@ const hawkerFilter = document.getElementById("hawkerFilter");
 const statusFilter = document.getElementById("statusFilter");
 const sortFilter = document.getElementById("sortFilter");
 
-async function loadOrderHistory() {
+/*async function loadOrderHistory() {
   const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
   const user = await getTokenUser(authToken);
   const role = user.role;
@@ -158,6 +158,64 @@ async function loadOrderHistory() {
       });
       if (!response.ok) throw new Error('Failed to fetch order history');
       rawOrders = await response.json();
+    } else {
+      const orderIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
+      if (orderIds.length === 0) {
+        container.innerHTML = `<p class="empty">You haven't placed any orders yet.</p>`;
+        return;
+      }
+      const response = await fetch(`/orders/history?orderIds=${orderIds.join(',')}`);
+      if (!response.ok) throw new Error('Failed to fetch order history');
+      rawOrders = await response.json();
+    }
+
+    ordersData = rawOrders.map(o => ({
+      id: o.OrderID,
+      hawker: o.Location,
+      stall: o.StallName,
+      items: o.items.map(i => `${i.ItemName} x${i.Quantity}`),
+      total: o.TotalAmount,
+      status: o.OrderStatus,
+      date: o.OrderDateTime,
+      readyBy: o.ReadyBy // Jeffy: Orders.ReadyBy = OrderDateTime + 15min, server-computed
+    }));
+
+    renderOrders();
+  } catch (err) {
+    console.error('Error loading order history:', err);
+    container.innerHTML = `<p class="empty">Couldn't load your orders. Please try again later.</p>`;
+  }
+}
+  */
+
+async function loadOrderHistory() {
+  const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
+  const user = await getTokenUser(authToken);
+  const role = user.role;
+  try {
+    let rawOrders;
+
+    if (role != "Guest") {
+      const response = await fetch('/orders/my-history', {
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+
+      if (response.status === 401) {
+        // Token expired or invalid - fall back to guest view for this session
+        console.warn('Patron token expired or invalid, falling back to guest order history');
+        const orderIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
+        if (orderIds.length === 0) {
+          container.innerHTML = `<p class="empty">Your session expired. Please log in again to view your full order history.</p>`;
+          return;
+        }
+        const fallbackResponse = await fetch(`/orders/history?orderIds=${orderIds.join(',')}`);
+        if (!fallbackResponse.ok) throw new Error('Failed to fetch order history');
+        rawOrders = await fallbackResponse.json();
+      } else if (!response.ok) {
+        throw new Error('Failed to fetch order history');
+      } else {
+        rawOrders = await response.json();
+      }
     } else {
       const orderIds = JSON.parse(sessionStorage.getItem('myOrderIds')) || [];
       if (orderIds.length === 0) {
@@ -335,5 +393,21 @@ document.getElementById("clearOrders").onclick = () => {
   }
 };
 */
+
+function decodeTokenPayload(token) {
+    try {
+        const payload = token.split('.')[1];
+        return JSON.parse(atob(payload));
+    } catch (err) {
+        return null;
+    }
+}
+
+function isPatron() {
+    const token = localStorage.getItem('accessToken');
+    if (!token) return false;
+    const payload = decodeTokenPayload(token);
+    return payload?.role === 'Patron';
+}
 
 document.addEventListener('DOMContentLoaded', loadOrderHistory);
