@@ -147,10 +147,12 @@ const sortFilter = document.getElementById("sortFilter");
 
 async function loadOrderHistory() {
   const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
+  const user = await getTokenUser(authToken);
+  const role = user.role;
   try {
     let rawOrders;
 
-    if (authToken) {
+    if (role != "Guest") {
       const response = await fetch('/orders/my-history', {
         headers: { 'Authorization': `Bearer ${authToken}` }
       });
