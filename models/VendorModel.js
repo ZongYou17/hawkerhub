@@ -80,26 +80,27 @@ async function updateVendor(id, updatedVendor) {
     try {
         connection = await sql.connect(dbConfig);
         let query = `Update Vendors 
-            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password
-            Where VendorID = @id;`;
+            Set VendorName = @name, VendorEmail = @email`;
         const request = connection.request();
-
-        if (!updatedVendor.VendorPassword) {
-            query = `Update Vendors 
-            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email
-            Where VendorID = @id;`;
-            request.input("name", updatedVendor.VendorName);
+        request.input("name", updatedVendor.VendorName);
+                
+        request.input("email", updatedVendor.VendorEmail);
+                
+        if (updatedVendor.VendorContactNo) {
+            query += `, VendorContactNo = @number`
             request.input("number", updatedVendor.VendorContactNo);
-            request.input("email", updatedVendor.VendorEmail);
-            request.input("id", id);
-        } else {
-            request.input("name", updatedVendor.VendorName);
-            request.input("number", updatedVendor.VendorContactNo);
-            request.input("email", updatedVendor.VendorEmail);
+        }
+        if (updatedVendor.VendorPassword) {
+            query += `, VendorPassword = @password`;
             const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
             request.input("password", hashedPassword);
-            request.input("id", id);
         }
+        if (updatedVendor.DOB) {
+            query += `, DOB = @dob`
+            request.input("dob", updatedVendor.DOB)  
+        }
+        query += ` WHERE VendorId = @id;`;
+        request.input("id", id);
         
         const result = await request.query(query);
 
