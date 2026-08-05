@@ -1,5 +1,7 @@
 const { TokenExpiredError } = require("jsonwebtoken");
 const LogInModel = require("../models/LogInModel");
+const emailService = require("../services/emailService");
+const bcrypt = require("bcrypt");
 
 async function GetUser(req, res) {
     try {
@@ -105,9 +107,46 @@ async function LogInGuest(req, res) {
     }
 };
 
+async function EmailVerification(req, res) {
+    const customerEmail = req.body.CustomerEmail;
+    const customerName = req.body.CustomerName;
+    const code = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+    try {
+        const hashedCode = bcrypt.hash(code, 10);
+        try {
+            await emailService.sendEmailVerify(
+                customerEmail, customerName, code
+            );
+        } catch (emailErr) {
+            console.error("Error sending verification email:", emailErr);
+            console.error("SendGrid error details:", JSON.stringify(emailErr.response?.body, null, 2));   
+        }
+
+        res.status(203).json({ code : hashedCode});
+    } catch (error) {
+        console.log(error);
+        res.status(500).json("Internal Server Error");
+    }
+};
+
+async function VerifyCode(req, res) {
+    const code = req.body.code
+    const hashedcode = req.body.hashedCode
+    try {
+        if (await bcrypt.compare(code, hashedcode)) {
+            res.status(200).json("")
+        }
+    } catch (error) {
+        console.log(error);
+        res.status(500).json("Internal Server Error")
+    }
+};
+
 module.exports = {
     GetUser,
     SessionRefresh,
     LogOutUser,
     LogInGuest,
+    EmailVerification,
+    VerifyCode,
 }

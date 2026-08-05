@@ -5,9 +5,11 @@ function showLogin() {
     window.location.href = '../Patron/Patron-LogIn.html';
 }
 function ResetUser() {
+    sessionStorage.setItem("role", "Vendor");
     window.location.href = "../Reset-Details/Forgot-User.html"
 }
 function ResetPass() {
+    sessionStorage.setItem("role", "Vendor");
     window.location.href = "../Reset-Details/Forgot-Pass.html"
 }
 

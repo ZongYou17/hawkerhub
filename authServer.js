@@ -34,6 +34,8 @@ app.post("/Patrons/login", PatronController.LogInPatron);
 app.post("/Vendors/login", VendorController.LogInVendor);
 app.post("/Guests/login", LogInController.LogInGuest);
 app.post("/token", LogInController.SessionRefresh);
+app.post("/Email/Verify", LogInController.EmailVerification)
+app.post("/Email/Code", LogInController.VerifyCode)
 app.delete("/logout", LogInController.LogOutUser);
 app.get("/User", LogInController.GetUser);
 
