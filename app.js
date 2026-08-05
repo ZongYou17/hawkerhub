@@ -520,7 +520,7 @@ app.get("/stalls/:stallId/menu", validateIdParam("stallId"), menuController.getM
  *       400:
  *         description: Validation error
  */
-app.post("/orders/checkout", validateCheckout, orderController.checkout);
+app.post("/orders/checkout", authenticateToken, validateCheckout, orderController.checkout);
 /**
  * @swagger
  * /orders/history:

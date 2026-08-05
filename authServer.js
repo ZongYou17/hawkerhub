@@ -1,13 +1,17 @@
 const express = require("express");
 const sql = require("mssql");
 require("dotenv").config();
+const swaggerUi = require("swagger-ui-express");
+const swaggerSpec = require("./swagger");
 const cookieParser = require("cookie-parser");
+const swagger = require("./swagger");
 
 const app = express();
 const port = process.env.authport || 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(cookieParser());
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Credentials", true);

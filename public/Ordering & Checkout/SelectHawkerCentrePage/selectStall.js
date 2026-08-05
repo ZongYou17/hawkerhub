@@ -40,14 +40,6 @@ const stallImages = {
     'Jiakali': 'Images/chinatownComplex/Jiakali.jpg'
 };
  
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('hawker-centre-name').textContent = hawkerCentreName;
-
-    updateCartCount();
-    loadStalls();
-    setupSearch();
-});
- 
 async function loadStalls() {
     const grid = document.getElementById('stalls-grid');
     try {
@@ -109,19 +101,11 @@ function updateCartCount() {
             : `Cart (<span id="cart-count">0</span>)`;
     }
 }
- 
-function viewCart() {
-    window.location.href = '../Cart/Cart.html';
-}
 
-function orderHistory() {
-    window.location.href = '../../OrderHistory/OrderHistory.html';
-}
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('hawker-centre-name').textContent = hawkerCentreName;
 
-function showFavorites() {
-    window.location.href = '../Favorite/Favorite.html';
-}
-
-function feedback() {
-    window.location.href = '../../Feedback/feedback.html';
-}
+    updateCartCount();
+    loadStalls();
+    setupSearch();
+});

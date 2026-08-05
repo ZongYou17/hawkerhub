@@ -19,6 +19,7 @@ function authenticateRole(method, url, role) {
         "PUT /promotions/[0-9]+": ["Vendor"],
         "DELETE /promotions/[0-9]+": ["Vendor"],
         "PUT /orders/[0-9]+/status": ["Patron", "Vendor"],
+        "POST /orders/checkout": ["Patron", "Vendor", "Guest"],
     };
 
     const requestedEndpoint = `${method} ${url}`; // Include method in endpointl;

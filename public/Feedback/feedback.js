@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init);
 
 function goBack() {
     window.location.href = '../Main-Page/MainPage.html';
