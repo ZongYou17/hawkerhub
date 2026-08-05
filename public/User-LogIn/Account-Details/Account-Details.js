@@ -2,7 +2,7 @@ const content = document.querySelector(".content");
 const User = document.getElementById("User");
 const Email = document.getElementById("Email");
 const Contact = document.getElementById("Number");
-const DOB = document.getElementById("DOB");
+const DoB = document.getElementById("DOB");
 const Pass = document.getElementById("Pass")
 
 const editUser = document.getElementById("editUser");
@@ -115,7 +115,6 @@ async function fetchVendorDetails(ID) {
 
 async function updatePatronDetails(token, PatronId, updateDetails) {
     console.log("updating patron")
-    console.log(PatronId);
     console.log(updateDetails);
     try {
         const response = await fetch(`${apiBaseUrl}/Patrons/${PatronId}`, {
@@ -155,7 +154,6 @@ async function updatePatronDetails(token, PatronId, updateDetails) {
 
 async function updateVendorDetails(token, VendorId, updateDetails) {
     console.log("updating vendor")
-    console.log(VendorId);
     console.log(updateDetails);
     try {
         const response = await fetch(`${apiBaseUrl}/Vendors/${VendorId}`, {
@@ -210,14 +208,14 @@ document.addEventListener("DOMContentLoaded", async function() {
         User.textContent = `${userDetails.PatronName}`;
         Email.textContent = `${userDetails.PatronEmail}`;
         Contact.textContent = `${userDetails.PatronContactNo}`;
-        DOB.textContent = `${userDetails.DOB}`;
+        DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
     } else if (role === "Vendor") {
         const userDetails = await fetchVendorDetails(ID);
 
         User.textContent = `${userDetails.VendorName}`;
         Email.textContent = `${userDetails.VendorEmail}`;
         Contact.textContent = `${userDetails.VendorContactNo}`;
-        DOB.textContent = `${userDetails.DOB}`;
+        DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
     }
 }); 
 
@@ -241,8 +239,8 @@ form.addEventListener("submit", async (event) => {
     } else {
         finalNo = editNo.value;
     };
-    if (!editDOB.value) {
-        finalDOB = DOB.textContent;
+    if (!editDOB.value && DoB.textContent != "null") {
+        finalDOB = DoB.textContent;
     } else {
         finalDOB = editDOB.value;
     };
@@ -264,44 +262,36 @@ form.addEventListener("submit", async (event) => {
 
     if (role === "Patron") {
         let UpdateDetails;
-        if (DOB == "null") {
-            UpdateDetails = {
-                PatronName : finalName,
-                PatronContactNo : finalNo,
-                PatronEmail : finalEmail,
-                PatronPassword : finalPassword,
-            }; 
-        } else {
-            UpdateDetails = {
-                PatronName : finalName,
-                PatronContactNo : finalNo,
-                DOB : finalDOB,
-                PatronEmail : finalEmail,
-                PatronPassword : finalPassword,
-            }; 
+        UpdateDetails = {
+            PatronName : finalName,
+            PatronContactNo : finalNo,
+            PatronEmail : finalEmail,
+        }
+        if (finalDOB) {
+            UpdateDetails['DOB'] = finalDOB;
+        } 
+        if (finalPassword) {
+            UpdateDetails['PatronPassword'] = finalPassword;
         }
 
         await updatePatronDetails(token, ID, UpdateDetails)
+        window.location.reload();
     } else if (role === "Vendor") {
         let UpdateDetails;
-        if (!DOB) {
-            UpdateDetails = {
-                VendorName : finalName,
-                VendorContactNo : finalNo,
-                VendorEmail : finalEmail,
-                VendorPassword : finalPassword, 
-            };
-        } else {
-            UpdateDetails = {
-                VendorName : finalName,
-                VendorContactNo : finalNo,
-                DOB : finalDOB,
-                VendorEmail : finalEmail,
-                VendorPassword : finalPassword, 
-            };
+        UpdateDetails = {
+            VendorName : finalName,
+            VendorContactNo : finalNo,
+            VendorEmail : finalEmail,
+        }
+        if (finalDOB) {
+            UpdateDetails['DOB'] = finalDOB;
+        } 
+        if (finalPassword) {
+            UpdateDetails['VendorPassword'] = finalPassword;
         }
         
         await updateVendorDetails(token, ID, UpdateDetails)
+        window.location.reload()
     } else if (role === "Guest") {
         alert("Account Settings are only for registered Users!");
         window.location.href = `../Patron/Patron-Login`;
@@ -309,3 +299,126 @@ form.addEventListener("submit", async (event) => {
     window.location.href = `../Patron/Patron-Login`;
     } 
 });
+
+(function () {
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const previewImg = document.getElementById("previewImg");
+    const placeholderIcon = document.getElementById("placeholderIcon");
+    const spinner = document.getElementById("spinner");
+    const dropText = document.getElementById("dropText");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+
+    let dragCounter = 0; // avoids flicker from dragleave firing on child elements
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.hidden = false;
+    }
+
+    function clearError() {
+      errorMsg.hidden = true;
+      errorMsg.textContent = "";
+    }
+
+    function validateFile(file) {
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        return "Please upload a JPG, PNG, or WEBP image.";
+      }
+      if (file.size > MAX_SIZE) {
+        return "Image must be smaller than 5MB.";
+      }
+      return null;
+    }
+
+    function setUploadingState(isUploading) {
+      previewImg.classList.toggle("uploading", isUploading);
+      spinner.hidden = !isUploading;
+    }
+
+    async function handleFile(file) {
+      const validationError = validateFile(file);
+      if (validationError) {
+        showError(validationError);
+        return;
+      }
+      clearError();
+
+      // Show local preview immediately
+      const localUrl = URL.createObjectURL(file);
+      previewImg.src = localUrl;
+      previewImg.hidden = false;
+      placeholderIcon.hidden = true;
+
+      setUploadingState(true);
+
+      try {
+        const formData = new FormData();
+        formData.append("avatar", file);
+
+        // Replace with your actual endpoint
+        const res = await fetch("/api/users/me/avatar", {
+          method: "PU",
+          body: formData,
+        });
+
+        if (!res.ok) throw new Error("Upload failed");
+        const data = await res.json();
+
+        previewImg.src = data.avatarUrl;
+        // Optional: notify the rest of your app
+        document.dispatchEvent(
+          new CustomEvent("avatar:uploaded", { detail: { avatarUrl: data.avatarUrl } })
+        );
+      } catch (err) {
+        showError("Upload failed. Please try again.");
+      } finally {
+        setUploadingState(false);
+        URL.revokeObjectURL(localUrl);
+      }
+    }
+
+    // Click to browse
+    dropZone.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+      e.target.value = ""; // allow re-selecting the same file
+    });
+
+    // Drag and drop
+    dropZone.addEventListener("dragenter", (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dropZone.classList.add("dragging");
+      dropText.textContent = "Drop image here";
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault(); // required, or browser navigates to the file
+    });
+
+    dropZone.addEventListener("dragleave", (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropZone.classList.remove("dragging");
+        dropText.textContent = "Drag & drop or click to upload";
+      }
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropZone.classList.remove("dragging");
+      dropText.textContent = "Drag & drop or click to upload";
+
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+  })();

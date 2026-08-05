@@ -80,26 +80,28 @@ async function updatePatron(id, updatedPatron) {
     try {
         connection = await sql.connect(dbConfig);
         let query = `Update Patrons 
-            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password
-            Where PatronID = @id;`;
+            Set PatronName = @name, PatronEmail = @email`;
         const request = connection.request();
+        request.input("name", updatedPatron.PatronName);
         
-        if (!updatedPatron.PatronPassword) {
-            query = `Update Patrons 
-            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email
-            Where PatronID = @id;`;
-            request.input("name", updatedPatron.PatronName);
+        request.input("email", updatedPatron.PatronEmail);
+        
+        if (updatedPatron.PatronContactNo) {
+            query += `, PatronContactNo = @number`
             request.input("number", updatedPatron.PatronContactNo);
-            request.input("email", updatedPatron.PatronEmail);
-            request.input("id", id);
-        } else {
-            const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
-            request.input("name", updatedPatron.PatronName);
-            request.input("number", updatedPatron.PatronContactNo);
-            request.input("email", updatedPatron.PatronEmail);
-            request.input("password", hashedPassword);
-            request.input("id", id);
         }
+        if (updatedPatron.PatronPassword) {
+            query += `, PatronPassword = @password`;
+            const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+            request.input("password", hashedPassword);
+        }
+        if (updatedPatron.DOB) {
+            query += `, DOB = @dob`
+            request.input("dob", updatedPatron.DOB)  
+        }
+        query += ` WHERE PatronId = @id;`;
+        request.input("id", id);
+
         const result = await request.query(query);
 
         return await getPatronbyId(id);
