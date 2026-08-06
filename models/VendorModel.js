@@ -168,6 +168,41 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
+    }
+};
+
+async function forgetPass(id, updatedVendor) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const query = `Update Vendors Set VendorPassword = @password Where VendorID = @id;`;
+        const request = connection.request();
+        request.input("id", id);
+        const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
+        request.input("password", hashedPassword);
+
+        const result = await request.query(query);
+
+        return await getVendorbyId(id);
+    } catch (error) {
+        console.log("Database Error: ", error);
+        throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
     }
 };
 
@@ -179,4 +214,5 @@ module.exports = {
     updateVendor,
     deleteVendor,
     LogInVendor,
+    forgetPass,
 };
