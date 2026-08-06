@@ -170,6 +170,41 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
+    }
+};
+
+async function forgetPass(id, updatedPatron) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const query = `Update Patrons Set PatronPassword = @password Where PatronID = @id;`;
+        const request = connection.request();
+        request.input("id", id);
+        const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+        request.input("password", hashedPassword);
+
+        const result = await request.query(query);
+
+        return await getPatronbyId(id);
+    } catch (error) {
+        console.log("Database Error: ", error);
+        throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
     }
 };
 
@@ -181,4 +216,5 @@ module.exports = {
     updatePatron,
     deletePatron,
     LogInPatron,
+    forgetPass,
 };

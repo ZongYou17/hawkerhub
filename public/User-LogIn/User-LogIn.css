@@ -401,6 +401,7 @@ input:focus::placeholder {
     padding-left: 50px;
     padding-right: 50px;
     padding-top: 50px;
+    padding-bottom: 20px;
     gap:12px;
 }
 
@@ -551,6 +552,7 @@ select{
 
 .create-pass-panel{
     display: flex;
+    gap: 12px;
     flex-direction: column;
     width: 500px;
     height: 500px;
@@ -591,7 +593,7 @@ select{
     height:6px;
 }
 .Pass-flavour-text {
-    width: 220px;
+    width: 400px;
     height: 17px;
     font-size: 14px;
     color:black;
@@ -655,6 +657,7 @@ select{
     align-items: center;
     text-shadow:none;
     align-self: center;
+    z-index: 2;
 }
 .Panel-header {
     width: 460px;
