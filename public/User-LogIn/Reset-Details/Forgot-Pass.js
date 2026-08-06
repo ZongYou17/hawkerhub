@@ -13,6 +13,7 @@ function goBack() {
     window.location.href = '../Patron/Patron-LogIn.html'
 }
 
+const panel3 = document.getElementById("panel3");
 const panel2 = document.getElementById("panel2");
 const panel = document.getElementById("panel");
 
@@ -22,6 +23,7 @@ const Back2Text = document.getElementById("GoBack2Text");
 const CredInput = document.getElementById("Cred");
 const role = sessionStorage.getItem("role");
 
+let code;
 async function goNext() {
     if (!CredInput.value) {
         alert("Please fill in every detail before continuing");
@@ -30,7 +32,7 @@ async function goNext() {
         Back2Text.style.color = "White";
         const user = await findUser(CredInput.value.trim());
         if (user != null) {
-            const code = await sendEmailVerify(user);
+            code = await sendEmailVerify(user);
             panel.classList.add("hidden");
             panel2.classList.remove("hidden");
         }
@@ -40,6 +42,22 @@ async function goNext() {
 function goBack2() {
     panel2.classList.add("hidden");
     panel.classList.remove("hidden");
+}
+
+const CodeInput = document.getElementById("Code");
+async function goNext2() {
+    const Code = CodeInput.value;
+    if (await VerifyEmail(Code, code)) {
+        panel2.classList.add("hidden");
+        panel3.classList.remove("hidden");
+    } else {
+        alert("Code is incorrect");
+    }
+}
+
+function goBack3() {
+    panel3.classList.add("hidden");
+    panel2.classList.remove("hidden");
 }
 
 async function findUser(cred) {
@@ -175,17 +193,31 @@ async function sendEmailVerify(user) {
     }
 }
 
+async function VerifyEmail(code, hashedCode) {
+    const reqbody = {
+        code : code,
+        hashedCode : hashedCode
+    }
+
+    const response = await fetch("http://localhost:4000/Email/Code", {
+        method : "POST",
+        headers : {
+            "Content-Type" : "application/json",
+        },
+        body : JSON.stringify(reqbody)
+    });
+
+    if (response.status === 200) {
+        return true
+    } else {
+        return false
+    }
+}
+
 const form = document.getElementById("Form");
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
-
-    const raw = document.getElementById("Cred").value.trim();
-    const input = raw.toLowerCase();
-
-    try {
-        
-    } catch (err) {
-        console.error("sendPasswordResetEmail ERROR:", err, err?.code, err?.message);
-        alert("If an account exists, a reset link has been sent. (Check console for errors)");
-    }
+    
+    const passInput = document.getElementById("Pass")
+    const Password = passInput.value;
 });

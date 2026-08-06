@@ -69,7 +69,8 @@ function authenticateToken(req, res, next) {
                             return res.status(403).json({ message: "Forbidden" });
                         } else {
                             req.user = Anouser
-                            next()
+                            console.log("Anouser: ", Anouser)
+                            next();
                         }
                     }
                 })
@@ -80,6 +81,7 @@ function authenticateToken(req, res, next) {
                 return res.status(403).json({ message: "Forbidden" });
             } else {
                 req.user = user
+                console.log(user)
                 next()
             }
         }

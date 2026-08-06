@@ -52,8 +52,27 @@
 
                         <span class="Pass-flavour-text" id="flavourText"> Check your Email:  </span>
 
-                        <input class="Pass-input" id="Pass" type="text" name="password" placeholder="6 Digit Code" required/>
+                        <input class="Pass-input" id="Code" type="text" name="password" placeholder="6 Digit Code" required/>
 
+                        <div class="Sign-Up-space">
+                            <div id="msg" role="alert">
+                            </div>
+                            <div class="msgspace"></div>
+                            <button class="Sign-Up-btn" id="Sign-Up" onclick="GoNext2()">
+                                <span class="Sign-Up-text" data-i18n="accountCreate.signUp"> Submit </span>
+                            </button>
+                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2">
+                                <span class="Back-btn-text" onclick="goBack2()" id="GoBack2Text"> Back </span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="create-pass-panel hidden" id="panel3">
+                        <span class="create-pass-title"> Enter Your New Password </span>
+
+                        <span class="Pass-flavour-text"> Make sure it's 8 characters of More  </span>
+
+                        <input class="Pass-input" id="Pass" type="password" name="password" placeholder="Password" required/>
+                        
                         <div class="Sign-Up-space">
                             <div id="msg" role="alert">
                             </div>
@@ -62,7 +81,7 @@
                                 <span class="Sign-Up-text" data-i18n="accountCreate.signUp"> Submit </span>
                             </button>
                             <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2">
-                                <span class="Back-btn-text" onclick="goBack2()" id="GoBack2Text"> Back </span>
+                                <span class="Back-btn-text" onclick="goBack3()" id="GoBack2Text"> Back </span>
                             </button>
                         </div>
                     </div>
