@@ -179,6 +179,41 @@ app.get("/Patrons", authenticateToken, PatronController.getAllPatrons);
 app.post("/Patrons", validatePatron, PatronController.createPatron);
 /**
  * @swagger
+ * /Patrons/forgetPass/:id:
+ *   put:
+ *     summary: Reset a Patron's Password if they forgot the original
+ *     tags: [Patrons]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [PatronName, PatronEmail, PatronPassword]
+ *             properties:
+ *               PatronName:
+ *                 type: string
+ *               PatronEmail:
+ *                 type: string
+ *               PatronPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Patron Updated successfully
+ *       404:
+ *         description: Missing or invalid Patron Detail
+ *       500:
+ *         description: Internal Server Error
+ */
+app.put("/Patrons/forgetPass/:id", validatePatron, PatronController.forgetPass);
+/**
+ * @swagger
  * /Patrons/:id:
  *   put:
  *     summary: Update a Patron
@@ -345,6 +380,41 @@ app.get("/Vendors", VendorController.getAllVendors);
  *         description: Internal Server Error
  */
 app.post("/Vendors", validateVendor, VendorController.createVendor);
+/**
+ * @swagger
+ * /Vendors/forgetPass/:id:
+ *   put:
+ *     summary: Reset a Vendor's Password if they forot the original
+ *     tags: [Vendors]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [VendorName, VendorEmail, VendorPassword]
+ *             properties:
+ *               VendorName:
+ *                 type: string
+ *               VendorEmail:
+ *                 type: string
+ *               VendorPassword:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Password Reset Successfully
+ *       404:
+ *         description: Missing or invalid Vendor Detail
+ *       500:
+ *         description: Internal Server Error
+ */
+app.put("/Vendors/forgetPass/:id", validateVendor, VendorController.forgetPass);
 /**
  * @swagger
  * /Vendors/:id:

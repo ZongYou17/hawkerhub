@@ -44,7 +44,7 @@ async function sendEmailVerify(customerEmail, customerName, vCode) {
         from: process.env.SENDGRID_FROM_EMAIL,
         subject: "Your HawkerHub Account Verification Code",
         html: `<h2>Here's Your Verification Code, ${customerName}</h2>
-        <p>In the event you didn't send this. Please ignore this Email</p><br>${codesent}`
+        <p>In the event you didn't send this. Please ignore this email</p><br>${codesent}`
     }
 
     await sgMail.send(msg);

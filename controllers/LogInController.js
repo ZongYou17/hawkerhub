@@ -108,11 +108,11 @@ async function LogInGuest(req, res) {
 };
 
 async function EmailVerification(req, res) {
-    const customerEmail = req.body.CustomerEmail;
-    const customerName = req.body.CustomerName;
+    const customerEmail = req.body.customerEmail;
+    const customerName = req.body.customerName;
     const code = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
     try {
-        const hashedCode = bcrypt.hash(code, 10);
+        const hashedCode = await bcrypt.hash(code, 10);
         try {
             await emailService.sendEmailVerify(
                 customerEmail, customerName, code
@@ -122,7 +122,7 @@ async function EmailVerification(req, res) {
             console.error("SendGrid error details:", JSON.stringify(emailErr.response?.body, null, 2));   
         }
 
-        res.status(203).json({ code : hashedCode});
+        res.status(203).json({ code : hashedCode });
     } catch (error) {
         console.log(error);
         res.status(500).json("Internal Server Error");
@@ -135,6 +135,8 @@ async function VerifyCode(req, res) {
     try {
         if (await bcrypt.compare(code, hashedcode)) {
             res.status(200).json("")
+        } else {
+            res.status(403).send("Incorrect Code");
         }
     } catch (error) {
         console.log(error);
