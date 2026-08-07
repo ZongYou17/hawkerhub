@@ -204,18 +204,33 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     if (role === "Patron") {
         const userDetails = await fetchPatronDetails(ID);
-
         User.textContent = `${userDetails.PatronName}`;
         Email.textContent = `${userDetails.PatronEmail}`;
-        Contact.textContent = `${userDetails.PatronContactNo}`;
-        DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
+        if (!userDetails.PatronContactNo) {
+            Contact.textContent = "Not Added";
+        } else {
+            Contact.textContent = `${userDetails.PatronContactNo}`;
+        }
+        if (!userDetails.DOB) {
+            DOB.textContent = "Not Added";
+        } else {
+            DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
+        }
     } else if (role === "Vendor") {
         const userDetails = await fetchVendorDetails(ID);
 
         User.textContent = `${userDetails.VendorName}`;
         Email.textContent = `${userDetails.VendorEmail}`;
-        Contact.textContent = `${userDetails.VendorContactNo}`;
-        DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
+        if (!userDetails.VendorContactNo) {
+            Contact.textContent = "Not Added";
+        } else {
+            Contact.textContent = `${userDetails.VendorContactNo}`;
+        }
+        if (!userDetails.DOB) {
+            DOB.textContent = "Not Added";
+        } else {
+            DOB.textContent = `${userDetails.DOB.replace("T00:00:00.000Z","")}`;
+        }
     }
 }); 
 
@@ -234,13 +249,17 @@ form.addEventListener("submit", async (event) => {
     } else {
         finalName = editUser.value;
     };
-    if (!editNo.value) {
+    if (!editNo.value && Contact.textContent != "Not Added") {
         finalNo = Contact.textContent;
+    } else if (!editNo.value && Contact.textContent == "Not Added") {
+        finalNo = null;
     } else {
         finalNo = editNo.value;
     };
-    if (!editDOB.value && DoB.textContent != "null") {
+    if (!editDOB.value && DoB.textContent != "Not Added") {
         finalDOB = DoB.textContent;
+    } else if (!editDOB.value && DoB.textContent == "Not Added") {
+        finalDOB = null;
     } else {
         finalDOB = editDOB.value;
     };
