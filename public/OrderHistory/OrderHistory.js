@@ -410,4 +410,4 @@ function isPatron() {
     return payload?.role === 'Patron';
 }
 
-document.addEventListener('DOMContentLoaded', loadOrderHistory);
+document.addEventListener('DOMContentLoaded', loadOrderHistory); 
