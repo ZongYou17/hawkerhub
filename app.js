@@ -699,7 +699,7 @@ app.put("/orders/:id", validateIdParam("id"), validateUpdateOrder, orderControll
 /**
  * @swagger
  * /orders/{id}/cancel:
- *   put:
+ *   delete:
  *     summary: Cancel a pending order (soft delete via status change)
  *     tags: [Orders]
  *     parameters:
