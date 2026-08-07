@@ -28,21 +28,20 @@
                 <div class="blackBox"></div>
                 <form id="Form" class="Password-Forgot-panel">
                     <div id="panel">
-                        <div class="Panel-header"></div>
                         <div class="Forgot-area">
                             <div class="Forgot-Text-area">
                                 <span class="Forgot-Pass-title" data-i18n="forgotUser.title"> Find Your Account </span>
-                                <span class="Forgot-Pass-Flavor-text" data-i18n="forgotPass.flavorText"> Enter your Email or UserName associated with your account to change your password </span>
+                                <span class="Forgot-Pass-Flavor-text"> Enter your Email or UserName associated with your account to change your password </span>
                             </div>
                             <div class="Input-Cred-area">
-                                <input class="Cred-input" id="Cred" type="text" placeholder="Email or UserID" data-i18n-placeholder="forgotPass.credPlaceholder" required>
+                                <input class="Cred-input" id="Cred" type="text" placeholder="Email or UserName">
                             </div>
                             <div class="Next-Btn-space">
-                                <button class="Next-btn">
-                                    <span class="Next-btn-text" data-i18n="auth.next" onclick="goNext()"> Next </span>
+                                <button class="Next-btn" onclick="goNext()">
+                                    <span class="Next-btn-text" data-i18n="auth.next"> Next </span>
                                 </button>
-                                <button type="button" formnovalidate class="Go-Back-btn">
-                                    <span class="Back-btn-text" data-i18n="forgotUser.back" onclick="goBack()"> Back </span>
+                                <button type="button" formnovalidate class="Go-Back-btn" onclick="goBack()">
+                                    <span class="Back-btn-text" data-i18n="forgotUser.back"> Back </span>
                                 </button>
                             </div>
                         </div>
@@ -52,17 +51,17 @@
 
                         <span class="Pass-flavour-text" id="flavourText"> Check your Email:  </span>
 
-                        <input class="Pass-input" id="Code" type="text" name="password" placeholder="6 Digit Code" required/>
+                        <input class="Pass-input" id="Code" type="text" name="password" placeholder="6 Digit Code">
 
                         <div class="Sign-Up-space">
                             <div id="msg" role="alert">
                             </div>
                             <div class="msgspace"></div>
-                            <button class="Sign-Up-btn" id="Sign-Up" onclick="GoNext2()">
-                                <span class="Sign-Up-text" data-i18n="accountCreate.signUp"> Submit </span>
+                            <button class="Sign-Up-btn" id="code-submit" type="button" onclick="goNext2()">
+                                <span class="Sign-Up-text"> Submit </span>
                             </button>
-                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2">
-                                <span class="Back-btn-text" onclick="goBack2()" id="GoBack2Text"> Back </span>
+                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2" onclick="goBack2()">
+                                <span class="Back-btn-text" id="GoBack2Text"> Back </span>
                             </button>
                         </div>
                     </div>
@@ -71,17 +70,19 @@
 
                         <span class="Pass-flavour-text"> Make sure it's 8 characters of More  </span>
 
-                        <input class="Pass-input" id="Pass" type="password" name="password" placeholder="Password" required/>
+                        <input class="Pass-input" id="Pass" type="password" name="password" placeholder="Password" oninput="showConfirm()"/>
                         
+                        <input class="Pass-input hidden" id="Confirm" type="password" name="Confirm-Password" oninput="enableSubmit()" />
+
                         <div class="Sign-Up-space">
                             <div id="msg" role="alert">
                             </div>
                             <div class="msgspace"></div>
-                            <button class="Sign-Up-btn" id="Sign-Up" type="submit">
+                            <button class="Sign-Up-btn" id="Sign-Up" type="submit" disabled>
                                 <span class="Sign-Up-text" data-i18n="accountCreate.signUp"> Submit </span>
                             </button>
-                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2">
-                                <span class="Back-btn-text" onclick="goBack3()" id="GoBack2Text"> Back </span>
+                            <button type="button" formnovalidate class="Go-Back-btn" id="GoBack2" onclick="goBack3()" >
+                                <span class="Back-btn-text" id="GoBack2Text"> Back </span>
                             </button>
                         </div>
                     </div>

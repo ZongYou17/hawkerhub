@@ -1,15 +1,19 @@
 function goHome() {
-    window.location.href = '../Main-Page/MainPage.html';
+    sessionStorage.removeItem("role");
+    window.location.href = '../../Main-Page/MainPage.html';
 }
 // Login button functionality
 function showLogin() {
+    sessionStorage.removeItem("role");
     window.location.href ='../Patron/Patron-LogIn.html'
 }
 // Vendor login button functionality
 function showVendorLogin() {
+    sessionStorage.removeItem("role");
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
 function goBack() {
+    sessionStorage.removeItem("role");
     window.location.href = '../Patron/Patron-LogIn.html'
 }
 
@@ -20,17 +24,41 @@ const panel = document.getElementById("panel");
 const Back2 = document.getElementById("GoBack2");
 const Back2Text = document.getElementById("GoBack2Text");
 
+const passInput = document.getElementById("Pass");
+const confirmInput = document.getElementById("Confirm");
 const CredInput = document.getElementById("Cred");
+const signUp = document.getElementById("Sign-Up");
+
 const role = sessionStorage.getItem("role");
 
 let code;
+let user;
+
+function showConfirm() {
+    if (passInput.value) {
+        confirmInput.classList.remove("hidden");
+    }
+};
+
+function enableSubmit() {
+    if (passInput.value === confirmInput.value) {
+        console.log("equal")
+        signUp.removeAttribute("disabled");
+    } else {
+        console.log("unequal")
+        console.log(passInput.value)
+        console.log(confirmInput.value)
+        signUp.setAttribute("disabled", "disabled");
+    }
+};
+
 async function goNext() {
     if (!CredInput.value) {
         alert("Please fill in every detail before continuing");
     } else {
         Back2.style.backgroundColor = "Black";
         Back2Text.style.color = "White";
-        const user = await findUser(CredInput.value.trim());
+        user = await findUser(CredInput.value.trim());
         if (user != null) {
             code = await sendEmailVerify(user);
             panel.classList.add("hidden");
@@ -47,7 +75,8 @@ function goBack2() {
 const CodeInput = document.getElementById("Code");
 async function goNext2() {
     const Code = CodeInput.value;
-    if (await VerifyEmail(Code, code)) {
+    let success = await VerifyEmail(Code, code)
+    if (success) {
         panel2.classList.add("hidden");
         panel3.classList.remove("hidden");
     } else {
@@ -124,7 +153,7 @@ async function sendEmailVerify(user) {
 
         const response = await fetch(`http://localhost:4000/Email/Verify`, {
             method : "POST",
-            headers = {
+            headers : {
                 "Content-Type" : "application/json",
             },
             body: JSON.stringify(userDetails),
@@ -163,7 +192,7 @@ async function sendEmailVerify(user) {
 
         const response = await fetch(`http://localhost:4000/Email/Verify`, {
             method : "POST",
-            headers = {
+            headers : {
                 "Content-Type" : "application/json",
             },
             body: JSON.stringify(userDetails),
@@ -196,7 +225,7 @@ async function sendEmailVerify(user) {
 async function VerifyEmail(code, hashedCode) {
     const reqbody = {
         code : code,
-        hashedCode : hashedCode
+        hashedCode : hashedCode.code
     }
 
     const response = await fetch("http://localhost:4000/Email/Code", {
@@ -207,10 +236,14 @@ async function VerifyEmail(code, hashedCode) {
         body : JSON.stringify(reqbody)
     });
 
-    if (response.status === 200) {
-        return true
+    if (response.status === 403) {
+        console.log(response.status)
+        return false;
+    } else if (response.status === 200) {
+        console.log(response.status)
+        return true;
     } else {
-        return false
+        return false;
     }
 }
 
@@ -218,6 +251,98 @@ const form = document.getElementById("Form");
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     
-    const passInput = document.getElementById("Pass")
     const Password = passInput.value;
+
+    if (role === "Patron") {
+        console.log(user)
+        const userId = user.PatronID;
+
+        const updateDetails = {
+            PatronName : user.PatronName,
+            PatronEmail : user.PatronEmail,
+            PatronPassword : Password
+        }
+
+        try {
+            const response = await fetch(`http://localhost:3000/Patrons/forgetPass/${userId}`, {
+                method : "PUT",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify(updateDetails)
+            });
+
+            const responseBody = response.headers
+            .get("content-type")
+            ?.includes("application/json")
+            ? await response.json()
+            : {message : response.statusText};
+            if (response.status = 200) {
+                alert("Password Reset Successfully!");
+                console.log("Updated Patron:", responseBody);
+
+                window.location.href = `../Patron/Patron-LogIn.html`;
+            } else if (response.status = 404) {
+                console.error("Validation Error:", responseBody);
+                alert(`Validation Error: ${responseBody.message}`);   
+            } else if (response.status = 500) {
+                console.error("Internal Server Error: ", responseBody);
+                alert("Internal Server Error: ", responseBody.message);
+            } else {
+                throw new Error(
+                    `API error! status: ${response.status}, message: ${responseBody.message}`
+                );
+            }
+        } catch (error) {
+            console.log(error);
+            alert("Error Updating Password: ", error);
+        }
+    } else if (role === "Vendor") {
+        const userId = user.VendorID;
+
+        const updateDetails = {
+            VendorName : user.VendorName,
+            VendorEmail : user.VendorEmail,
+            VendorPassword : Password
+        }
+
+        try {
+            const response = await fetch(`http://localhost:3000/Vendors/forgetPass/${userId}`, {
+                method : "PUT",
+                headers : {
+                    "Content-Type" : "application/json"
+                },
+                body : JSON.stringify(updateDetails)
+            });
+
+            const responseBody = response.headers
+            .get("content-type")
+            ?.includes("application/json")
+            ? await response.json()
+            : {message : response.statusText};
+            if (response.status = 200) {
+                alert("Password Reset Successfully!");
+                console.log("Updated Vendor:", responseBody);
+
+                window.location.href = `../Vendor/Vendor-LogIn.html`;
+            } else if (response.status = 404) {
+                console.error("Validation Error:", responseBody);
+                alert(`Validation Error: ${responseBody.message}`);   
+            } else if (response.status = 500) {
+                console.error("Internal Server Error: ", responseBody);
+                alert("Internal Server Error: ", responseBody.message);
+            } else {
+                throw new Error(
+                    `API error! status: ${response.status}, message: ${responseBody.message}`
+                );
+            }
+        } catch (error) {
+            console.log(error);
+            alert("Error Updating Password: ", error);
+        }
+    } else {
+        console.log("no role somehow");
+        alert("u dont got a role..... did u delete it...")
+        window.location.href = `../Patron/Patron-LogIn.html`;
+    }
 });
