@@ -8,7 +8,11 @@ document.addEventListener('DOMContentLoaded', function () {
     startOrderCountdown();
 });
 
-function displayOrderDetails() {
+async function displayOrderDetails() {
+    const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
+    const user = await getTokenUser(authToken);
+    const role = user.role;
+
     // Payment method - from the URL query string, e.g. Success.html?method=Apple Pay
     const urlParams = new URLSearchParams(window.location.search);
     const method = urlParams.get('method') || 'Unknown';
@@ -21,6 +25,10 @@ function displayOrderDetails() {
         ? `#ORD-${latestOrderId}`
         : 'N/A';
 
+    if (role != "Guest") {
+        // Patron and Vendors don't use this
+        sessionStorage.removeItem('myOrderIds');
+    }
     // Date & time - current time, since this page loads right after checkout completes
     const now = new Date();
     document.getElementById('dateTime').textContent = now.toLocaleString('en-SG', {

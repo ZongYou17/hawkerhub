@@ -127,6 +127,10 @@ function decreaseQuantity(menuItemId) {
 // Add to cart - now uses the REAL MenuItemID from the database,
 // so POST /orders/checkout can look the item back up server-side.
 function addToCart(menuItemId, itemName, itemPrice) {
+    if (!isLoggedIn()) {
+        alert('Please log in or choose to continue as a Guest to purchase.');
+        return;
+    }
     const quantity = quantities[menuItemId];
     let cart = JSON.parse(localStorage.getItem('hawkerCart')) || [];
  

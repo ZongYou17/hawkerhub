@@ -1,15 +1,19 @@
 function goHome() {
-    window.location.href = '../Main-Page/MainPage.html';
+    sessionStorage.removeItem("role");
+    window.location.href = '../../Main-Page/MainPage.html';
 }
 // Login button functionality
 function showLogin() {
+    sessionStorage.removeItem("role");
     window.location.href ='../Patron/Patron-LogIn.html'
 }
 // Vendor login button functionality
 function showVendorLogin() {
+    sessionStorage.removeItem("role");
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
 function goBack() {
+    sessionStorage.removeItem("role");
     window.location.href = '../Patron/Patron-LogIn.html'
 }
 
@@ -94,6 +98,7 @@ document.getElementById("Form").addEventListener("submit", async (e) => {
                     // cookies or tokens go here
                     localStorage.setItem("accessToken", accessToken);
                     
+                    sessionStorage.removeItem("role");
                     window.location.href = "/Main-Page/MainPage.html"; 
                 }
             }
@@ -169,6 +174,7 @@ document.getElementById("Form").addEventListener("submit", async (e) => {
                     // cookies or tokens go here
                     localStorage.setItem("accessToken", accessToken);
                     
+                    sessionStorage.removeItem("role");
                     window.location.href = "/Main-Page/MainPage.html"; 
                 }
             }

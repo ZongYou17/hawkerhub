@@ -137,8 +137,29 @@ async function logOut() {
         if (localStorage.getItem("Remember?")) {
             localStorage.removeItem("Remember?");
         }
-        if (sessionStorage.getItem("guestToken")) {
-            sessionStorage.removeItem("guestToken");
+        if (sessionStorage.getItem("myOrderIds")) {
+            sessionStorage.removeItem("myOrderIds");
+        }
+        if (localStorage.getItem("checkoutCustomerName")) {
+            localStorage.removeItem("checkoutCustomerName");
+        }
+        if (localStorage.getItem("checkoutEmail")) {
+            localStorage.removeItem("checkoutEmail");
+        }
+        if (localStorage.getItem("hawkerLang")) {
+            localStorage.removeItem("hawkerLang");
+        }
+        if (localStorage.getItem("lastOrderDetails")) {
+            localStorage.removeItem("lastOrderDetails");
+        }
+        if (localStorage.getItem("orderTotals")) {
+            localStorage.removeItem("orderTotals");
+        }
+        if (localStorage.getItem("paymentMethod")) {
+            localStorage.removeItem("paymentMethod");
+        }
+        if (localStorage.getItem("userEmail")) {
+            localStorage.removeItem("userEmail");
         }
         window.location.href = `/Main-Page/MainPage.html`;
     }
@@ -269,7 +290,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             Feedback.setAttribute("onclick", "javascript: loginAlert()");
             Account.setAttribute("onclick", "javascript: loginAlert()");
             dropdowns[0].setAttribute("onclick", "javascript: loginAlert()");
-            dropdowns[1].setAttribute("onclick", "javascript: loginAlert()");
+            dropdowns[1].textContent = `End Session`;
         } else {
             console.log("token exists, role doesn't")
             const Favourites = document.querySelector(".favorites-nav-btn");
@@ -289,14 +310,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     } else {
         console.log("token doesn't exist")
         const Favourites = document.querySelector(".favorites-nav-btn");
-        //const OrderHistory = document.querySelector(".Order-history");
-        //const Cart = document.querySelector(".Cart");
+        const OrderHistory = document.querySelector(".Order-history");
+        const Cart = document.querySelector(".Cart");
         const Feedback = document.querySelector(".Feedback");
         const Account = document.querySelector(".Account");
         const dropdowns = document.querySelectorAll(".dropDownbtn");
         Favourites.setAttribute("onclick", "javascript: guestAlert()");
-        //OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
-        //Cart.setAttribute("onclick", "javascript: guestAlert()");
+        OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+        Cart.setAttribute("onclick", "javascript: guestAlert()");
         Feedback.setAttribute("onclick", "javascript: guestAlert()");
         Account.setAttribute("onclick", "javascript: guestAlert()");
         dropdowns[0].remove();
@@ -307,7 +328,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateCartCount();
 });
-
 
 async function sessionRefresh() {
     try {
