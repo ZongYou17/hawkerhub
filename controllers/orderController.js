@@ -35,7 +35,7 @@ async function checkout(req, res) {
         if (req.user.role === "Guest") {
             patronId = null;
         } else {
-            patronId = req.userID;
+            patronId = req.user.userID;
         }
         
 

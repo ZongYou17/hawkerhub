@@ -92,6 +92,22 @@ async function LogInVendor(req, res) {
     }
 };
 
+async function forgetPass(req, res) {
+    const vendorId = parseInt(req.params.id);
+    if (!vendorId) {
+        return res.status(404).send("Invalid VendorID");
+    }
+
+    try {
+        const updatedVendor = await VendorModel.forgetPass(vendorId, req.body);
+
+        res.status(200).json(updatedVendor);
+    } catch (error) {
+        console.log("Controller Error: ", error);
+        res.status(500).json({ error : "Error Updating User Password" });
+    }
+}; 
+
 module.exports = {
     getAllVendors,
     getVendorbyId,
@@ -100,4 +116,5 @@ module.exports = {
     updateVendor,
     deleteVendor,
     LogInVendor,
+    forgetPass,
 };
