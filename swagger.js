@@ -9,7 +9,8 @@ const options = {
             description: "Food ordering API for Maxwell Food Centre, Lau Pa Sat, and Chinatown Complex"
         },
         servers: [
-            { url: "http://localhost:3000", description: "Local dev server" }
+            { url: "http://localhost:3000", description: "Local dev server" },
+            { url: "http://localhost:4000", description: "Authentication Server" }
         ]
     },
     // Point this at every file containing your JSDoc @swagger comments
