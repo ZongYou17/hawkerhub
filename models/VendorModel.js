@@ -131,6 +131,9 @@ async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
         const vendor = await searchVendors(vendorEmail);
+        if (!vendor) {
+            return null; // no account with that email
+        }
         const vendorObject = { userID : vendor.VendorID, role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = jswt.sign(vendorObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
