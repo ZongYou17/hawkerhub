@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     async function loadActiveRental() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/active`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/active`, { headers: authHeaders() });
             if (res.status === 404) {
                 currentRentalDetails.innerHTML = `<li class="placeholder-text">No active rental agreement found.</li>`;
                 activeRental = null;
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     async function loadRentalHistory() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/history`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/rentals/history`, { headers: authHeaders() });
             const json = await res.json();
             // Backend already orders by StartDate DESC (most recent first);
             // keep only the ones that aren't the current active agreement.

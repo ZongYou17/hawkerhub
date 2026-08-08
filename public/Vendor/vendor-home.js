@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // hardcoded "200 orders / $1500 / 15 days" placeholders that used to be here.
     async function loadHomeSummary(stallId) {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${stallId}/home-summary`);
+            const res = await fetch(`${API_BASE}/stalls/${stallId}/home-summary`, { headers: authHeaders() });
             const json = await res.json();
             const data = json.data || {};
 

@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadHygieneGrades() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/hygiene-grades`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/hygiene-grades`, { headers: authHeaders() });
             const json = await res.json();
             const { grades, trend } = json.data;
 
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadInspectionHistory() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/inspections`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/inspections`, { headers: authHeaders() });
             const json = await res.json();
             const inspections = json.data || [];
 

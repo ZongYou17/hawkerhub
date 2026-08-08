@@ -828,7 +828,7 @@ app.delete("/favorites/:stallId", authenticateToken, validateIdParam("stallId"),
  *       400:
  *         description: Invalid stallId
  */
-app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemController.getMenuItems);
+app.get("/stalls/:stallId/menu-items", authenticateToken, validateIdParam("stallId"), menuItemController.getMenuItems);
 /**
  * @swagger
  * /menu-items/cuisines:
@@ -839,7 +839,7 @@ app.get("/stalls/:stallId/menu-items", validateIdParam("stallId"), menuItemContr
  *       200:
  *         description: Cuisine list returned successfully
  */
-app.get("/menu-items/cuisines", menuItemController.getCuisines);
+app.get("/menu-items/cuisines", authenticateToken, menuItemController.getCuisines);
 /**
  * @swagger
  * /menu-items/{id}:
@@ -858,7 +858,7 @@ app.get("/menu-items/cuisines", menuItemController.getCuisines);
  *       404:
  *         description: Menu item not found
  */
-app.get("/menu-items/:id", validateIdParam("id"), menuItemController.getMenuItemById);
+app.get("/menu-items/:id", authenticateToken, validateIdParam("id"), menuItemController.getMenuItemById);
 /**
  * @swagger
  * /menu-items:
@@ -891,7 +891,7 @@ app.get("/menu-items/:id", validateIdParam("id"), menuItemController.getMenuItem
  *       400:
  *         description: Missing or invalid itemName/price
  */
-app.post("/menu-items", upload.single("image"), validateMenuItemBody, menuItemController.createMenuItem);
+app.post("/menu-items", authenticateToken, upload.single("image"), validateMenuItemBody, menuItemController.createMenuItem);
 /**
  * @swagger
  * /menu-items/{id}:
@@ -927,7 +927,7 @@ app.post("/menu-items", upload.single("image"), validateMenuItemBody, menuItemCo
  *       404:
  *         description: Menu item not found
  */
-app.put("/menu-items/:id", validateIdParam("id"), upload.single("image"), menuItemController.updateMenuItem);
+app.put("/menu-items/:id", authenticateToken, validateIdParam("id"), upload.single("image"), menuItemController.updateMenuItem);
 /**
  * @swagger
  * /menu-items/{id}:
@@ -946,7 +946,7 @@ app.put("/menu-items/:id", validateIdParam("id"), upload.single("image"), menuIt
  *       404:
  *         description: Menu item not found
  */
-app.delete("/menu-items/:id", validateIdParam("id"), menuItemController.deleteMenuItem);
+app.delete("/menu-items/:id", authenticateToken, validateIdParam("id"), menuItemController.deleteMenuItem);
 
 // Rental agreements (active details + history + renew) - Zong You
 /**
@@ -967,7 +967,7 @@ app.delete("/menu-items/:id", validateIdParam("id"), menuItemController.deleteMe
  *       404:
  *         description: No active rental agreement for this stall
  */
-app.get("/stalls/:stallId/rentals/active", validateIdParam("stallId"), rentalController.getActiveRental);
+app.get("/stalls/:stallId/rentals/active", authenticateToken, validateIdParam("stallId"), rentalController.getActiveRental);
 /**
  * @swagger
  * /stalls/{stallId}/rentals/history:
@@ -984,7 +984,7 @@ app.get("/stalls/:stallId/rentals/active", validateIdParam("stallId"), rentalCon
  *       200:
  *         description: Rental history returned successfully
  */
-app.get("/stalls/:stallId/rentals/history", validateIdParam("stallId"), rentalController.getRentalHistory);
+app.get("/stalls/:stallId/rentals/history", authenticateToken, validateIdParam("stallId"), rentalController.getRentalHistory);
 /**
  * @swagger
  * /rentals/{id}:
@@ -1003,7 +1003,7 @@ app.get("/stalls/:stallId/rentals/history", validateIdParam("stallId"), rentalCo
  *       404:
  *         description: Rental agreement not found
  */
-app.get("/rentals/:id", validateIdParam("id"), rentalController.trackRental);
+app.get("/rentals/:id", authenticateToken, validateIdParam("id"), rentalController.trackRental);
 
 // Dashboard: sales summary, daily chart, popular items, peak hours - Zong You
 /**
@@ -1022,7 +1022,7 @@ app.get("/rentals/:id", validateIdParam("id"), rentalController.trackRental);
  *       200:
  *         description: Dashboard summary returned successfully
  */
-app.get("/stalls/:stallId/dashboard/summary", validateIdParam("stallId"), dashboardController.getSummary);
+app.get("/stalls/:stallId/dashboard/summary", authenticateToken, validateIdParam("stallId"), dashboardController.getSummary);
 /**
  * @swagger
  * /stalls/{stallId}/dashboard/daily-sales:
@@ -1039,7 +1039,7 @@ app.get("/stalls/:stallId/dashboard/summary", validateIdParam("stallId"), dashbo
  *       200:
  *         description: Daily sales data returned successfully
  */
-app.get("/stalls/:stallId/dashboard/daily-sales", validateIdParam("stallId"), dashboardController.getDailySales);
+app.get("/stalls/:stallId/dashboard/daily-sales", authenticateToken, validateIdParam("stallId"), dashboardController.getDailySales);
 /**
  * @swagger
  * /stalls/{stallId}/dashboard/weekly-performance:
@@ -1056,7 +1056,7 @@ app.get("/stalls/:stallId/dashboard/daily-sales", validateIdParam("stallId"), da
  *       200:
  *         description: Weekly performance comparison returned successfully
  */
-app.get("/stalls/:stallId/dashboard/weekly-performance", validateIdParam("stallId"), dashboardController.getWeeklyPerformance);
+app.get("/stalls/:stallId/dashboard/weekly-performance", authenticateToken, validateIdParam("stallId"), dashboardController.getWeeklyPerformance);
 /**
  * @swagger
  * /stalls/{stallId}/dashboard/popular-items:
@@ -1079,7 +1079,7 @@ app.get("/stalls/:stallId/dashboard/weekly-performance", validateIdParam("stallI
  *       200:
  *         description: Popular items returned successfully
  */
-app.get("/stalls/:stallId/dashboard/popular-items", validateIdParam("stallId"), dashboardController.getPopularItems);
+app.get("/stalls/:stallId/dashboard/popular-items", authenticateToken, validateIdParam("stallId"), dashboardController.getPopularItems);
 /**
  * @swagger
  * /stalls/{stallId}/dashboard/peak-hours:
@@ -1096,7 +1096,7 @@ app.get("/stalls/:stallId/dashboard/popular-items", validateIdParam("stallId"), 
  *       200:
  *         description: Peak hours data returned successfully
  */
-app.get("/stalls/:stallId/dashboard/peak-hours", validateIdParam("stallId"), dashboardController.getPeakHours);
+app.get("/stalls/:stallId/dashboard/peak-hours", authenticateToken, validateIdParam("stallId"), dashboardController.getPeakHours);
 
 // Inspection history + hygiene grade trends - Zong You
 /**
@@ -1115,7 +1115,7 @@ app.get("/stalls/:stallId/dashboard/peak-hours", validateIdParam("stallId"), das
  *       200:
  *         description: Inspection history returned successfully
  */
-app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneController.getInspectionHistory);
+app.get("/stalls/:stallId/inspections", authenticateToken, validateIdParam("stallId"), hygieneController.getInspectionHistory);
 /**
  * @swagger
  * /stalls/{stallId}/hygiene-grades:
@@ -1132,7 +1132,7 @@ app.get("/stalls/:stallId/inspections", validateIdParam("stallId"), hygieneContr
  *       200:
  *         description: Hygiene grade history returned successfully
  */
-app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
+app.get("/stalls/:stallId/hygiene-grades", authenticateToken, validateIdParam("stallId"), hygieneController.getHygieneGradeHistory);
 /**
  * @swagger
  * /stalls/{stallId}/hygiene-grades/current:
@@ -1151,7 +1151,7 @@ app.get("/stalls/:stallId/hygiene-grades", validateIdParam("stallId"), hygieneCo
  *       404:
  *         description: No hygiene grade on record for this stall
  */
-app.get("/stalls/:stallId/hygiene-grades/current", validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
+app.get("/stalls/:stallId/hygiene-grades/current", authenticateToken, validateIdParam("stallId"), hygieneController.getCurrentHygieneGrade);
 
 // Satisfaction dashboard: ratings, complaints, feedback submission + multiple vendor replies - Zong You
 /**
@@ -1275,7 +1275,7 @@ app.get("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackContro
  *       400:
  *         description: replyMessage is required
  */
-app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
+app.post("/feedback/:id/replies", authenticateToken, validateIdParam("id"), validateFeedbackReply, feedbackController.addReply);
 /**
  * @swagger
  * /feedback/replies/{replyId}:
@@ -1304,7 +1304,7 @@ app.post("/feedback/:id/replies", validateIdParam("id"), validateFeedbackReply, 
  *       404:
  *         description: Reply not found
  */
-app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
+app.put("/feedback/replies/:replyId", authenticateToken, validateIdParam("replyId"), validateFeedbackReply, feedbackController.updateReply);
 /**
  * @swagger
  * /feedback/replies/{replyId}:
@@ -1323,7 +1323,7 @@ app.put("/feedback/replies/:replyId", validateIdParam("replyId"), validateFeedba
  *       404:
  *         description: Reply not found
  */
-app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackController.deleteReply);
+app.delete("/feedback/replies/:replyId", authenticateToken, validateIdParam("replyId"), feedbackController.deleteReply);
 
 // Home page overview (Alerts / Today's Sales / Upcoming widgets) - Zong You
 /**
@@ -1342,7 +1342,7 @@ app.delete("/feedback/replies/:replyId", validateIdParam("replyId"), feedbackCon
  *       200:
  *         description: Home summary returned successfully
  */
-app.get("/stalls/:stallId/home-summary", validateIdParam("stallId"), homeController.getHomeSummary);
+app.get("/stalls/:stallId/home-summary", authenticateToken, validateIdParam("stallId"), homeController.getHomeSummary);
 
 // Promotions: vendor creates/manages, checkout auto-applies - Jeffy
 app.get("/promotions/active", promotionController.getActivePromotionsForItems);
@@ -1419,7 +1419,7 @@ app.put("/notifications/:id/read", validateIdParam("id"), notificationController
  *       200:
  *         description: Orders returned successfully
  */
-app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
+app.get("/stalls/:stallId/orders/incoming", authenticateToken, validateIdParam("stallId"), vendorOrderController.getIncomingOrders);
 // (Order status updates go through /orders/:id/status registered earlier -
 // a duplicate registration of this same route used to exist here pointing
 // at a second, unreachable controller. Removed since Express only ever
@@ -1444,7 +1444,7 @@ app.get("/stalls/:stallId/orders/incoming", validateIdParam("stallId"), vendorOr
  *       404:
  *         description: Order not found
  */
-app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.processRefund);
+app.post("/orders/:id/refund", authenticateToken, validateIdParam("id"), vendorOrderController.processRefund);
 /**
  * @swagger
  * /stalls/{stallId}/refunds:
@@ -1461,7 +1461,7 @@ app.post("/orders/:id/refund", validateIdParam("id"), vendorOrderController.proc
  *       200:
  *         description: Refund history returned successfully
  */
-app.get("/stalls/:stallId/refunds", validateIdParam("stallId"), vendorOrderController.getRefunds);
+app.get("/stalls/:stallId/refunds", authenticateToken, validateIdParam("stallId"), vendorOrderController.getRefunds);
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
