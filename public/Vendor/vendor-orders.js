@@ -21,9 +21,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Preserve query params across nav links, same as vendor-promotions.js
+    // Preserve query params across nav links (same as vendor-promotions.js),
+    // and highlight the current page's nav link, same as every other vendor page.
     const params = new URLSearchParams(window.location.search);
+    const currentPage = window.location.pathname.split('/').pop();
     document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('href');
+        if (linkPage === currentPage) {
+            link.style.background = '#0066cc';
+            link.style.color = 'white';
+            link.style.borderColor = '#0066cc';
+        }
         const url = new URL(link.href);
         params.forEach((value, key) => url.searchParams.set(key, value));
         link.href = url.toString();

@@ -92,6 +92,12 @@ function renderMenu(menuItems) {
                     <h3>${item.ItemName}</h3>
                 </div>
                 <p class="menu-item-description">${item.Description || ''}</p>
+                ${item.CuisineNames ? `
+                    <div class="menu-item-cuisine-section">
+                        <div class="menu-item-cuisine-header">Cuisine Type</div>
+                        <div class="menu-item-cuisines">${item.CuisineNames.split(', ').map(c => `<span class="cuisine-tag">${c}</span>`).join('')}</div>
+                    </div>
+                ` : ''}
                 <p class="menu-item-price">$${Number(item.Price).toFixed(2)}</p>
                 <div class="add-to-cart-section">
                     <div class="quantity-selector">
