@@ -151,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadOrders() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/incoming`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/incoming`, { headers: authHeaders() });
             const json = await res.json();
             const orders = json.data || [];
 
@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function processRefund(orderId) {
         if (!confirm('Process refund for this cancelled order? This will remove it from your sales figures.')) return;
         try {
-            const res = await fetch(`${API_BASE}/orders/${orderId}/refund`, { method: 'POST' });
+            const res = await fetch(`${API_BASE}/orders/${orderId}/refund`, { method: 'POST', headers: authHeaders() });
             if (!res.ok) {
                 const json = await res.json().catch(() => ({}));
                 throw new Error(json.error || json.message || 'Failed to process refund');

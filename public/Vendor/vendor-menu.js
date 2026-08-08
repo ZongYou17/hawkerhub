@@ -74,14 +74,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // Data loading
     // ============================================================
     async function loadCuisines() {
-        const res = await fetch(`${API_BASE}/menu-items/cuisines`);
+        const res = await fetch(`${API_BASE}/menu-items/cuisines`, { headers: authHeaders() });
         const json = await res.json();
         allCuisines = json.data || [];
     }
 
     async function loadMenuItems() {
         // ZY CHANGED: was ?stallId=, now matches app.js's nested route
-        const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/menu-items`);
+        const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/menu-items`, { headers: authHeaders() });
         const json = await res.json();
         renderMenuItems(json.data || []);
     }
@@ -266,6 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const res = await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
                     method: 'PUT',
+                    headers: authHeaders(),
                     body: formData,
                 });
                 if (!res.ok) throw new Error('Request failed');
@@ -320,6 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
                         method: 'PUT',
+                        headers: authHeaders(),
                         body: formData,
                     });
                 } catch (err) {
@@ -356,6 +358,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 await fetch(`${API_BASE}/menu-items/${item.MenuItemID}`, {
                     method: 'PUT',
+                    headers: authHeaders(),
                     body: formData,
                 });
                 loadMenuItems();
@@ -386,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!currentItemIdToRemove) return;
 
         try {
-            const res = await fetch(`${API_BASE}/menu-items/${currentItemIdToRemove}`, { method: 'DELETE' });
+            const res = await fetch(`${API_BASE}/menu-items/${currentItemIdToRemove}`, { method: 'DELETE', headers: authHeaders() });
             if (!res.ok) {
                 const body = await res.json().catch(() => ({}));
                 throw new Error(body.message || 'Failed to remove item');
@@ -554,7 +557,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 formData.append('cuisineIds', JSON.stringify(selectedCuisineIds));
                 if (selectedImageFile) formData.append('image', selectedImageFile);
 
-                const res = await fetch(`${API_BASE}/menu-items`, { method: 'POST', body: formData });
+                const res = await fetch(`${API_BASE}/menu-items`, { method: 'POST', headers: authHeaders(), body: formData });
                 if (!res.ok) throw new Error('Request failed');
 
                 closeAddModal();

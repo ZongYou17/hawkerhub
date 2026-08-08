@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function deleteReply(replyId) {
         if (!confirm('Delete this reply? The feedback itself and any other replies will stay.')) return;
         try {
-            await fetch(`${API_BASE}/feedback/replies/${replyId}`, { method: 'DELETE' });
+            await fetch(`${API_BASE}/feedback/replies/${replyId}`, { method: 'DELETE', headers: authHeaders() });
             await loadFeedbackList();
             await loadSummary();
         } catch (err) {
@@ -256,13 +256,13 @@ document.addEventListener('DOMContentLoaded', function () {
             if (currentMode === 'edit') {
                 await fetch(`${API_BASE}/feedback/replies/${currentReplyId}`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders() },
                     body: JSON.stringify({ replyMessage }),
                 });
             } else {
                 await fetch(`${API_BASE}/feedback/${currentFeedbackId}/replies`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders() },
                     body: JSON.stringify({ replyMessage }),
                 });
             }
