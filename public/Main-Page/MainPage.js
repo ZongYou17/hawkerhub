@@ -267,7 +267,7 @@ const patronlogin = document.querySelector(".Normal-login");
 
 // Load cart count when page loads
 document.addEventListener('DOMContentLoaded', async function() {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("vendorAccessToken") || localStorage.getItem("accessToken");
     if (accessToken) {
         const user = await getTokenUser(accessToken);
         const role = user.role;
