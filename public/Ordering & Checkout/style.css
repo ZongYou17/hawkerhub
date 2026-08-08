@@ -540,6 +540,41 @@ body {
     margin-bottom: 15px;
 }
 
+.menu-item-cuisine-section {
+    border: 1px solid #cfe2f7;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.menu-item-cuisine-header {
+    background: #0066cc;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 12px;
+}
+
+.menu-item-cuisines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #f5f9ff;
+    padding: 10px 12px;
+}
+
+.cuisine-tag {
+    background: white;
+    color: #0066cc;
+    border: 1px solid #cfe2f7;
+    border-radius: 12px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .add-to-cart-section {
     display: flex;
     align-items: center;

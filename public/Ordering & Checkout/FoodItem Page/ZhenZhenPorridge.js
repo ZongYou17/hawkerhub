@@ -63,12 +63,22 @@ function createMenuItemCard(item) {
     const image = item.ImagePath || ITEM_IMAGES[item.ItemName] || 'images/placeholder.jpg';
     const description = item.Description || ITEM_DESCRIPTIONS[item.ItemName] || '';
     const safeName = item.ItemName.replace(/'/g, "\\'");
+    // Vendor-tagged cuisines (from the menu item's own MenuItemCuisine rows),
+    // updates automatically whenever the vendor changes them since this is
+    // a fresh fetch on every page load.
+    const cuisineTagsHtml = item.CuisineNames
+        ? `<div class="menu-item-cuisine-section">
+               <div class="menu-item-cuisine-header">Cuisine Type</div>
+               <div class="menu-item-cuisines">${item.CuisineNames.split(', ').map(c => `<span class="cuisine-tag">${c}</span>`).join('')}</div>
+           </div>`
+        : '';
 
     card.innerHTML = `
         <img src="${image}" alt="${item.ItemName}" class="menu-item-image">
         <div class="menu-item-info">
             <h3>${item.ItemName}</h3>
             <p class="menu-item-description">${description}</p>
+            ${cuisineTagsHtml}
             <p class="menu-item-price">$${item.Price.toFixed(2)}</p>
             <div class="add-to-cart-section">
                 <div class="quantity-selector">
