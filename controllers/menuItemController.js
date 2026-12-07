@@ -141,4 +141,5 @@ module.exports = {
     updateMenuItem,
     deleteMenuItem,
     getCuisines,
+    parseCuisineIds, // exported for direct unit testing
 };

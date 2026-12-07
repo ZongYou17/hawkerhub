@@ -5,9 +5,11 @@ function showLogin() {
     window.location.href = '../Patron/Patron-LogIn.html';
 }
 function ResetUser() {
+    sessionStorage.setItem("role", "Vendor");
     window.location.href = "../Reset-Details/Forgot-User.html"
 }
 function ResetPass() {
+    sessionStorage.setItem("role", "Vendor");
     window.location.href = "../Reset-Details/Forgot-Pass.html"
 }
 
@@ -49,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             
             const accessToken = await response.json();
             // cookies or tokens go here
-            localStorage.setItem("accessToken", accessToken);
+            localStorage.setItem("vendorAccessToken", accessToken);
             
             window.location.href = "../../Main-Page/MainPage.html"; 
 
@@ -114,7 +116,7 @@ form.addEventListener("submit", async (event) => {
             };
             localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
         }
-        localStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("vendorAccessToken", accessToken);
         window.location.href = "../../Main-Page/MainPage.html"; 
 
     } catch (error) {

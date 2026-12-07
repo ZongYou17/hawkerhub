@@ -27,7 +27,7 @@ async function getVendorbyId(id) {
         request.input("id", id);
         const result = await request.query(query);
 
-        return result.recordset;
+        return result.recordset[0];
     } catch (error) {
         console.log("Database error: ", error);
         throw error;
@@ -79,16 +79,29 @@ async function updateVendor(id, updatedVendor) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Update Vendors 
-            Set VendorName = @name, VendorContactNo = @number, VendorEmail = @email, VendorPassword = @password
-            Where VendorID = @id;`;
+        let query = `Update Vendors 
+            Set VendorName = @name, VendorEmail = @email`;
         const request = connection.request();
         request.input("name", updatedVendor.VendorName);
-        request.input("number", updatedVendor.VendorContactNo);
+                
         request.input("email", updatedVendor.VendorEmail);
-        const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
-        request.input("password", hashedPassword);
+                
+        if (updatedVendor.VendorContactNo) {
+            query += `, VendorContactNo = @number`
+            request.input("number", updatedVendor.VendorContactNo);
+        }
+        if (updatedVendor.VendorPassword) {
+            query += `, VendorPassword = @password`;
+            const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
+            request.input("password", hashedPassword);
+        }
+        if (updatedVendor.DOB) {
+            query += `, DOB = @dob`
+            request.input("dob", updatedVendor.DOB)  
+        }
+        query += ` WHERE VendorId = @id;`;
         request.input("id", id);
+        
         const result = await request.query(query);
 
         return await getVendorbyId(id);
@@ -118,6 +131,9 @@ async function LogInVendor(Vendor) {
     const vendorEmail = Vendor.VendorEmail;
     try {
         const vendor = await searchVendors(vendorEmail);
+        if (!vendor) {
+            return null; // no account with that email
+        }
         const vendorObject = { userID : vendor.VendorID, role : "Vendor" };
         if (await bcrypt.compare(Vendor.VendorPassword, vendor.VendorPassword)) {
             const accessToken = jswt.sign(vendorObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
@@ -155,6 +171,41 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
+    }
+};
+
+async function forgetPass(id, updatedVendor) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const query = `Update Vendors Set VendorPassword = @password Where VendorID = @id;`;
+        const request = connection.request();
+        request.input("id", id);
+        const hashedPassword = await bcrypt.hash(updatedVendor.VendorPassword, 10);
+        request.input("password", hashedPassword);
+
+        const result = await request.query(query);
+
+        return await getVendorbyId(id);
+    } catch (error) {
+        console.log("Database Error: ", error);
+        throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
     }
 };
 
@@ -166,4 +217,5 @@ module.exports = {
     updateVendor,
     deleteVendor,
     LogInVendor,
+    forgetPass,
 };

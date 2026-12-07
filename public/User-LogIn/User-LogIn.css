@@ -65,6 +65,13 @@ input:focus::placeholder {
     font-size: 64px;
     font-family: "Instrument Sans"
 }
+.profileDiv {
+    display: flex;
+    padding-top: 100px;
+    flex-direction: column;
+    align-items: center;
+    gap:30px;
+}
 .profileForm {
     display: flex;
     flex-direction: column;
@@ -81,23 +88,38 @@ input:focus::placeholder {
     font-size: 36px;
 }
 .detail {
+    display: flex;
     font-family: Inria Sans, sans-serif;
     font-weight: lighter;
-    font-size: 36px;
+    font-size: 25px;
     height:45px;
     width: 200px;
-    outline: 1px solid black;
+    align-items: center;
+    justify-content: left;
+    margin-left: 10px;
 }
 .editBtn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 45px;
     height: 45px;
     position: absolute;
     margin-top: 44px;
-    margin-left: 250px;
-    outline: 1px solid black;
+    margin-left: 300px;
+    background-color: transparent;
+    border: transparent;
+}
+.editBtn:hover {
+    background-color: #b6b6b6;
+    border-radius: 5px;
 }
 .edit-input {
-
+    width: 500px;
+    height: 45px;
+    border-radius: 5px;
+    background-color: #D9D9D9;
+    font-family: Inria Sans;
 }
 #Form {
     display: flex;
@@ -343,6 +365,9 @@ input:focus::placeholder {
     font-weight: bold;
     color: #000000;
 }
+.accountCreationForm {
+    z-index: 2;
+}
 .Account-Create-space {
     height:40px;
     width:308px;
@@ -376,6 +401,7 @@ input:focus::placeholder {
     padding-left: 50px;
     padding-right: 50px;
     padding-top: 50px;
+    padding-bottom: 20px;
     gap:12px;
 }
 
@@ -526,6 +552,7 @@ select{
 
 .create-pass-panel{
     display: flex;
+    gap: 12px;
     flex-direction: column;
     width: 500px;
     height: 500px;
@@ -566,7 +593,7 @@ select{
     height:6px;
 }
 .Pass-flavour-text {
-    width: 220px;
+    width: 400px;
     height: 17px;
     font-size: 14px;
     color:black;
@@ -630,6 +657,7 @@ select{
     align-items: center;
     text-shadow:none;
     align-self: center;
+    z-index: 2;
 }
 .Panel-header {
     width: 460px;
@@ -722,10 +750,12 @@ select{
     padding-left:20px;
 }
 .Next-Btn-space {
-    height:40px;
+    height:100px;
     width:400px;
     display:flex;
     justify-content: center;
+    flex-direction: column;
+    gap: 10px;
 }
 .UserID-Forgot-panel {
     width: 500px;
@@ -737,6 +767,7 @@ select{
     align-items: center;
     text-shadow:none;
     align-self: center;
+    z-index: 2;
 }
 .Panel-header {
     width: 460px;
@@ -798,4 +829,105 @@ select{
     z-index: 1;
     height: calc(100vh - 70px);
     width: 100%
+}
+.avatar-upload {
+    max-width: 320px;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+.drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px;
+    border: 2px dashed #d1d5db;
+    border-radius: 12px;
+    background: #f9fafb;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.drop-zone:hover {
+    background: #f3f4f6;
+}
+
+.drop-zone.dragging {
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+.preview-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+}
+
+.placeholder-icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #e5e7eb;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preview-img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.preview-img.uploading {
+    opacity: 0.5;
+}
+
+.spinner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.spinner::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border: 3px solid #bfdbfe;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.drop-text {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+    text-align: center;
+}
+
+.drop-subtext {
+    margin: 0;
+    font-size: 12px;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.error-msg {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #dc2626;
 }

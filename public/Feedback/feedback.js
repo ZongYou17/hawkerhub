@@ -90,6 +90,16 @@ async function loadFeedbackForStall(stallId) {
             </div>
             ${f.ItemName ? `<p class="feedback-dish">Re: ${escapeHtml(f.ItemName)}</p>` : ''}
             <p class="feedback-comment">${escapeHtml(f.Content)}</p>
+            ${f.Replies && f.Replies.length > 0 ? `
+                <div class="feedback-replies">
+                    ${f.Replies.map(r => `
+                        <div class="feedback-reply">
+                            <span class="feedback-reply-label">Vendor reply:</span>
+                            <p class="feedback-reply-content">${escapeHtml(r.Content)}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
         </div>
     `).join('');
 }

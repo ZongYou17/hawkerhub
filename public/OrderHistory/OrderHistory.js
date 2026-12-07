@@ -13,10 +13,12 @@ const sortFilter = document.getElementById("sortFilter");
 
 async function loadOrderHistory() {
   const authToken = localStorage.getItem('accessToken'); // set by login flow, once it exists
+  const user = await getTokenUser(authToken);
+  const role = user.role;
   try {
     let rawOrders;
 
-    if (isPatron()) {
+    if (role != "Guest") {
       const response = await fetch('/orders/my-history', {
         headers: { 'Authorization': `Bearer ${authToken}` }
       });
@@ -231,4 +233,4 @@ function isPatron() {
     return payload?.role === 'Patron';
 }
 
-document.addEventListener('DOMContentLoaded', loadOrderHistory);
+document.addEventListener('DOMContentLoaded', loadOrderHistory); 

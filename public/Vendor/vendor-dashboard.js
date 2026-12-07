@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             // ZY CHANGED: route now nested under /stalls/:stallId/dashboard/...
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/daily-sales`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/daily-sales`, { headers: authHeaders() });
             const json = await res.json();
             const dailySales = json.data || [];
 
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ============================================================
     async function loadWeeklyPerformance() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/weekly-performance`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/weekly-performance`, { headers: authHeaders() });
             const json = await res.json();
             const perf = json.data;
 
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function loadPopularItems() {
         if (!popularItemsList) return;
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/popular-items?limit=5`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/popular-items?limit=5`, { headers: authHeaders() });
             const json = await res.json();
             const items = json.data || [];
 
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function loadPeakHours() {
         if (!peakHoursChart) return;
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/peak-hours`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/dashboard/peak-hours`, { headers: authHeaders() });
             const json = await res.json();
             const hours = json.data || [];
 

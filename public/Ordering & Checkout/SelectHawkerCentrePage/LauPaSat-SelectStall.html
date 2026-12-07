@@ -4,18 +4,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maxwell Food Centre - HawkerHub</title>
     <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../../Main-Page/MainPage.css">
 </head>
 
 <body>
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="Logo">
-            <button class="home-button" onclick="window.location.href='../../Main-Page/MainPage.html'" data-i18n="nav.home">Hawker Hub</button>
-            <button class="Normal-login" data-i18n="nav.login">Login</button>
-            <button class="vendor-login" data-i18n="nav.vendorLogin">Vendor Login</button>
-            <button class="Order-history" data-i18n="nav.orderHistory">Order History</button>
-            <button class="Cart" onclick="viewCart()"><span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>)</button>
-            <button class="Feedback" data-i18n="nav.feedback"> Feedback </button>
+            <button class="home-button" onclick="goHome()" data-i18n="nav.home"> Hawker Hub </button>
+            <button class="Normal-login" onclick="showLogin()" data-i18n="nav.login"> Login </button>
+            <button class="vendor-login" onclick="showVendorLogin()" data-i18n="nav.vendorLogin"> Vendor Login </button>
+
+            <button class="Order-history" onclick="showOrderHistory()" data-i18n="nav.orderHistory"> Order History </button>
+            <button class="favorites-nav-btn" onclick="showFavorites()" data-i18n="nav.favourites">Favorites</button>
+            <button class="Cart" onclick="viewCart()" data-i18n="nav.cart"> Cart (<span id="cart-count">0</span>) </button>
+            <button class="Feedback" onclick="feedback()" data-i18n="nav.feedback"> Feedback </button>
+            <div class="dropDown"> 
+                <button class="Account">
+                    <img id="avatar" src="/Main-Page/Images/User-Icon.png" alt="User Icon">
+                </button>
+                <div class="avatar-Dropdown">
+                    <button class="dropDownbtn" onclick="goAccountSettings()"> Settings </button>
+                    <button class="dropDownbtn" onclick="logOut()"> Log Out </button>
+                </div>
+            </div>
+            <span id="lang-switcher-slot"></span>
         </div>
     </header>
 
@@ -168,4 +181,5 @@
     <script src="../../i18n/translations.js"></script>
     <script src="../../i18n/i18n.js"></script>
     <script src="LauPaSat-SelectStall.js"></script>
+    <script src="../../Main-Page/MainPage.js"></script>
 </body>
