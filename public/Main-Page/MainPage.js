@@ -322,9 +322,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         Account.setAttribute("onclick", "javascript: guestAlert()");
         dropdowns[0].remove();
         dropdowns[1].remove();
-        // idk whether to make it so newcomers cant see or jst tell them log in if they click it
-        // dropdowns[0].setAttribute("onclick", "javascript: guestAlert()");
-        // dropdowns[1].setAttribute("onclick", "javascript: guestAlert()");
+        
     }
     updateCartCount();
 });
