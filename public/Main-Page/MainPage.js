@@ -137,10 +137,30 @@ async function logOut() {
         if (localStorage.getItem("Remember?")) {
             localStorage.removeItem("Remember?");
         }
-        if (sessionStorage.getItem("guestToken")) {
-            sessionStorage.removeItem("guestToken");
+        if (sessionStorage.getItem("myOrderIds")) {
+            sessionStorage.removeItem("myOrderIds");
         }
-        alert("Come again soon!");
+        if (localStorage.getItem("checkoutCustomerName")) {
+            localStorage.removeItem("checkoutCustomerName");
+        }
+        if (localStorage.getItem("checkoutEmail")) {
+            localStorage.removeItem("checkoutEmail");
+        }
+        if (localStorage.getItem("hawkerLang")) {
+            localStorage.removeItem("hawkerLang");
+        }
+        if (localStorage.getItem("lastOrderDetails")) {
+            localStorage.removeItem("lastOrderDetails");
+        }
+        if (localStorage.getItem("orderTotals")) {
+            localStorage.removeItem("orderTotals");
+        }
+        if (localStorage.getItem("paymentMethod")) {
+            localStorage.removeItem("paymentMethod");
+        }
+        if (localStorage.getItem("userEmail")) {
+            localStorage.removeItem("userEmail");
+        }
         window.location.href = `/Main-Page/MainPage.html`;
     }
 };
@@ -247,18 +267,16 @@ const patronlogin = document.querySelector(".Normal-login");
 
 // Load cart count when page loads
 document.addEventListener('DOMContentLoaded', async function() {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken = localStorage.getItem("vendorAccessToken") || localStorage.getItem("accessToken");
     if (accessToken) {
         const user = await getTokenUser(accessToken);
         const role = user.role;
         if (role === "Patron") {
-            console.log("logged in");
             vendorlogin.remove();
             patronlogin.remove();
             const patronId = user.userID;
             if (patronId) initLiveTracking(patronId);
         } else if (role === "Vendor") {
-            console.log("logged in");
             patronlogin.remove();
             vendorlogin.className = "vendor-management";
             vendorlogin.innerHTML = `Vendor Management`;
@@ -272,7 +290,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             Feedback.setAttribute("onclick", "javascript: loginAlert()");
             Account.setAttribute("onclick", "javascript: loginAlert()");
             dropdowns[0].setAttribute("onclick", "javascript: loginAlert()");
-            dropdowns[1].setAttribute("onclick", "javascript: loginAlert()");
+            dropdowns[1].textContent = `End Session`;
         } else {
             console.log("token exists, role doesn't")
             const Favourites = document.querySelector(".favorites-nav-btn");
@@ -292,10 +310,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     } else {
         console.log("token doesn't exist")
         const Favourites = document.querySelector(".favorites-nav-btn");
+        const OrderHistory = document.querySelector(".Order-history");
+        const Cart = document.querySelector(".Cart");
         const Feedback = document.querySelector(".Feedback");
         const Account = document.querySelector(".Account");
         const dropdowns = document.querySelectorAll(".dropDownbtn");
         Favourites.setAttribute("onclick", "javascript: guestAlert()");
+        OrderHistory.setAttribute("onclick", "javascript: guestAlert()");
+        Cart.setAttribute("onclick", "javascript: guestAlert()");
         Feedback.setAttribute("onclick", "javascript: guestAlert()");
         Account.setAttribute("onclick", "javascript: guestAlert()");
         dropdowns[0].remove();
@@ -304,7 +326,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     updateCartCount();
 });
-
 
 async function sessionRefresh() {
     try {

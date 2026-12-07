@@ -21,9 +21,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Preserve query params across nav links, same as vendor-promotions.js
+    // Preserve query params across nav links (same as vendor-promotions.js),
+    // and highlight the current page's nav link, same as every other vendor page.
     const params = new URLSearchParams(window.location.search);
+    const currentPage = window.location.pathname.split('/').pop();
     document.querySelectorAll('.nav-link').forEach(link => {
+        const linkPage = link.getAttribute('href');
+        if (linkPage === currentPage) {
+            link.style.background = '#0066cc';
+            link.style.color = 'white';
+            link.style.borderColor = '#0066cc';
+        }
         const url = new URL(link.href);
         params.forEach((value, key) => url.searchParams.set(key, value));
         link.href = url.toString();
@@ -143,7 +151,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadOrders() {
         try {
-            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/incoming`);
+            const res = await fetch(`${API_BASE}/stalls/${STALL_ID}/orders/incoming`, { headers: authHeaders() });
             const json = await res.json();
             const orders = json.data || [];
 
@@ -214,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
     async function processRefund(orderId) {
         if (!confirm('Process refund for this cancelled order? This will remove it from your sales figures.')) return;
         try {
-            const res = await fetch(`${API_BASE}/orders/${orderId}/refund`, { method: 'POST' });
+            const res = await fetch(`${API_BASE}/orders/${orderId}/refund`, { method: 'POST', headers: authHeaders() });
             if (!res.ok) {
                 const json = await res.json().catch(() => ({}));
                 throw new Error(json.error || json.message || 'Failed to process refund');

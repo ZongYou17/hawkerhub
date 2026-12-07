@@ -21,6 +21,13 @@ function getVendorAccessToken() {
     return localStorage.getItem(VENDOR_SESSION_TOKEN_KEY);
 }
 
+// Shared header object for every vendor-only route that now requires
+// authenticateToken. Used by all 7 vendor pages instead of repeating
+// this in each file.
+function authHeaders() {
+    return { authorization: 'Bearer ' + getVendorAccessToken() };
+}
+
 // Decodes the JWT payload segment to pull out the vendorID it was issued
 // for (VendorController.LogInVendor signs { userID: vendor.VendorID, ... }).
 // Not verifying the signature client-side - the server already does that
@@ -49,7 +56,12 @@ async function refreshVendorAccessToken() {
             credentials: 'include', // required to send the httpOnly refreshToken cookie cross-origin
         });
         if (!res.ok) return null;
-        const { accessToken } = await res.json();
+        // /token currently responds with the raw JWT string itself
+        // (res.status(200).json(anoToken) in LogInController.js), not
+        // wrapped in { accessToken: ... } - handle both shapes so this
+        // doesn't silently break again if that response format changes.
+        const body = await res.json();
+        const accessToken = typeof body === 'string' ? body : body.accessToken;
         if (!accessToken) return null;
         localStorage.setItem(VENDOR_SESSION_TOKEN_KEY, accessToken);
         return accessToken;
@@ -59,9 +71,9 @@ async function refreshVendorAccessToken() {
     }
 }
 
-function redirectToVendorLogin() {
+function redirectToVendorLogin(message) {
     localStorage.removeItem(VENDOR_SESSION_TOKEN_KEY);
-    alert('Your session has expired. Please log in again.');
+    alert(message || 'Your session has expired. Please log in again.');
     window.location.href = '../User-LogIn/Vendor/Vendor-LogIn.html';
 }
 
@@ -84,10 +96,20 @@ async function resolveStallId() {
     if (res.status === 401 || res.status === 403) {
         const newToken = await refreshVendorAccessToken();
         if (!newToken) {
-            redirectToVendorLogin();
+            redirectToVendorLogin('Your session has expired. Please log in again.');
             throw new Error('Session expired');
         }
         res = await attempt();
+    }
+
+    // Covers the case where refresh succeeded but the retry STILL comes
+    // back unauthorized - e.g. a Patron account has no vendor token to
+    // refresh into, so this is a real "not a vendor" case, not just an
+    // expired-token case. Without this, the page silently threw to the
+    // console and stayed stuck on "Loading..." forever.
+    if (res.status === 401 || res.status === 403) {
+        redirectToVendorLogin('You need to be logged in as a vendor to view this page.');
+        throw new Error('Not authorized as a vendor');
     }
 
     if (!res.ok) {

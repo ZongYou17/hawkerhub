@@ -18,22 +18,6 @@ async function GetUser(token) {
     }
 };
 
-/*const AnoToken = await SessionRefresh(refresh);
-                console.log("AnoToken: ", AnoToken);
-                if (AnoToken) {
-                    const anoUser = jswt.verify(AnoToken, process.env.ACCESS_TOKEN_SECRET, (anoErr, anoUser) => {
-                        if (anoErr) {
-                            console.log("here")
-                            throw anoErr;
-                        } else {
-                            console.log("anouser: ", anoUser);
-                            return anoUser;
-                        }
-                    })
-                    return anoUser;
-                }
-                return anoUser;
-*/
 async function SessionRefresh(Token) {
     let connection;
     try {
@@ -52,7 +36,7 @@ async function SessionRefresh(Token) {
                     console.log("error: ", err);
                     throw err;
                 } else {
-                    const accessToken = jswt.sign({ userID : user.userID , role : user.role }, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '1m' });
+                    const accessToken = jswt.sign({ userID : user.userID , role : user.role }, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
                     return accessToken;
                 }
             })  
@@ -108,7 +92,7 @@ async function LogInGuest() {
         request.input("token", RT);
 
         await request.query(query);
-        const AT = jswt.sign(GuestObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '1m' });
+        const AT = jswt.sign(GuestObject, process.env.ACCESS_TOKEN_SECRET, { expiresIn : '15m' });
         const tokens = { RT : RT, AT : AT };
         return tokens;
     } catch (error) {

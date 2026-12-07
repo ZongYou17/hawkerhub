@@ -212,7 +212,7 @@ const TRANSLATIONS = {
             back: "Back"
         },
         vendorOrders: {
-            title: "Active Orders"
+            title: "Orders"
         },
         vendorRental: {
             title: "Rental Agreements"

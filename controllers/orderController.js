@@ -30,9 +30,14 @@ function getUserFromToken(req) {
 async function checkout(req, res) {
     try {
         const { customerName, customerEmail, items } = req.body;
-        const user = getUserFromToken(req);
-        console.log("Decoded user from token:", user);
-        const patronId = user?.userID || null;
+        console.log("Decoded user from token:", req.user);
+        let patronId;
+        if (req.user.role === "Guest") {
+            patronId = null;
+        } else {
+            patronId = req.user.userID;
+        }
+        
 
         const stallGroups = {};
 

@@ -79,16 +79,29 @@ async function updatePatron(id, updatedPatron) {
     let connection;
     try {
         connection = await sql.connect(dbConfig);
-        const query = `Update Patrons 
-            Set PatronName = @name, PatronContactNo = @number, PatronEmail = @email, PatronPassword = @password
-            Where PatronID = @id;`;
+        let query = `Update Patrons 
+            Set PatronName = @name, PatronEmail = @email`;
         const request = connection.request();
-        const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
         request.input("name", updatedPatron.PatronName);
-        request.input("number", updatedPatron.PatronContactNo);
+        
         request.input("email", updatedPatron.PatronEmail);
-        request.input("password", hashedPassword);
+        
+        if (updatedPatron.PatronContactNo) {
+            query += `, PatronContactNo = @number`
+            request.input("number", updatedPatron.PatronContactNo);
+        }
+        if (updatedPatron.PatronPassword) {
+            query += `, PatronPassword = @password`;
+            const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+            request.input("password", hashedPassword);
+        }
+        if (updatedPatron.DOB) {
+            query += `, DOB = @dob`
+            request.input("dob", updatedPatron.DOB)  
+        }
+        query += ` WHERE PatronId = @id;`;
         request.input("id", id);
+
         const result = await request.query(query);
 
         return await getPatronbyId(id);
@@ -157,6 +170,41 @@ async function createToken(token) {
     } catch (error) {
         console.log("Database Error: ", error);
         throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
+    }
+};
+
+async function forgetPass(id, updatedPatron) {
+    let connection;
+    try {
+        connection = await sql.connect(dbConfig);
+        const query = `Update Patrons Set PatronPassword = @password Where PatronID = @id;`;
+        const request = connection.request();
+        request.input("id", id);
+        const hashedPassword = await bcrypt.hash(updatedPatron.PatronPassword, 10);
+        request.input("password", hashedPassword);
+
+        const result = await request.query(query);
+
+        return await getPatronbyId(id);
+    } catch (error) {
+        console.log("Database Error: ", error);
+        throw error;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.log("Error closing Database connection: ", err);
+            }
+        }
     }
 };
 
@@ -168,4 +216,5 @@ module.exports = {
     updatePatron,
     deletePatron,
     LogInPatron,
+    forgetPass,
 };

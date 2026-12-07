@@ -1,112 +1,184 @@
 function goHome() {
-    window.location.href = '../Main-Page/MainPage.html';
+    sessionStorage.removeItem("role");
+    window.location.href = '../../Main-Page/MainPage.html';
 }
-
 // Login button functionality
 function showLogin() {
+    sessionStorage.removeItem("role");
     window.location.href ='../Patron/Patron-LogIn.html'
 }
-
 // Vendor login button functionality
 function showVendorLogin() {
+    sessionStorage.removeItem("role");
     window.location.href = '../Vendor/Vendor-LogIn.html';
 }
-
-// Order history button functionality
-function showOrderHistory() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-// Feedback button functionality
-function feedback() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-// Cart button functionality
-function viewCart() {
-    alert('Please Log In or Continue as a Guest first!');
-}
-function ResetUser() {
-    window.location.href = "../Reset-Details/Forgot-User.html"
-}
-function ResetPass() {
-    window.location.href = "../Reset-Details/Forgot-Pass.html"
-}
-function CreateAccount() {
-    window.location.href = "../Account-Creation/Account-Create.html"
-}
 function goBack() {
-    console.log("Going back")
+    sessionStorage.removeItem("role");
     window.location.href = '../Patron/Patron-LogIn.html'
 }
-
-const homebutton = document.querySelector(".home-button")
-const loginbutton = document.querySelector(".Normal-login")
-const vendorbutton = document.querySelector(".vendor-login")
-const historybutton = document.querySelector(".Order-history")
-const cartbutton = document.querySelector(".Cart")
-const feedbackbutton = document.querySelector(".Feedback")
-const gobackbutton = document.querySelector(".Go-Back-button")
-
-window.addEventListener("DOMContentLoaded", () => {
-    loginbutton.addEventListener("click", showLogin);
-    vendorbutton.addEventListener("click", showVendorLogin);
-    historybutton.addEventListener("click", showOrderHistory);
-    cartbutton.addEventListener("click", viewCart);
-    feedbackbutton.addEventListener("click", feedback);
-    homebutton.addEventListener("click", goHome);
-    gobackbutton.addEventListener("click", goBack)
-});
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {
-    getFirestore,
-    collection,
-    query,
-    where,
-    getDocs 
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-import { signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyBuMxvG1LW4dbez0-wB9H_zo0Ma298c2KM",
-    authDomain: "hawker-hub-app.firebaseapp.com",
-    databaseURL: "https://hawker-hub-app-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "hawker-hub-app",
-    storageBucket: "hawker-hub-app.firebasestorage.app",
-    messagingSenderId: "715705886479",
-    appId: "1:715705886479:web:b3397022424f31832d407a",
-    measurementId: "G-4YZN2KM4YE"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-
 
 document.getElementById("Form").addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById("Email").value.trim().toLowerCase();
+    const role = sessionStorage.getItem("role");
+
+    const userName = document.getElementById("UserName").value;
     const password = document.getElementById("Password").value;
 
     try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        const uid = cred.user.uid;
+        if (role === "Patron") {
+            const response = await fetch(`http://localhost:3000/Patrons/search?searchTerm=${userName}`);
 
-        // Find username doc(s) by uid
-        const q = query(collection(db, "usernames"), where("uid", "==", uid));
-        const snap = await getDocs(q);
+            if (!response.ok) {
+                const responseBody = response.headers
+                    .get("content-type")
+                    ?.includes("application/json")
+                    ? await response.json()
+                    : { message : response.statusText };
+                if (response.status === 404) {
+                    alert("User Not Found!");
+                    console.log(responseBody.message);
+                } else if (response.status === 500) {
+                    alert("Internal Server Error");
+                    console.log(responseBody.message);
+                } else {
+                    throw new Error(
+                        `API Error! status: ${response.status}, message : ${responseBody.message}`
+                    );
+                }
+            } else {
+                const user = await response.json();
+                const Email = user.PatronEmail
 
-        if (snap.empty) throw new Error("No UserID found for this account.");
+                const LogInDetails = {
+                    PatronEmail : Email.trim(),
+                    PatronPassword : password
+                };
 
-        // doc id is the userID
-        const userIDs = snap.docs.map(d => {
-            const id = d.id;
-            return id.charAt(0).toUpperCase() + id.slice(1);
-        });
-        alert("Welcome Back! Your UserID is: " + userIDs.join(", "));
-        await signOut(auth);
-        window.location.href = '../Patron/Patron-LogIn.html'
+                console.log(LogInDetails);
+                const loginresponse = await fetch(`http://localhost:4000/Patrons/login`, {
+                    method : "POST",
+                    headers : {
+                        "Content-Type" : "application/json",
+                    },
+                    body : JSON.stringify(LogInDetails),
+                    credentials : "include",
+                });
+
+                if (!loginresponse.ok) {
+                    const loginresponseBody = loginresponse.headers
+                        .get("content-type")
+                        ?.includes("application/json")
+                        ? await loginresponse.json()
+                        : { message : loginresponse.statusText };
+
+                    if (loginresponse.status === 404) {
+                        console.log(loginresponseBody.message);
+                        alert(`Validation Error: ${loginresponseBody.message}`);
+                    } else if (loginresponse.status === 500) {
+                        console.log(loginresponseBody.message);
+                        alert(`Internal Server Error!`)
+                    } else {
+                        throw new Error(
+                            `API Error! status: ${loginresponse.status}, message : ${loginresponseBody.message}`
+                        );
+                    }
+                } else {
+                    const accessToken = await loginresponse.json();
+                    alert(`Logged In Successfully!`);
+                    alert(`Your Email is: ${Email}`);
+                    const choice = confirm("Would you like the site to remember your details?");
+                    if (choice) {
+                        const rmbDetails = {
+                            PatronEmail : Email.trim(),
+                            PatronPassword : password
+                        };
+                        localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
+                    }
+                    // cookies or tokens go here
+                    localStorage.setItem("accessToken", accessToken);
+                    
+                    sessionStorage.removeItem("role");
+                    window.location.href = "/Main-Page/MainPage.html"; 
+                }
+            }
+        } else if (role === "Vendor") {
+            const response = await fetch(`http://localhost:3000/Vendors/search?searchTerm=${userName}`);
+
+            if (!response.ok) {
+                const responseBody = response.headers
+                    .get("content-type")
+                    ?.includes("application/json")
+                    ? await response.json()
+                    : { message : response.statusText };
+                if (response.status === 404) {
+                    alert("User Not Found!");
+                    console.log(responseBody.message);
+                } else if (response.status === 500) {
+                    alert("Internal Server Error");
+                    console.log(responseBody.message);
+                } else {
+                    throw new Error(
+                        `API Error! status: ${response.status}, message : ${responseBody.message}`
+                    );
+                }
+            } else {
+                const user = await response.json();
+                const Email = user.VendorEmail
+
+                const LogInDetails = {
+                    VendorEmail : Email.trim(),
+                    VendorPassword : password
+                };
+
+                console.log(LogInDetails);
+                const loginresponse = await fetch(`http://localhost:4000/Vendors/login`, {
+                    method : "POST",
+                    headers : {
+                        "Content-Type" : "application/json",
+                    },
+                    body : JSON.stringify(LogInDetails),
+                    credentials : "include",
+                });
+
+                if (!loginresponse.ok) {
+                    const loginresponseBody = loginresponse.headers
+                        .get("content-type")
+                        ?.includes("application/json")
+                        ? await loginresponse.json()
+                        : { message : loginresponse.statusText };
+
+                    if (loginresponse.status === 404) {
+                        console.log(loginresponseBody.message);
+                        alert(`Validation Error: ${loginresponseBody.message}`);
+                    } else if (loginresponse.status === 500) {
+                        console.log(loginresponseBody.message);
+                        alert(`Internal Server Error!`)
+                    } else {
+                        throw new Error(
+                            `API Error! status: ${loginresponse.status}, message : ${loginresponseBody.message}`
+                        );
+                    }
+                } else {
+                    const accessToken = await loginresponse.json();
+                    alert(`Logged In Successfully!`);
+                    alert(`Your Email is: ${Email}`);
+                    const choice = confirm("Would you like the site to remember your details?");
+                    if (choice) {
+                        const rmbDetails = {
+                            VendorEmail : Email.trim(),
+                            VendorPassword : password
+                        };
+                        localStorage.setItem("Remember?", JSON.stringify(rmbDetails));
+                    }
+                    // cookies or tokens go here
+                    localStorage.setItem("accessToken", accessToken);
+                    
+                    sessionStorage.removeItem("role");
+                    window.location.href = "/Main-Page/MainPage.html"; 
+                }
+            }
+        }
     } catch (err) {
         alert("❌ " + (err.message || "Failed to verify. Please try again."));
     }
